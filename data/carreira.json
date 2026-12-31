@@ -1,0 +1,593 @@
+{
+  "capital": [
+    65000,
+    125000,
+    260000,
+    500000
+  ],
+  "niveis": [
+    [
+      0,
+      "Transportadora iniciante",
+      "Serviços locais"
+    ],
+    [
+      500,
+      "Operadora local",
+      "Varejo, e-commerce e trajetos intermunicipais"
+    ],
+    [
+      2000,
+      "Transportadora regional",
+      "Paletes, armazenagem longa e transferências"
+    ],
+    [
+      6000,
+      "Operadora industrial",
+      "Indústria e cargas de maior porte"
+    ],
+    [
+      15000,
+      "Potência logística",
+      "Porto, exclusividade e licitações"
+    ]
+  ],
+  "faixas": [
+    [
+      25,
+      75
+    ],
+    [
+      75,
+      150
+    ],
+    [
+      150,
+      300
+    ],
+    [
+      200,
+      400
+    ],
+    [
+      300,
+      600
+    ],
+    [
+      500,
+      1000
+    ],
+    [
+      800,
+      1500
+    ],
+    [
+      1000,
+      2000
+    ]
+  ],
+  "confianca": [
+    [
+      0,
+      "Empresa desconhecida"
+    ],
+    [
+      20,
+      "Fornecedor em avaliação"
+    ],
+    [
+      40,
+      "Fornecedor aprovado"
+    ],
+    [
+      60,
+      "Parceiro comercial"
+    ],
+    [
+      80,
+      "Parceiro preferencial"
+    ],
+    [
+      95,
+      "Parceiro estratégico"
+    ]
+  ],
+  "tipos": [
+    "Transporte",
+    "Armazenagem",
+    "Distribuição",
+    "Coleta",
+    "Expressa",
+    "Logística reversa",
+    "Transferência",
+    "Industrial",
+    "Portuário",
+    "Recorrente",
+    "Exclusivo",
+    "Emergencial"
+  ],
+  "minimo": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    3,
+    4,
+    5,
+    2,
+    5,
+    2
+  ],
+  "clientes": [
+    {
+      "id": "CL01",
+      "nome": "Maré Boa Supermercados",
+      "segmento": "Varejo alimentício",
+      "cidade": "São Vicente",
+      "via": 6,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 6,
+      "modos": [
+        0,
+        3,
+        1,
+        2,
+        9
+      ],
+      "cor": "50e0c2",
+      "porte": "Pequeno",
+      "credito": 15600,
+      "pg": 0
+    },
+    {
+      "id": "CL02",
+      "nome": "Veloz Compra",
+      "segmento": "E-commerce",
+      "cidade": "Santos",
+      "via": 12,
+      "nivel": 2,
+      "periodo": 1,
+      "vol": 14,
+      "modos": [
+        2,
+        4,
+        5,
+        9
+      ],
+      "cor": "ffae47",
+      "porte": "Médio",
+      "credito": 36400,
+      "pg": 3
+    },
+    {
+      "id": "CL03",
+      "nome": "Embala Litoral",
+      "segmento": "Embalagens industriais",
+      "cidade": "Cubatão",
+      "via": null,
+      "nivel": 4,
+      "periodo": 3,
+      "vol": 36,
+      "modos": [
+        7,
+        9
+      ],
+      "cor": "a2b8ce",
+      "porte": "Grande",
+      "credito": 93600,
+      "pg": 15
+    },
+    {
+      "id": "CL04",
+      "nome": "Costa Sul Distribuidora",
+      "segmento": "Distribuição comercial",
+      "cidade": "Santos",
+      "via": 14,
+      "nivel": 2,
+      "periodo": 2,
+      "vol": 18,
+      "modos": [
+        2,
+        6,
+        9
+      ],
+      "cor": "9ee280",
+      "porte": "Médio",
+      "credito": 46800,
+      "pg": 7
+    },
+    {
+      "id": "CL05",
+      "nome": "Atlântica Bebidas",
+      "segmento": "Bebidas",
+      "cidade": "São Vicente",
+      "via": 7,
+      "nivel": 2,
+      "periodo": 1,
+      "vol": 12,
+      "modos": [
+        2,
+        3,
+        5
+      ],
+      "cor": "ed9161",
+      "porte": "Médio",
+      "credito": 31200,
+      "pg": 3
+    },
+    {
+      "id": "CL06",
+      "nome": "Oceano Azul Importações",
+      "segmento": "Importação e exportação",
+      "cidade": "Santos",
+      "via": 9,
+      "nivel": 3,
+      "periodo": 2,
+      "vol": 34,
+      "modos": [
+        1,
+        8,
+        10
+      ],
+      "cor": "6ed0ff",
+      "porte": "Grande",
+      "credito": 88400,
+      "pg": 15
+    },
+    {
+      "id": "CL07",
+      "nome": "Brava Metalúrgica",
+      "segmento": "Indústria metalúrgica",
+      "cidade": "Cubatão",
+      "via": null,
+      "nivel": 4,
+      "periodo": 2,
+      "vol": 60,
+      "modos": [
+        7,
+        10
+      ],
+      "cor": "ff856b",
+      "porte": "Grande",
+      "credito": 156000,
+      "pg": 15
+    },
+    {
+      "id": "CL08",
+      "nome": "SerraMar Industrial",
+      "segmento": "Equipamentos industriais",
+      "cidade": "Cubatão",
+      "via": null,
+      "nivel": 4,
+      "periodo": 3,
+      "vol": 48,
+      "modos": [
+        7,
+        9
+      ],
+      "cor": "ffd36b",
+      "porte": "Grande",
+      "credito": 124800,
+      "pg": 7
+    },
+    {
+      "id": "CL09",
+      "nome": "Horizonte Móveis",
+      "segmento": "Móveis e decoração",
+      "cidade": "São Vicente",
+      "via": 5,
+      "nivel": 2,
+      "periodo": 2,
+      "vol": 16,
+      "modos": [
+        0,
+        1,
+        5
+      ],
+      "cor": "ce94ff",
+      "porte": "Médio",
+      "credito": 41600,
+      "pg": 7
+    },
+    {
+      "id": "CL10",
+      "nome": "ViaMar Express",
+      "segmento": "Encomendas expressas",
+      "cidade": "Santos",
+      "via": 1,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 6,
+      "modos": [
+        4,
+        3,
+        0,
+        1,
+        5,
+        11
+      ],
+      "cor": "a8c7dc",
+      "porte": "Pequeno",
+      "credito": 15600,
+      "pg": 0
+    },
+    {
+      "id": "CL11",
+      "nome": "CostaMed Suprimentos",
+      "segmento": "Materiais hospitalares",
+      "cidade": "Santos",
+      "via": 15,
+      "nivel": 2,
+      "periodo": 2,
+      "vol": 10,
+      "modos": [
+        4,
+        11,
+        9
+      ],
+      "cor": "4de4be",
+      "porte": "Médio",
+      "credito": 26000,
+      "pg": 3
+    },
+    {
+      "id": "CL12",
+      "nome": "Pontal Autopeças",
+      "segmento": "Peças automotivas",
+      "cidade": "Cubatão",
+      "via": null,
+      "nivel": 4,
+      "periodo": 2,
+      "vol": 31,
+      "modos": [
+        7,
+        5
+      ],
+      "cor": "a6b4ff",
+      "porte": "Grande",
+      "credito": 80600,
+      "pg": 7
+    },
+    {
+      "id": "CL13",
+      "nome": "Litoral Construções",
+      "segmento": "Materiais de construção",
+      "cidade": "São Vicente",
+      "via": 20,
+      "nivel": 3,
+      "periodo": 2,
+      "vol": 30,
+      "modos": [
+        0,
+        7,
+        6
+      ],
+      "cor": "e0caaa",
+      "porte": "Grande",
+      "credito": 78000,
+      "pg": 5
+    },
+    {
+      "id": "CL14",
+      "nome": "Nova Rota Tecnologia",
+      "segmento": "Eletrônicos",
+      "cidade": "Santos",
+      "via": 13,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 5,
+      "modos": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "cor": "99c4ff",
+      "porte": "Pequeno",
+      "credito": 13000,
+      "pg": 2
+    },
+    {
+      "id": "CL15",
+      "nome": "Porto Nobre Trading",
+      "segmento": "Comércio exterior",
+      "cidade": "Santos",
+      "via": 10,
+      "nivel": 4,
+      "periodo": 2,
+      "vol": 58,
+      "modos": [
+        1,
+        8,
+        10
+      ],
+      "cor": "c6a1ef",
+      "porte": "Grande",
+      "credito": 150800,
+      "pg": 30
+    }
+  ],
+  "concorrentes": [
+    "Rápido Restinga",
+    "Carga Norte Sul",
+    "Giro da Serra"
+  ],
+  "economia": {
+    "preco": 127,
+    "diesel": 6.1,
+    "bonus": 0.06,
+    "multa": 0.12,
+    "revenda": 0.68,
+    "energia": 0.85
+  },
+  "itens": [
+    [
+      "Doca",
+      5300,
+      1,
+      30,
+      45,
+      -1
+    ],
+    [
+      "Porta-paletes",
+      950,
+      64,
+      0,
+      12,
+      -1
+    ],
+    [
+      "Esteira",
+      1700,
+      32,
+      120,
+      28,
+      -1
+    ],
+    [
+      "Empilhadeira",
+      3700,
+      90,
+      180,
+      55,
+      6
+    ],
+    [
+      "Escritório",
+      2200,
+      4,
+      25,
+      12,
+      -1
+    ],
+    [
+      "Computador",
+      600,
+      1,
+      42,
+      9,
+      9
+    ],
+    [
+      "Segurança",
+      1200,
+      1,
+      20,
+      10,
+      -1
+    ],
+    [
+      "Sistema fiscal",
+      1500,
+      1,
+      8,
+      35,
+      5
+    ],
+    [
+      "Ampliação",
+      4500,
+      20,
+      0,
+      15,
+      -1
+    ],
+    [
+      "Mesa e cadeira",
+      350,
+      1,
+      0,
+      4,
+      -1
+    ],
+    [
+      "Bancada de conferência",
+      720,
+      20,
+      12,
+      9,
+      -1
+    ],
+    [
+      "Prateleira",
+      410,
+      16,
+      0,
+      4,
+      -1
+    ],
+    [
+      "Paleteira manual",
+      880,
+      12,
+      0,
+      13,
+      -1
+    ],
+    [
+      "Arquivo administrativo",
+      480,
+      50,
+      0,
+      5,
+      -1
+    ],
+    [
+      "Automação logística",
+      4200,
+      48,
+      90,
+      72,
+      5
+    ],
+    [
+      "Baia de motos",
+      480,
+      1,
+      0,
+      6,
+      -1
+    ],
+    [
+      "Área de triagem",
+      610,
+      18,
+      9,
+      8,
+      -1
+    ],
+    [
+      "Área de expedição",
+      810,
+      24,
+      6,
+      9,
+      -1
+    ]
+  ],
+  "cubatao": {
+    "acessos": [
+      "SP-150 • Anchieta",
+      "SP-055 • Cônego Domênico Rangoni"
+    ],
+    "relevo": "Planície industrial e encostas da Serra do Mar",
+    "imoveis": [
+      [
+        "CB-01",
+        "Av. Nove de Abril, 1783",
+        "Centro",
+        650
+      ],
+      [
+        "CB-02",
+        "Rua José Maria Ruivo",
+        "Casqueiro",
+        435
+      ]
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Fluxo observado ["Preparação do cliente", "Envio programado", "A caminho do galpão", "Fila", "Reservada", "Aproximação", "Estacionado", "Descarregando", "Conferência", "Triagem", "Ir à garagem", "Recolhendo", "Separação", "Documentação", "Expedição", "Carregando", "Aguardando saída", "Fechando", "Em rota", "Entrega", "Retorno", "Fila de retorno", "Estacionando de volta", "Retorno confirmado", "Conciliação"]
+Cadeia 051 | falhas 0

@@ -1,0 +1,184 @@
+extends Control
+## Mapa vetorial em metros. A câmera só consulta setores que interceptam a janela.
+var op
+var centro:=Vector2.ZERO
+var fator:=1.0
+var area:Rect2
+var fonte:Font
+var cidade:=[]
+var cor:=Color("#fdbb42")
+var mar:=Color("#1f6377")
+var noite:=Color("#112e40")
+var verde:=Color("#70e6c5")
+
+func _ready():
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	clip_contents=true
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	for i in 4:cidade.append(load("res://art/urbano%d.png"%i))
+
+func proj(p:Vector2)->Vector2:return (centro+p*fator).round()
+
+func nome(s:String,p:Vector2,cor_texto:Color,t:=13):
+	var q:=p.round()
+	if q.x<1 or q.x+fonte.get_string_size(s,0,-1,t).x>size.x-1 or q.y<t or q.y>size.y-2:return
+	draw_string_outline(fonte,q,s,0,-1,t,4,noite)
+	draw_string(fonte,q,s,0,-1,t,cor_texto)
+
+func desenhar(empresa,letra,zoom:float,pan:Vector2,tamanho:Vector2,seguir:bool):
+	op=empresa
+	fonte=letra
+	size=tamanho
+	fator=minf(size.x/12140,size.y/5370)*zoom
+	centro=size/2+Vector2(65,185)*fator+pan
+	if seguir:centro=size/2-op.frota.posicao*fator
+	area=Rect2(-centro/fator,size/fator)
+	queue_redraw()
+
+func _draw():
+	if op==null:return
+	var m=op.mapa
+	var f=op.frota
+	draw_rect(Rect2(Vector2.ZERO,size),mar)
+	for i in 124:
+		var x:=fmod(i*199.8,size.x)
+		var y:=fmod(i*221.2,size.y)
+		draw_rect(Rect2(x,y,i%28+7,2),Color("#2b7385"))
+	for pol in m.limites:
+		var contorno:=PackedVector2Array()
+		for v in pol:contorno.append(proj(v))
+		draw_colored_polygon(contorno,Color("#3e6765") if pol==m.limites[0] else Color("#405d66"))
+		draw_polyline(contorno,Color("#79a38c"),2,true)
+	if fator>0.05:
+		for p in [[-46.353,-23.945,980],[-46.358,-23.956,620],[-46.366,-23.954,650],[-46.332,-23.94,310]]:
+			for j in 4:
+				draw_circle(proj(m.xy(p[0],p[1])),p[2]*fator*(1-j*0.22),Color("#416e5d").lightened(j*0.038))
+		pass
+		nome("BAÍA DE SANTOS",proj(m.xy(-46.353,-23.977)),Color("#95dadd"),15)
+		nome("SÃO VICENTE",proj(m.xy(-46.39,-23.949)),Color("#cbe9d8"),20)
+		nome("SANTOS",proj(m.xy(-46.345,-23.944)),Color("#cbe9d8"),21)
+	var ids:={}
+	# Pictogramas de uso do solo são ilustrações. Não são endereços nem imóveis selecionáveis.
+	var semente:=RandomNumberGenerator.new()
+	semente.seed=m.SEMENTE
+	for b in m.dados.bairros:
+		var pt:=proj(m.xy(b[1],b[2]))
+		for n in 4:
+			var desloc:=Vector2(semente.randf_range(-510,510),semente.randf_range(-570,-245))*fator
+			var a:=pt+desloc
+			var tam:=clampf(fator*152,14,36)
+			var modelo:=semente.randi_range(0,1)
+			if not Rect2(-30,-30,size.x+60,size.y+60).has_point(a):continue
+			draw_texture_rect(cidade[modelo],Rect2(a,Vector2(tam,tam)),false,Color(0.95,1,0.98,0.68))
+	for i in range(floori(area.position.x/800),floori(area.end.x/800)+1):
+		for j in range(floori(area.position.y/800),floori(area.end.y/800)+1):
+			for n in m.setor(Vector2i(i,j)):ids[n]=true
+	for n in ids:
+		var e:Array=m.caminhos[n]
+		var a:=proj(m.nos[e[0]])
+		var b:=proj(m.nos[e[1]])
+		if n in [8,9,10,11,12,13,14,15,16,17]:draw_line(a+Vector2(0,3),b+Vector2(0,3),Color("#dfc38a"),9,true)
+		if e[2] in ["Av. Bernardino de Campos","Av. Sen. Pinheiro Machado","Av. Siqueira Campos"]:
+			draw_line(a-Vector2(5,0),b-Vector2(5,0),Color("#5199ae"),4,true)
+		if fator>0.108 and n%2==0:
+			draw_texture_rect(cidade[n%3%2],Rect2(a-Vector2(20,40),Vector2(29,34)),false)
+	if not m.extras.is_empty() and fator>0.09:
+		for i in range(floori(area.position.x/800)-1,floori(area.end.x/800)+2):
+			for j in range(floori(area.position.y/800)-1,floori(area.end.y/800)+2):
+				for o in m.formas(Vector2i(i,j)):
+					if o[0]=="edificio" and fator<0.40:continue
+					var pts:=PackedVector2Array()
+					for pt in o[2]:pts.append(proj(Vector2(pt[0],pt[1])))
+					var tom:=Color("#437f95") if o[0]=="agua" else Color("#748f89")
+					if o[0] in ["forest","grass"]:tom=Color("#539668")
+					if o[0]=="edificio":tom=Color("#b3a585")
+					if o[0]=="tunel":tom=Color("#274852")
+					draw_polyline(pts,tom,1.0,true)
+					if fator>0.65 and o[1]!="" and pts[0].distance_to(pts[-1])>165:nome(o[1],pts[0],Color.WHITE,10)
+	for camada in 2:
+		for n in ids:
+			var e:Array=m.caminhos[n]
+			draw_line(proj(m.nos[e[0]]),proj(m.nos[e[1]]),Color("#193345") if camada==0 else Color("#90a8a2"),8 if camada==0 else 4,true)
+	var plano:Dictionary=op.plano()
+	var rota:Array=plano.via
+	if not f.resumo.is_empty():rota=m.trajeto(f.resumo)
+	if not op.cia.perfil.is_empty():
+		var c=op.cia.atual(op)
+		rota=[] if c.is_empty() else (c.remessa.get("via",[]) if c.externo else (c.volta if c.fase=="Retorno" else c.via))
+	var km:=0.0
+	for e in rota:
+		var p0:=proj(m.nos[e[0]])
+		var p1:=proj(m.nos[e[1]])
+		draw_line(p0,p1,cor,5,true)
+		if f.status in ["Em rota","Entrega","Retorno"]:
+			var t:=clampf((f.km-km)/float(e[2]),0,1)
+			if t>0:draw_line(p0,p0.lerp(p1,t),verde,5,true)
+		km+=e[2]
+	for n in ids:
+		var e:Array=m.caminhos[n]
+		var a:=proj(m.nos[e[0]])
+		var b:=proj(m.nos[e[1]])
+		var pct:=fmod(n*0.241+op.trafego.trafego*0.071,1)
+		draw_rect(Rect2(a.lerp(b,pct)-Vector2(3,2),Vector2(7,4)),Color("#f8eed9"))
+		if fator>0.14 and a.distance_to(b)>100:
+			nome(e[2],(a+b)/2+Vector2(-36,-8),Color.WHITE,11)
+	for n in m.cruzamentos:
+		var pt:=proj(m.nos[n])
+		if fator>0.23:draw_texture_rect(cidade[2],Rect2(pt+Vector2(1,-30),Vector2(30,36)),false)
+		draw_circle(pt,4,noite)
+		draw_circle(pt,2.6,Color("#fb7758") if fmod(op.tempo+n,5)<1.4 else verde)
+	nome("Monte Serrat • 157 m",proj(m.xy(-46.332,-23.94))-Vector2(72,0),Color("#e5dbac"),12)
+	for p in m.dados.bairros:
+		nome(p[0],proj(m.xy(p[1],p[2]))-Vector2(23,0),Color("#e8f5e9"))
+	for i in m.cd.size():
+		var g:Dictionary=m.cd[i]
+		if g.no==-1:continue
+		var q:=proj(m.nos[g.no])
+		draw_circle(q,8,noite)
+		draw_rect(Rect2(q-Vector2(4,4),Vector2(8,8)),verde if i in op.pat.unidades else Color("#d5a570"))
+		if i==0 or fator>0.13:nome(g.id,q+Vector2(10,6),verde)
+	for a in op.pat.envios:
+		var prog:float=clampf((op.tempo-a.inicio)/(a.ate-a.inicio),0,1)
+		draw_circle(proj(m.posicao(a.via,m.distancia(a.via)*(prog if a.origem==0 else 1-prog))),6,verde)
+	if not op.cia.perfil.is_empty():
+		for idx in op.cia.clientes.size():
+			var cli=op.cia.clientes[idx]
+			if cli.no<0:continue
+			var v=proj(m.nos[cli.no])
+			var cl=op.cia.cfg.clientes[idx]
+			var lateral:=Vector2(-12,-18)
+			draw_texture_rect(cidade[3 if cl.vol>=25 else idx%2],Rect2(v+lateral-Vector2(10,10),Vector2(22,22)),false)
+			draw_circle(v,4,Color(cl.cor))
+			if fator>0.24:nome(cl.nome,v+Vector2(5,-10),Color(cl.cor),12)
+		for id in op.cia.ativos:
+			var pedido=op.cia.ofertas[id]
+			if pedido.veiculo<0 and not pedido.externo:continue
+			if pedido.fase in ["Preparação do cliente","Regularização"]:continue
+			var ponto4=proj(pedido.posicao)
+			draw_circle(ponto4,12,noite)
+			draw_circle(ponto4,9,Color(op.cia.cfg.clientes[pedido.cliente].cor) if pedido.externo else cor)
+			draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),noite)
+			nome(op.cia.Patio.placa(op,pedido),ponto4+Vector2(-25,-15),verde if pedido.externo else cor)
+		nome("IBGE • vias aproximadas • escala regional",Vector2(14,size.y-15),Color("#cee0df"),12)
+		return
+	for i in 2:
+		if i==0 and (f.resumo.get("total",0)==1 or (f.resumo.is_empty() and f.capacidade()==1)):continue
+		var alvo:=proj(m.nos[plano.nos[i]])
+		var pin:=alvo+Vector2(0,24) if i==0 else alvo-Vector2(0,24)
+		draw_line(alvo,pin,noite,3)
+		draw_circle(alvo,4,noite)
+		draw_circle(pin,13,noite)
+		draw_circle(pin,10,verde if f.resumo.get("parada",-1)>i or f.status=="Retorno" else cor)
+		draw_string(fonte,pin+Vector2(-4,5),str(i+1),0,-1,13,noite)
+	var ponto:=proj(f.posicao)
+	draw_circle(ponto,16,noite)
+	draw_circle(ponto,13,cor)
+	draw_rect(Rect2(ponto-Vector2(9,5),Vector2(11,9)),noite)
+	draw_rect(Rect2(ponto+Vector2(3,-3),Vector2(6,7)),noite)
+	for j in [-5,6]:draw_circle(ponto+Vector2(j,5),2,noite)
+	nome(f.carro().placa,ponto+Vector2(-25,-41 if f.status=="Entrega" else -22),cor,15)
+	var metros:=500 if fator<0.25 else 100
+	draw_line(Vector2(26,size.y-20),Vector2(26+fator*metros,size.y-20),Color.WHITE,3)
+	nome("%d m"%metros,Vector2(26,size.y-30),Color.WHITE,13)
+	nome(("IBGE • malha simplificada   /   vias aproximadas" if m.extras.is_empty() else "IBGE • © OpenStreetMap contributors • ODbL"),Vector2(size.x-313,size.y-19),Color("#cee0df"),12)
+

@@ -1,0 +1,188 @@
+extends RefCounted
+const Patio=preload("res://src/patio.gd")
+## Constrói propostas. As exigências são reavaliadas na unidade selecionada.
+static func rodada(s,e):
+	var dia:int=e.caixa.dia
+	var data=e.caixa.calendario
+	s.evento="Mercado regular"
+	s.demanda=1.0
+	match int(data.month):
+		1:s.evento="Verão na Baixada";s.demanda=1.13
+		2,3:s.evento="Carnaval";s.demanda=1.22
+		5,10:s.evento="Varejo • datas comemorativas";s.demanda=1.15
+		11:s.evento="Black Friday";s.demanda=1.44
+		12:s.evento="Natal";s.demanda=1.36
+	if dia%13==4:s.evento="Pico portuário";s.demanda=1.3
+	if dia%17==10:s.evento="Turno industrial extra";s.demanda=1.25
+	if dia%23==9:s.evento="Retração regional";s.demanda=0.76
+	for id in s.ofertas.keys():
+		var c=s.ofertas[id]
+		if c.estado=="Oferta" and dia>=c.expira:
+			c.estado="Vencido"
+			if c.no>=0:
+				var r=s.rivais[c.rival]
+				r.ganhos+=1
+				r.caixa+=roundi(c.lance*0.16)
+				if c.cliente not in r.clientes:r.clientes.append(c.cliente)
+				if r.caixa>=15000*r.bases:r.caixa-=12000;r.bases+=1
+				elif r.caixa>8000 and r.veiculos<r.bases*3:r.caixa-=6200;r.veiculos+=1
+		if c.estado in ["Vencido","Recusado"] and dia>c.expira+20:s.ofertas.erase(id)
+	for i in s.clientes.size():
+		var cl=s.cfg.clientes[i]
+		var a=s.clientes[i]
+		if dia%int(cl.periodo)!=0:continue
+		if dia>0 and cl.nivel>1 and e.aleatorio.randf()>0.62+e.pat.reputacao*0.006:continue
+		var modo:int=cl.modos[a.rodada%cl.modos.size()]
+		a.rodada+=1
+		gerar(s,e,i,modo)
+		if dia==0 and cl.nivel==1:gerar(s,e,i,1)
+		if s.demanda>=1.2 or (e.pat.reputacao>=70 and dia%2==0):
+			gerar(s,e,i,cl.modos[a.rodada%cl.modos.size()])
+
+	# Serviço local unitário, disponível em ambas as cidades, inclusive para o baú da moto.
+	for rede in [0,9]:
+		var pequeno=s.ofertas[gerar(s,e,rede,4,"Malote local")]
+		pequeno.q=1
+		pequeno.kg=2
+		pequeno.m3=0.012
+		pequeno.dim=Vector3(0.24,0.25,0.20)
+		pequeno.valor=235
+		pequeno.prazo=175
+
+static func gerar(s,e,i:int,modo:int,origem:="")->String:
+	var cl=s.cfg.clientes[i]
+	var a=s.clientes[i]
+	s.seq+=1
+	var id:="CT-%05d"%s.seq
+	var n:int=maxi(int(cl.nivel),int(s.cfg.minimo[modo]))
+	var cat:int=[0,0,1,0,0,1,4,5,6,2,7,1][modo]
+	if n>=3 and cat<2:cat=3 if modo==1 else 4
+	var q:=maxi(2,roundi(cl.vol*s.demanda*e.aleatorio.randf_range(0.8,1.12)*(1+a.pontos*0.004)))
+	if modo in [7,8,10]:q*=2
+	if modo==9:q*=3
+	var kg:=38 if modo==7 else (19 if n>=3 else 4)
+	var conf:int=60 if modo==10 else (20 if modo in [9,8] else 0)
+	var valor:=mini(cl.credito,roundi((260+q*s.cfg.economia.preco*(1+cat*0.10))*s.demanda*(1+a.pontos*0.001)))
+	var prazo:=roundi((115+q*5+74*n)*(0.79 if modo in [4,11] else 1)/sqrt(s.demanda))
+	var rival:int=e.aleatorio.randi_range(0,s.rivais.size()-1)
+	var lance:=roundi(valor*e.aleatorio.randf_range(0.92,1.06)*(1.01-0.002*mini(16,s.rivais[rival].veiculos)))
+	var origem_real:String=origem if origem!="" else a.indicacao
+	a.indicacao=""
+	s.ofertas[id]={"id":id,"cliente":i,"modo":modo,"no":a.no,"titulo":s.cfg.tipos[modo],"cat":cat,"q":q,"kg":kg,"m3":0.032,"nivel":n,"conf":conf,"valor":valor,"prazo":prazo,"pg":int(cl.pg),"expira":e.caixa.dia+4,"estado":"Oferta","rival":rival,"lance":lance,"origem":origem_real,"negociado":false,"renovou":false,"xp":0}
+	return id
+
+static func negociar(s,e,c):
+	if c.estado!="Oferta" or c.negociado:return
+	c.negociado=true
+	var limite:float=(e.pat.reputacao+s.clientes[c.cliente].pontos)*0.0008
+	var proposta:=roundi(c.valor*(1.0+limite))
+	if proposta>c.lance*(1.06+limite):
+		e.avisar("Contraproposta recusada • valor mantido")
+		return
+	c.valor=proposta
+	e.avisar("Valor renegociado • "+c.id)
+
+static func analisar(s,e,c)->Dictionary:
+	var cl=s.cfg.clientes[c.cliente]
+	var a=s.clientes[c.cliente]
+	var i:int=e.unidade
+	var arm:bool=c.modo==1
+	var transf:bool=c.modo==6
+	var coleta:bool=c.modo in [3,5]
+	var faltas:=[]
+	var g=e.mapa.cd[i] if i>=0 else {}
+	var outro:=-1
+	var destino:String=cl.nome
+	var no:int=c.no
+	var minimo:int=3 if c.modo in [7,8,10] else (2 if c.nivel>=3 else 0)
+	var veiculo:=-1
+	var via:=[]
+	var volta:=[]
+	var limite:=0
+	var modelo=e.frota.MODELOS[maxi(minimo,1)]
+	var inter:bool=i>=0 and not arm and e.CIDADES[g.cidade]!=cl.cidade
+	var origem:String=g.id if i>=0 else "Seu galpão"
+	if transf:
+		for j in e.pat.unidades:
+			var uj=e.pat.unidades[j]
+			if j!=i and Patio.minimo(e,j,true).is_empty() and s.livre(uj) and s.capacidade(uj)>=uj.volume.size()+c.q and s.pessoal(e,j,0)>0:
+				outro=j
+				no=e.mapa.cd[j].no
+				destino=e.mapa.cd[j].id
+				inter=g.cidade!=e.mapa.cd[j].cidade
+				break
+		if outro<0:faltas.append("2ª unidade livre com espaço e auxiliar")
+	if c.no<0:faltas.append("Cubatão • acesso industrial em validação")
+	if i<0:faltas.append("Adquira uma unidade")
+	var nivel:=maxi(c.nivel,2 if inter else 1)
+	if s.nivel<nivel:faltas.append("Nível %d"%nivel)
+	if a.pontos<c.conf:faltas.append("Confiança %d"%c.conf)
+	if c.nivel>1 and e.pat.reputacao<20+4*c.nivel:faltas.append("Reputação %d"%(20+4*c.nivel))
+	if e.caixa.dividas.any(func(d):return d.fiscal):faltas.append("Tributos em atraso")
+	if i>=0:
+		var u=e.pat.unidades[i]
+		faltas.append_array(Patio.minimo(e,i,arm))
+		if not coleta and Patio.entrada(e,i,c).is_empty():faltas.append("Baia de recebimento compatível")
+		var fazendo:=Patio.servicos(s,i)
+		if u.reserva!="":faltas.append("Recebimento de transferência reservado")
+		var reservado:=0
+		for ativo in fazendo:
+			if not ativo.coleta:reservado+=ativo.q-ativo.entrada
+		if arm and fazendo.size()>=s.pessoal(e,i,0):faltas.append("Auxiliar em serviço")
+		if s.capacidade(u)-u.volume.size()-reservado<c.q:faltas.append("Estante com %d vagas"%c.q)
+		if coleta and not u.equip[17]:faltas.append("Expedição de coleta")
+		if c.nivel>=3 and not u.equip[1]:faltas.append("Porta-paletes")
+		if c.nivel>=3 and not (u.equip[12] or (u.equip[3] and s.pessoal(e,i,3))):faltas.append("Paleteira ou empilhadeira com operador")
+		if c.modo in [7,8,10]:
+			if not u.equip[6] or not u.equip[0]:faltas.append("Segurança e doca")
+			if not u.equip[3] or not s.pessoal(e,i,3):faltas.append("Empilhadeira e operador")
+			if not u.equip[7]:faltas.append("Sistema fiscal")
+		if not arm:
+			if Patio.empregado(e,i,4,"motorista")<0:faltas.append("Motorista livre na unidade")
+			var vagas:=Patio.locais(e,i)
+			for j in e.frota.carros.size():
+				var v=e.frota.carros[j]
+				if u.get("preferencia",-1) not in [-1,j] or fazendo.any(func(a):return a.veiculo==j):continue
+				if not Patio.tem(e,i,v.tipo,"Expedição") or (coleta and not Patio.tem(e,i,v.tipo,"Recebimento")):continue
+				if v.unidade!=i or v.roubado or v.tipo<minimo or v.estado<20:continue
+				if outro>=0 and not Patio.tem(e,outro,v.tipo,"Recebimento"):continue
+				if outro>=0 and e.mapa.cd[outro].acesso=="VUC" and v.tipo>3:continue
+				if v.tipo==6 and (not s.pesado(e,i) or (outro>=0 and not s.pesado(e,outro))):continue
+				if v.tipo>=5 and no>=0 and no!=g.no and (e.mapa.caminho(g.no,no,true).is_empty() or e.mapa.caminho(no,g.no,true).is_empty()):continue
+				var m=e.frota.MODELOS[v.tipo]
+				var cap:=Patio.cabe(m,c)
+				if cap>limite:limite=cap;veiculo=j;modelo=m
+			if veiculo<0:faltas.append("Verifique veículo, peso, dimensões e baia livre • mínimo "+e.frota.MODELOS[minimo][0])
+			if no>=0:
+				if no==g.no:no=e.mapa.arestas[no][0][0]
+				via=e.mapa.caminho(g.no,no,veiculo>=0 and e.frota.carros[veiculo].tipo>=5)
+				volta=e.mapa.caminho(no,g.no,veiculo>=0 and e.frota.carros[veiculo].tipo>=5)
+				if via.is_empty() or volta.is_empty():faltas.append("Sem trajeto compatível")
+	var viagens:=0 if arm else ceili(c.q/float(maxi(1,limite)))
+	if c.modo==9:viagens=maxi(3,viagens)
+	var km:float=viagens*(e.mapa.distancia(via)+e.mapa.distancia(volta))
+	var combustivel:=ceili(km*s.cfg.economia.diesel/modelo[6])
+	var manuseio:float=Patio.DURACAO[e.frota.carros[veiculo].tipo] if veiculo>=0 else 1.65
+	var tempo:=roundi(19+c.q*(manuseio+0.66)+viagens*14+km*3.8)
+	if tempo>c.prazo and veiculo>=0:faltas.append("Prazo curto • aumente a capacidade")
+	var mao:int=18+c.q*3+viagens*12
+	var est:int=c.q*(8 if arm else 2)
+	var oper:int=25+viagens*14
+	var custo:int=combustivel+mao+est+oper
+	if e.saldo<custo:faltas.append("Capital de giro insuficiente")
+	var base=e.caixa.mes.duplicate(true)
+	var antes:int=e.fiscal_br.total(e.fiscal_br.calcular(base))
+	base.vendas+=c.valor
+	base["inter" if inter else "municipal"]+=c.valor
+	if inter:base.icms+=c.valor
+	var trib:=maxi(0,e.fiscal_br.total(e.fiscal_br.calcular(base))-antes)
+	var faixa=s.cfg.faixas[c.cat]
+	var xp:=roundi(lerpf(faixa[0],faixa[1],clampf(0.26+c.q*0.003+km*0.002+0.035*nivel+0.025*viagens,0.25,0.89)))
+	var fiscal:="CT-e + MDF-e" if inter else "NFS-e"
+	if arm:destino=origem
+	if arm or coleta:
+		var tmp:=origem
+		origem=cl.nome
+		destino=tmp
+	return {"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":c.valor-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
+

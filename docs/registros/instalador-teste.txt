@@ -1,0 +1,3 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Instalador OK | 12 arquivos | duas extrações | 24143b8f4c513484eeebca881a1bfb55dad62d5accc2dab2561fd4655e912e4b

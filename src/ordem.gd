@@ -1,0 +1,611 @@
+extends RefCounted
+const Patio=preload("res://src/patio.gd")
+## Máquina de estados com um manifesto próprio por unidade.
+const Mercado=preload("res://src/mercado.gd")
+static func aceitar(s,e,id:String)->bool:
+	if id not in s.ofertas or id in s.encerrados:return false
+	var c=s.ofertas[id]
+	if c.estado!="Oferta" or c.expira<=e.caixa.dia:return false
+	var plano=Mercado.analisar(s,e,c)
+	if not plano.faltas.is_empty():e.avisar(plano.faltas[0]);return false
+	if c.modo==10 and c.lance<c.valor*(1-0.001*s.clientes[c.cliente].pontos):
+		c.estado="Vencido"
+		e.avisar("Licitação vencida por "+s.rivais[c.rival].nome)
+		return false
+	e.caixa.contexto={"unidade":plano.unidade,"ct":c.id,"veiculo":plano.veiculo}
+	for par in [["Combustível","comb"],["Equipe • adicional por serviço","mao"],["Armazenagem","est"],["Despacho","oper"]]:
+		e.despesas(par[0],plano[par[1]])
+	e.caixa.contexto={"unidade":e.unidade}
+	c.merge(plano,true)
+	c.motorista=-1 if c.arm else Patio.empregado(e,c.unidade,4,"motorista")
+	c.mao_id=-1
+	c.rodado=0.0
+	Patio.liberar(c)
+	c.merge({"inicio":e.tempo,"t":0.0,"fase":"Recebimento","entregue":0,"entrada":0,"km":0.0,"posicao":e.mapa.nos[e.mapa.cd[e.unidade].no],"carga":[],"docs":[],"etapa":0,"avarias":0,"extravio":0,"multa":0,"bonus":0,"receita":0,"ids":[],"motivo":"","danos":false})
+	c.estado="Ativo"
+	var u=e.pat.unidades[c.unidade]
+	u.ativo=id
+	if c.outra>=0:e.pat.unidades[c.outra].reserva=id
+	c.ritmo=1.0+0.15*u.equip[16]+0.12*u.equip[17]+0.05*u.equip[4]+0.03*u.equip[13]+0.05*u.equip[5]+0.2*u.equip[2]+0.2*u.equip[14]+0.12*u.equip[10]+0.1*s.pessoal(e,c.unidade,1)+0.1*u.equip[12]+(0.25 if u.equip[3] and s.pessoal(e,c.unidade,3) else 0.0)
+	iniciar_fluxo(e,c)
+	s.ativos.append(id)
+	s.vitrine(e)
+	return true
+
+static func fase(c,nome:String):
+	c.fase=nome
+	c.t=0.0
+
+static func emitir(s,e,c):
+	if c.get("fase")!="Documentação" or c.estado!="Ativo" or c.externo or c.docs or not c.preparado:return
+	if not c.coleta and (c.conferidos.size()!=c.q or not c.guardado):return
+	if e.caixa.dividas.any(func(d):return d.fiscal):
+		e.avisar("Regularize a dívida tributária")
+		return
+	for tipo in c.fiscal.split(" + "):
+		e.fiscal_br.serie+=1
+		var d={"numero":e.fiscal_br.serie,"contrato":c.id,"tipo":tipo,"data":e.caixa.data(),"estado":"Autorizado","valor":c.valor if tipo!="MDF-e" else 0,"origem":c.origem_txt,"destino":c.destino,"placa":e.frota.carros[c.veiculo].placa if c.veiculo>=0 else "—","quantidade":c.q}
+		e.fiscal_br.docs.append(d)
+		c.docs.append(d.numero)
+	fase(c,"Guarda" if c.arm else "Expedição")
+
+static func volume(s,e,c)->int:
+	var id:int=e.produtos.novo("Aguardando envio",e.tempo,0)
+	var v=e.produtos.itens[id]
+	v.origem=s.cfg.clientes[c.cliente].nome
+	v.destino=c.destino
+	v.remetente=s.cfg.clientes[c.cliente].nome
+	v.mercadoria=s.cfg.clientes[c.cliente].segmento
+	v.kg=c.kg
+	v.m3=c.m3
+	v.dim=c.get("dim",Vector3(0.32,0.4,0.25))
+	v.contrato=c.id
+	c.ids.append(id)
+	return id
+
+static func tamanho(c)->int:
+	return mini(c.cap,ceili(float(c.q-c.entregue)/maxi(1,c.viagens-c.etapa)))
+
+static func embarcar(e,c,id:int)->bool:
+	if c.estado!="Ativo" or c.id not in e.cia.ativos or c.externo or not frota_ok(e,c) or id not in c.ids or not e.produtos.itens.has(id):return false
+	if c.coleta:
+		if c.fase!="Entrega" or not chegou(e,c) or e.produtos.itens[id].local!="Aguardando coleta":return false
+	elif c.fase!="Carregando" or c.mao_id!=id or id not in c.separados or id not in c.conferidos or not posto(e,c) or not documentos(e,c):return false
+	if id in e.pat.unidades[c.unidade].volume or id in c.embarcados:return false
+	var m=e.frota.MODELOS[e.frota.carros[c.veiculo].tipo]
+	var v=e.produtos.itens[id]
+	if v.contrato!=c.id or v.kg!=c.kg or v.m3!=c.m3:return false
+	if c.carga.size()>=mini(tamanho(c),Patio.cabe(m,c)) or Patio.cabe(m,v)==0 or c.carga.any(func(p):return p.id==id):return false
+	c.carga.append(Patio.lugar(m,c,id))
+	c.embarcados[id]=c.etapa
+	e.produtos.mover(id,"Embarcado",e.tempo)
+	return true
+
+static func autorizar(c,e=null)->bool:
+	if not e or c.get("fase")!="Aguardando saída" or c.estado!="Ativo":return false
+	c.bloqueio=pendencia(e,c)
+	if c.bloqueio!="":e.avisar(c.bloqueio);return false
+	c.autorizada=c.etapa
+	fase(c,"Saída autorizada")
+	return true
+
+static func manusear(e,c,u,retirar:bool):
+	if c.estado!="Ativo" or c.id not in e.cia.ativos or (not c.externo and not frota_ok(e,c)) or not posto(e,c) or c.fase!=("Descarregando" if retirar else "Carregando"):return
+	if not retirar and (c.externo or not documentos(e,c) or c.coleta):return
+	var r:float=c.t/Patio.segundos(e,c)
+	if not retirar:
+		if r>=0.10 and c.mao_id<0 and not c.get("passou",false):
+			var id:int=c.ids[c.entregue+c.carga.size()]
+			if not id in u.volume or id not in c.conferidos or id not in c.separados or e.produtos.itens[id].local!="Aguardando expedição":c.bloqueio="Mercadoria não conferida ou fora da expedição";return
+			u.volume.erase(id)
+			c.mao_id=id
+			e.produtos.mover(id,"Empilhadeira" if c.operador>=0 else "Com auxiliar",e.tempo)
+		if r>=0.76 and c.mao_id>=0:
+			if not embarcar(e,c,c.mao_id):return
+			c.mao_id=-1
+			c.passou=true
+	else:
+		if r>=0.24 and c.mao_id<0 and not c.get("passou",false):
+			if not c.carga:return
+			var alvo:int=c.carga.back().id
+			if alvo not in c.ids or alvo in u.volume or alvo in c.conferidos or alvo in c.pendentes:return
+			if c.externo and (not c.remessa.chegou or alvo not in c.remessa.ids):return
+			if not c.externo and (not c.coleta or alvo not in c.embarcados or c.retorno!=c.etapa):return
+			c.mao_id=c.carga.pop_back().id
+			e.produtos.mover(c.mao_id,"Descarga",e.tempo)
+		if r>=0.90 and c.mao_id>=0:
+			c.pendentes.append(c.mao_id)
+			e.produtos.mover(c.mao_id,"Aguardando conferência",e.tempo)
+			c.mao_id=-1
+			c.passou=true
+	if r<1.0 or not c.get("passou",false):return
+	c.t=0.0
+	c.passou=false
+	if retirar:
+		c.primeira_descarga=false
+		if c.carga.is_empty():
+			c.conferente=Patio.empregado(e,c.unidade,1,"conferente")
+			fase(c,"Conferência")
+	elif c.carga.size()>=tamanho(c):c.carregada=c.etapa;fase(c,"Aguardando saída")
+
+static func notificar(s,e,c,final:bool):
+	var num:=maxi(c.etapa,1)
+	var chave:String=c.id+"-"+str(num)
+	if not s.boletins.is_empty() and s.boletins[0].chave==chave:return
+	var anterior:int=c.get("entregues_antes",0)
+	var km:float=c.rodado-c.get("km_antes",0.0)
+	var custo:=ratear(c.custo,num,c.viagens)
+	var comb:=ratear(c.comb,num,c.viagens)
+	var valor:=ratear(c.valor,num,c.viagens)
+	var imposto:=ratear(c.trib,num,c.viagens)
+	if final:
+		valor+=c.bonus
+		if c.estado!="Concluído":valor=0;imposto=0
+	s.boletins.push_front({"chave":chave,"ct":c.id,"num":num,"final":final,"hora":e.tempo,"km":km,"q":c.entregue-anterior,"faltam":c.q-c.entregue,"bruto":valor,"comb":comb,"outros":custo-comb+c.multa,"tributo":imposto,"resultado":valor-custo-c.multa-imposto,"recebido":c.receita if final and not c.pg else 0,"aberto":c.receita if final and c.pg else 0})
+	c.entregues_antes=c.entregue
+	c.km_antes=c.rodado
+	if s.boletins.size()>300:s.boletins.pop_back()
+
+static func ratear(v:int,n:int,total:int)->int:
+	return roundi(v*float(n)/total)-roundi(v*float(n-1)/total)
+
+static func passo(s,e,c,dt:float):
+	var u=e.pat.unidades[c.unidade]
+	if c.estado!="Ativo" or c.id not in s.ativos:return
+	if c.fase=="Regularização":
+		var falta:=Patio.minimo(e,c.unidade,c.arm)
+		if not c.coleta and Patio.entrada(e,c.unidade,c).is_empty():falta.append("Recebimento")
+		if not c.arm and not Patio.tem(e,c.unidade,Patio.tipo(e,c),"Expedição"):falta.append("Baia de expedição")
+		if falta:c.bloqueio="Instale na loja • "+", ".join(falta);return
+		iniciar_fluxo(e,c)
+		c.inicio=e.tempo
+	if e.tempo>c.inicio+c.prazo:
+		fechar(s,e,c,"Prazo excedido")
+		return
+	if c.fase not in Patio.FILA:c.bloqueio=""
+	if c.fase in ["Carregando","Descarregando","Conferência","Triagem","Aguardando saída","Estacionado"]:
+		if not posto(e,c):c.bloqueio="Verifique a posição do veículo, equipe e baia";return
+		if not c.externo and not frota_ok(e,c):c.bloqueio="Motorista ou veículo indisponível";return
+	if c.fase=="Fechando":
+		c.bloqueio=pendencia(e,c)
+		if c.autorizada!=c.etapa or c.bloqueio!="":return
+	c.t+=dt
+	match c.fase:
+		"Preparação do cliente":
+			if c.t<2.0:return
+			if c.ids.is_empty():
+				for j in c.q:volume(s,e,c)
+			c.preparado=true
+			if c.coleta:
+				for id in c.ids:e.produtos.mover(id,"Aguardando coleta",e.tempo)
+				fase(c,"Documentação")
+			elif c.remessa:programar(e,c)
+		"Envio programado","A caminho do galpão","Conferência","Triagem":recepcao(e,c,u,dt)
+		"Separação":
+			if c.aux<0:
+				c.aux=Patio.empregado(e,c.unidade,2,"aux")
+				if c.aux<0:c.aux=Patio.empregado(e,c.unidade,0,"aux")
+			if not Patio.presente(e,c,"aux",0) and not Patio.presente(e,c,"aux",2):c.aux=-1;c.t=0;c.bloqueio="Auxiliar ou separador indisponível";return
+			if not c.guardado or c.conferidos.size()!=c.q:return
+			if c.t<(0.12 if e.pat.equipe[c.aux].cargo==2 else 0.25)/c.ritmo:return
+			var id:int=c.ids[c.separados.size()]
+			if id not in u.volume or id not in c.conferidos:return
+			c.separados[id]=e.tempo
+			e.produtos.mover(id,"Em separação",e.tempo)
+			c.t=0
+			if c.separados.size()==c.q:c.aux=-1;fase(c,"Documentação")
+		"Expedição":
+			if not documentos(e,c) or c.t<1:return
+			if not c.coleta:
+				if c.separados.size()!=c.q:return
+				for id in c.ids:
+					if id not in u.volume or id not in c.separados:return
+				for id in c.ids:e.produtos.mover(id,"Aguardando expedição",e.tempo)
+			fase(c,"Fila")
+		"Documentação":
+			if s.automatico:emitir(s,e,c)
+		"Guarda":
+			if c.guardado and documentos(e,c) and c.conferidos.size()==c.q and c.t>minf(c.prazo*0.68,35.0 if c.nivel==1 else 180.0):
+				for id in c.ids:
+					if id not in u.volume:return
+				c.guarda_ok=true
+				for id in c.ids:c.recibos[id]=e.tempo
+				for id in c.ids:
+					u.volume.erase(id)
+					e.produtos.finalizar(id,e.tempo)
+				c.entregue=c.q
+				fase(c,"Conciliação")
+		"Reservada":
+			if c.t>=0.2:fase(c,c.proxima_fase)
+		"Aproximação":
+			if c.t>=e.frota.Manobra.VOLTA:
+				estacionar(e,c)
+				fase(c,"Estacionado")
+		"Estacionado":
+			if c.t>0.45:
+				c.primeira_descarga=true
+				fase(c,"Descarregando" if c.externo else ("Aguardando saída" if c.coleta else "Carregando"))
+		"Carregando":manusear(e,c,u,false)
+		"Aguardando saída":
+			if s.automatico and c.t>0.9:autorizar(c,e)
+		"Fechando":
+			if c.t>=e.frota.Manobra.PORTA+e.frota.Manobra.PARTIDA:
+				c.partidas[c.etapa]={"instante":e.tempo,"baia":c.baia,"placa":c.placa,"ids":c.carga.map(func(p):return p.id)}
+				for p in c.carga:e.produtos.mover(p.id,"Em transporte",e.tempo)
+				Patio.liberar(c)
+				c.km=0.0
+				c.parcial=0.0
+				if c.modo==2 and c.via.size()>1 and c.carga.size()>1:
+					c.parcial=e.mapa.distancia(c.via.slice(0,maxi(1,floori(c.via.size()/2.0))))
+					c.sobra=floori(c.carga.size()/2.0)
+				fase(c,"Em rota")
+		"Em rota","Retorno":
+			var indo:bool=c.fase=="Em rota"
+			if not frota_ok(e,c) or c.etapa not in c.partidas or (indo and not c.coleta and not c.carga):c.bloqueio="Verifique o veículo e o manifesto";return
+			var via=c.via if indo else c.volta
+			var dist:float=c.parcial if indo and c.parcial>0 else e.mapa.distancia(via)
+			var km:float=minf(dt*0.30,dist-c.km)
+			c.litros=maxf(0,c.litros-km/e.frota.MODELOS[Patio.tipo(e,c)][6])
+			c.km+=km
+			c.rodado+=km
+			e.frota.carros[c.veiculo].km+=km
+			c.posicao=e.mapa.posicao(via,c.km)
+			if c.km>=dist-0.000001:
+				if indo:c.chegada=c.etapa
+				else:c.retorno=c.etapa
+				fase(c,"Entrega" if indo else "Fila de retorno")
+		"Entrega":
+			if not chegou(e,c) or not documentos(e,c):c.bloqueio="Chegada ou comprovante pendente";return
+			if c.outra>=0:
+				if destino_pronto(e,c):
+					c.primeira_descarga=true
+					c.passou=false
+					fase(c,"Descarga na filial")
+				return
+			if c.t>=0.32:
+				c.t=0.0
+				if c.coleta:
+					if not embarcar(e,c,c.ids[c.entregue+c.carga.size()]):return
+					if c.carga.size()<tamanho(c):return
+				else:
+					if not c.carga:return
+					var entregue_id:int=c.carga.back().id
+					if entregue_id not in c.partidas[c.etapa].ids or entregue_id in c.recibos or entregue_id not in c.embarcados or entregue_id not in c.conferidos:return
+					if not e.produtos.itens.has(entregue_id) or e.produtos.itens[entregue_id].local!="Em transporte":return
+					var pacote=c.carga.pop_back()
+					c.recibos[pacote.id]={"hora":e.tempo,"local":c.posicao,"viagem":c.etapa}
+					e.produtos.finalizar(pacote.id,e.tempo)
+					c.entregue+=1
+					e.despachadas+=1
+					if c.parcial>0 and c.carga.size()==c.sobra:
+						c.parcial=0.0
+						fase(c,"Em rota")
+						return
+					if not c.carga.is_empty():return
+				c.km=0.0
+				c.dest_baia=-1
+				fase(c,"Retorno")
+		"Descarga na filial":
+			if chegou(e,c) and documentos(e,c) and destino_pronto(e,c):transferir(e,c)
+			else:c.t=maxf(0,c.t-dt)
+		"Saída da filial":
+			if c.t>=Patio.M.PORTA+Patio.M.PARTIDA:
+				c.dest_baia=-1
+				c.dest_aux=-1
+				c.km=0.0
+				fase(c,"Retorno")
+		"Estacionando de volta":
+			if c.t>=e.frota.Manobra.VOLTA and c.retorno==c.etapa:
+				estacionar(e,c)
+				c.primeira_descarga=true
+				fase(c,"Descarregando" if c.coleta else "Retorno confirmado")
+		"Descarregando":manusear(e,c,u,true)
+		"Retorno confirmado":
+			c.etapa+=1
+			if c.entregue==c.q:fase(c,"Ir à garagem")
+			else:
+				notificar(s,e,c,false)
+				fase(c,"Ir à garagem")
+		"Recolhendo":
+			if c.t>=e.frota.Manobra.PORTA+e.frota.Manobra.PARTIDA:
+				Patio.liberar(c)
+				if c.externo:
+					if c.entrada<c.q:programar(e,c)
+					else:
+						c.externo=false
+						c.guardado=true
+						fase(c,"Documentação" if c.arm else "Separação")
+				else:fase(c,"Conciliação" if c.entregue==c.q else "Fila")
+		"Conciliação":
+			if c.t>2:
+				var risco:float=0.015 if c.nivel>=2 and not u.equip[6] else 0.0
+				if risco>0 and e.aleatorio.randf()<risco:
+					if e.aleatorio.randf()<0.6:c.avarias=1
+					else:c.extravio=1
+				fechar(s,e,c)
+
+static func fechar(s,e,c,motivo:="")->bool:
+	if c.estado!="Ativo" or c.id not in s.ativos or s.encerrados.has(c.id):return false
+	if motivo=="" and not completo(e,c):return false
+	if motivo=="":
+		if c.avarias:motivo="Avaria"
+		elif c.extravio:motivo="Extravio"
+		elif e.tempo>c.inicio+c.prazo:motivo="Prazo excedido"
+		elif c.docs.is_empty() or e.caixa.dividas.any(func(d):return d.fiscal):motivo="Irregularidade fiscal"
+	var ok:bool=motivo==""
+	var u=e.pat.unidades[c.unidade]
+	var a=s.clientes[c.cliente]
+	var preco=s.cfg.economia
+	var excelente:bool=ok and e.tempo-c.inicio<=0.78*c.prazo
+	var ganho:int=roundi(c.valor*preco.bonus) if excelente else 0
+	var provisao:int=e.fiscal_br.total(e.fiscal_br.calcular(e.caixa.mes))
+	e.caixa.contexto={"unidade":c.unidade,"ct":c.id,"veiculo":c.veiculo}
+	if ok:
+		c.faturando=true
+		var pago=e.caixa.faturar(c.id,c.valor+ganho,int(c.inter),c.pg)
+		c.faturando=false
+		if not pago:return false
+	s.encerrados[c.id]=true
+	s.ativos.erase(c.id)
+	Patio.liberar(c)
+	c.mao_id=-1
+	u.ativo=""
+	for outro in Patio.servicos(s,c.unidade):
+		u.ativo=outro.id
+		if outro.fase in ["Documentação","Aguardando saída"]:break
+	if c.outra>=0:e.pat.unidades[c.outra].reserva=""
+	c.motivo=motivo
+	c.estado="Concluído" if ok else ("Cancelado" if motivo=="Rescisão" else "Malsucedido")
+	c.fim=e.tempo
+	c.bonus=ganho
+	c.vence=e.caixa.dia+c.pg
+	var antes:int=a.pontos
+	var rep:int=e.pat.reputacao
+	if ok:
+		if c.inter:e.caixa.mes.icms+=c.valor+ganho
+		c.receita=c.valor+ganho
+		c.trib=maxi(0,e.fiscal_br.total(e.fiscal_br.calcular(e.caixa.mes))-provisao)
+		c.xp=mini(int(s.cfg.faixas[c.cat][1]),roundi(c.prev*(1.08 if excelente else 1.0)))
+		s.xp+=c.xp
+		s.concluidos+=1
+		s.faturamento+=c.receita
+		u.receita+=c.receita
+		if c.outra>=0:s.retiradas.append({"unidade":c.outra,"ids":c.ids.duplicate(),"ate":e.tempo+e.caixa.DIA})
+		a.pontos=mini(100,a.pontos+(13 if excelente else 9))
+		a.ganhos+=1
+		e.pat.reputacao=mini(100,rep+2)
+		var nivel:int=s.cfg.niveis.filter(func(v):return s.xp>=v[0]).size()
+		if nivel>s.nivel:
+			s.nivel=nivel
+			s.historico.append(e.caixa.data()+" • "+s.cfg.niveis[nivel-1][1])
+		if antes<40 and a.pontos>=40:
+			var novo:int=(c.cliente+1)%s.clientes.size()
+			Mercado.gerar(s,e,novo,s.cfg.clientes[novo].modos[0],"Indicação de "+s.cfg.clientes[c.cliente].nome)
+		if s.tutorial_fim==0:s.tutorial_fim=1
+	else:
+		c.multa=roundi(c.valor*preco.multa)
+		e.despesas("Multa "+c.id,c.multa,true,true)
+		a.pontos=maxi(0,antes-15)
+		e.pat.reputacao=maxi(0,rep-6)
+		s.falhas+=1
+		for id in c.ids:
+			u.volume.erase(id)
+			if c.outra>=0:e.pat.unidades[c.outra].volume.erase(id)
+			if e.produtos.itens.has(id):e.produtos.mover(id,"Devolução ao cliente",e.tempo)
+		c.carga.clear()
+	for d in e.fiscal_br.docs:
+		if d.numero in c.docs:d.estado="Encerrado" if ok else "Cancelado"
+	c.delta=a.pontos-antes
+	c.rep=e.pat.reputacao-rep
+	c.resultado=c.receita-c.custo-c.multa-(c.trib if ok else 0)
+	e.caixa.contexto={"unidade":e.unidade}
+	if ok and c.veiculo>=0 and c.etapa>0:notificar(s,e,c,true)
+	c.via=[]
+	c.volta=[]
+	a.hist.push_front(c.id)
+	s.historico.append(e.caixa.data()+" • "+c.id+" • "+c.estado+" • "+str(c.xp)+" XP")
+	e.avisar(c.id+" • "+c.estado+" • "+str(c.xp)+" XP")
+	e.saldo=e.caixa.saldo
+	return true
+
+static func renovar(s,e,c):
+	if c.estado!="Concluído" or c.renovou or s.clientes[c.cliente].pontos<20:return
+	c.renovou=true
+	Mercado.gerar(s,e,c.cliente,c.modo,"Renovação "+c.id)
+
+
+static func iniciar_fluxo(e,c):
+	c.merge({"externo":not c.coleta,"preparado":false,"guardado":false,"conferidos":{},"separados":{},"embarcados":{},"recibos":{},"pendentes":[],"partidas":{},"carregada":-1,"autorizada":-1,"retorno":-1,"bloqueio":"","chegada":-1,"guarda_ok":false,"passou":false,"faturando":false,"eixo":-1,"estacionado":false,"litros":0.0,"placa_doca":"","dest_baia":-1,"dest_aux":-1,"conferente":-1,"remessa":{}},true)
+	c.fase="Preparação do cliente"
+	c.alvo_via=c.via.back()[1] if c.via else -1
+	if c.externo:
+		c.remessa=Patio.entrada(e,c.unidade,c)
+		if c.remessa:
+			var extra:float=ceili(float(c.q)/c.remessa.cap)*(17+e.mapa.distancia(c.remessa.via)/0.30)+c.q*1.48+9
+			c.prazo+=ceili(extra)
+	if c.veiculo>=0:
+		c.placa=e.frota.carros[c.veiculo].placa
+		c.litros=c.dist/e.frota.MODELOS[e.frota.carros[c.veiculo].tipo][6]
+	c.prazo+=c.viagens*12
+	if c.outra>=0:c.prazo+=ceili(c.q*Patio.DURACAO[Patio.tipo(e,c)])
+
+static func documentos(e,c)->bool:
+	if c.docs.size()!=c.fiscal.split(" + ").size():return false
+	for numero in c.docs:
+		var encontrado:=false
+		for d in e.fiscal_br.docs:
+			if d.numero==numero and d.contrato==c.id and d.estado=="Autorizado" and d.quantidade==c.q and (c.arm or d.placa==c.placa):
+				encontrado=true
+				break
+		if not encontrado:return false
+	return true
+
+static func posto(e,c)->bool:
+	if not Patio.alinhado(e,c) or not Patio.presente(e,c,"aux",0):return false
+	if c.operador>=0 and (not e.pat.unidades[c.unidade].equip[3] or not Patio.presente(e,c,"operador",3)):return false
+	if c.modo in [7,8,10] and c.operador<0:return false
+	return Patio.minimo(e,c.unidade,c.arm).is_empty()
+
+static func frota_ok(e,c)->bool:
+	if c.veiculo<0 or c.veiculo>=e.frota.carros.size():return false
+	var v=e.frota.carros[c.veiculo]
+	return v.unidade==c.unidade and v.placa==c.placa and v.estado>=20 and not v.roubado and Patio.presente(e,c,"motorista",4)
+
+static func pendencia(e,c)->String:
+	if c.externo or c.arm or c.id not in e.cia.ativos or c.estado!="Ativo":return "Veículo próprio ainda não designado"
+	if not frota_ok(e,c):return "Verifique o veículo ou o motorista da unidade"
+	if not posto(e,c):return "Veículo fora da baia ou equipe indisponível"
+	if e.tempo>c.inicio+c.prazo:return "Prazo excedido"
+	if c.uso!="Expedição" or c.mao_id>=0:return "Carregamento pendente"
+	if not documentos(e,c) or e.caixa.dividas.any(func(d):return d.fiscal):return "Documentação ou tributos pendentes"
+	if not c.via or not c.volta or c.via.back()[1]!=c.alvo_via or c.via[0][0]!=e.mapa.cd[c.unidade].no or c.volta[0][0]!=c.via.back()[1] or c.volta.back()[1]!=c.via[0][0]:return "Rota inválida"
+	var m=e.frota.MODELOS[Patio.tipo(e,c)]
+	if c.litros+0.00001<(e.mapa.distancia(c.via)+e.mapa.distancia(c.volta))/m[6]:return "Combustível reservado insuficiente"
+	if c.coleta:return "" if c.carga.is_empty() and c.preparado and c.ids.size()==c.q and c.entregue<c.q else "Coleta inválida"
+	if not c.carga or c.carga.size()!=tamanho(c) or c.carregada!=c.etapa:return "Espere concluir a carga"
+	var kg:=0.0
+	var m3:=0.0
+	var vistos:={}
+	for p in c.carga:
+		var v=e.produtos.itens.get(p.id,{})
+		if v.is_empty() or v.contrato!=c.id or v.local!="Embarcado" or p.id in vistos or p.id in e.pat.unidades[c.unidade].volume:return "Custódia da carga inválida"
+		if c.embarcados.get(p.id,-1)!=c.etapa or p.id not in c.separados or p.id not in c.conferidos or p.id in c.recibos:return "Conferência incompleta"
+		if Patio.cabe(m,v)==0:return "Dimensões incompatíveis"
+		vistos[p.id]=true
+		kg+=v.kg
+		m3+=v.m3
+	if kg>m[2] or m3>m[3]*m[4]*m[5] or c.carga.size()>Patio.cabe(m,c):return "Sobrecarga"
+	return ""
+
+static func chegou(e,c)->bool:
+	if c.etapa not in c.partidas or c.chegada!=c.etapa or not c.via or c.via.back()[1]!=c.alvo_via or not frota_ok(e,c):return false
+	var alvo:float=c.parcial if c.parcial>0 else e.mapa.distancia(c.via)
+	return absf(c.km-alvo)<0.0001 and c.posicao.distance_to(e.mapa.posicao(c.via,alvo))<0.01
+
+static func completo(e,c)->bool:
+	if c.fase!="Conciliação" or c.entregue!=c.q or c.carga or c.t<2 or c.mao_id>=0 or c.externo or c.pendentes or c.baia>=0:return false
+	if c.get("recibos",{}).size()!=c.q or c.ids.size()!=c.q or not documentos(e,c):return false
+	if c.arm:
+		if not c.guarda_ok or not c.guardado:return false
+	elif c.etapa!=c.viagens or c.partidas.size()!=c.viagens or c.embarcados.size()!=c.q or c.retorno!=c.etapa-1:return false
+	if c.conferidos.size()!=c.q:return false
+	for id in c.ids:
+		if id not in c.recibos or id not in c.conferidos or not e.produtos.itens.has(id):return false
+		var v=e.produtos.itens[id]
+		if v.contrato!=c.id or v.local not in ["Entregue","Transferido"]:return false
+		if not c.arm and (id not in c.embarcados or c.embarcados[id] not in c.partidas):return false
+	return true
+
+static func programar(e,c):
+	var r=c.remessa
+	r.ordem+=1
+	r.placa="EX-%03d-%02d"%[int(c.id.right(5)),r.ordem]
+	r.empresa=e.cia.cfg.clientes[c.cliente].nome
+	r.ids=c.ids.slice(c.entrada,mini(c.q,c.entrada+r.cap))
+	r.km=0.0
+	r.chegou=false
+	r.eta=e.tempo+2.0+e.mapa.distancia(r.via)/0.30
+	c.posicao=e.mapa.nos[r.origem]
+	fase(c,"Envio programado")
+
+static func recepcao(e,c,u,dt):
+	var r=c.remessa
+	match c.fase:
+		"Envio programado":
+			if c.t<2:return
+			if c.carga or not r.ids:return
+			for id in r.ids:
+				if e.produtos.itens[id].local!="Aguardando envio":return
+			for id in r.ids:
+				c.carga.append(Patio.lugar(e.frota.MODELOS[r.tipo],c,id))
+				e.produtos.mover(id,"Em trânsito • "+r.placa,e.tempo)
+			fase(c,"A caminho do galpão")
+		"A caminho do galpão":
+			r.km=minf(e.mapa.distancia(r.via),r.km+dt*0.30)
+			c.posicao=e.mapa.posicao(r.via,r.km)
+			if r.km>=e.mapa.distancia(r.via) and c.posicao.distance_to(e.mapa.nos[r.destino])<0.01:
+				r.chegou=true
+				for id in r.ids:e.produtos.mover(id,"Aguardando descarga",e.tempo)
+				fase(c,"Fila")
+		"Conferência":
+			if not posto(e,c) or c.carga or not c.pendentes:return
+			if c.conferente>=0 and not Patio.presente(e,c,"conferente",1):c.conferente=-1
+			if c.t<(1.15 if c.conferente>=0 else 1.65)/c.ritmo:return
+			if c.externo and (not r.chegou or c.pendentes.size()!=r.ids.size()):return
+			if u.volume.size()+c.pendentes.size()>e.cia.capacidade(u):c.bloqueio="Estoque sem espaço disponível";return
+			for id in c.pendentes:
+				if id in u.volume or id in c.conferidos or e.produtos.itens[id].local!="Aguardando conferência":return
+			for id in c.pendentes:
+				u.volume.append(id)
+				c.entrada+=1
+				c.conferidos[id]=e.tempo
+				e.produtos.mover(id,"Triagem",e.tempo)
+			c.conferente=-1
+			fase(c,"Triagem")
+		"Triagem":
+			if not posto(e,c) or c.t<1.5/c.ritmo:return
+			for id in c.pendentes:
+				e.produtos.mover(id,"Armazenada",e.tempo)
+				if c.coleta:
+					u.volume.erase(id)
+					e.produtos.finalizar(id,e.tempo)
+					c.recibos[id]=e.tempo
+					c.entregue+=1
+			c.pendentes=[]
+			if c.externo:
+				r.recebidos=c.entrada
+				fase(c,"Ir à garagem")
+			else:fase(c,"Retorno confirmado")
+
+
+static func estacionar(e,c):
+	var p:=Patio.M.patio(Patio.tipo(e,c),c.fase,c.t,c.baia)
+	c.estacionado=p.traseira.distance_to(Vector2(c.baia,142))<0.01 and p.angulo<0.001
+	c.eixo=roundi(p.traseira.x)
+	c.placa_doca=Patio.placa(e,c)
+
+static func destino_pronto(e,c)->bool:
+	var u=e.pat.unidades[c.outra]
+	if not Patio.minimo(e,c.outra,true).is_empty() or u.reserva!=c.id or (not c.passou and u.volume.size()>=e.cia.capacidade(u)):c.bloqueio="Destino sem capacidade de receber";return false
+	if c.dest_aux<0 or not e.pat.equipe[c.dest_aux].vivo or e.pat.equipe[c.dest_aux].afastado:
+		c.dest_aux=Patio.empregado(e,c.outra,0,"aux")
+	if c.dest_aux<0:c.bloqueio="Aguarde o auxiliar na filial";return false
+	if c.dest_baia<0:
+		for d in Patio.locais(e,c.outra):
+			if Patio.permite(d,Patio.tipo(e,c),"Recebimento") and d.estado=="Disponível":
+				c.dest_baia=d.x
+				c.dest_inicio=e.tempo
+				break
+		if c.dest_baia<0:c.bloqueio="Aguarde a doca de destino";return false
+	for d in Patio.locais(e,c.outra):
+		if d.x==c.dest_baia and d.ct==c.id and Patio.permite(d,Patio.tipo(e,c),"Recebimento"):
+			if e.tempo-c.dest_inicio<Patio.M.VOLTA:return false
+			var p:=Patio.M.patio(Patio.tipo(e,c),"Aproximação",Patio.M.VOLTA,d.x)
+			return p.traseira.distance_to(Vector2(d.x,142))<0.01
+	return false
+
+static func transferir(e,c):
+	var progresso:float=c.t/Patio.segundos(e,c)
+	if progresso>=0.24 and c.mao_id<0 and not c.passou:
+		if not c.carga:return
+		var id:int=c.carga.back().id
+		if id not in c.partidas[c.etapa].ids or id in c.recibos or id not in c.conferidos or id not in c.embarcados or e.produtos.itens[id].local!="Em transporte":return
+		c.mao_id=c.carga.pop_back().id
+		e.produtos.mover(id,"Descarga na filial",e.tempo)
+	if progresso>=0.90 and c.mao_id>=0:
+		var id:int=c.mao_id
+		var u=e.pat.unidades[c.outra]
+		if id in u.volume or id in c.recibos or e.produtos.itens[id].local!="Descarga na filial":return
+		u.volume.append(id)
+		e.produtos.mover(id,"Transferido",e.tempo)
+		c.recibos[id]={"hora":e.tempo,"local":c.posicao,"viagem":c.etapa,"baia":c.dest_baia,"auxiliar":c.dest_aux}
+		c.mao_id=-1
+		c.passou=true
+		c.entregue+=1
+		e.despachadas+=1
+	if progresso>=1.0 and c.passou:
+		c.t=0
+		c.passou=false
+		c.primeira_descarga=false
+		if not c.carga:fase(c,"Saída da filial")
+

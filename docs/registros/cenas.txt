@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INÍCIO | CARREIRA 0.5.0 | Aguardando escolha | res://inicio.tscn
+CENA Terminal • 16 ações • 0 XP
+CENA Detalhes • 16 ações • 0 XP
+CENA Gestao • 30 ações • 0 XP
+CENA Mapa • 24 ações • 0 XP
+CENA Retorno • 18 ações • 0 XP
+CENA Mensal • 17 ações • 0 XP
+CENA Curva • 15 ações • 0 XP
+CENA Avenida • 15 ações • 0 XP
+CENA Vazia • 17 ações • 0 XP
+CENA Loja • 19 ações • 0 XP
+CENA Filial • 17 ações • 0 XP
+CENA Nautica • 17 ações • 0 XP
+CENA Centro • 17 ações • 0 XP
+CENA Fundacao • 22 ações • 0 XP
+CENA Rede • 26 ações • 0 XP
+CENA Primeiro • 16 ações • 0 XP
+CENA Equipar • 29 ações • 0 XP
+CENA Contratos • 43 ações • 0 XP
+CENA Carga • 16 ações • 0 XP
+CENA Percurso • 29 ações • 0 XP
+CENA Resultado • 35 ações • 45 XP
+CENA Progressao • 25 ações • 45 XP
