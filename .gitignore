@@ -1,8 +1,18 @@
+# Cache do editor e arquivos de exportação
 .godot/
 build/*
 !build/.gdignore
-*.tmp
-Thumbs.db
-
 setup/Godot/pacote.bin
 setup/Godot/resumo.txt
+*.exe
+*.pck
+*.tmp
+*.sav
+*.sav.bak
+*.dmp
+export_credentials.cfg
+
+# Arquivos locais do sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
