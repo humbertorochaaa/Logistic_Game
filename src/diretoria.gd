@@ -291,6 +291,12 @@ func mapa4():
 		txt("Seu caixa de "+moedas(op.saldo)+" precisa cobrir galpão, equipe e frota. Você começa em "+s.perfil.cidade+".",x,y+66,16,CLARO,true,1032)
 		txt("Primeiro, escolha um imóvel. Alugar preserva dinheiro para equipá-lo. Comprar elimina o aluguel mensal.",x,y+92,16,NEVE,true,1032)
 		txt("Cumpra seu primeiro frete com lucro e reinvista para ligar Santos e São Vicente com suas próprias filiais.",x,y+118,15,MENTA,true,1032)
+	elif op.mapa.geo.info:
+		txt("Baixada Santista",x,y+32,21)
+		b("camada61",atlas.CAMADAS[atlas.camada],205,5,145,atlas.camada>0)
+		b("rua61","Buscar rua",360,5,122,atlas.busca)
+		b("balsa61","Travessias",492,5,136,atlas.travessias)
+		b("preferir61","Bertioga • "+("balsa" if s.guia5.get("balsa61",false) else "auto"),637,5,179,s.guia5.get("balsa61",false))
 	else:txt("Baixada Santista   /   Corredores regionais",x,y+34,22)
 	atlas.desenhar(op,forte,magn,pan,tam,seguir)
 	botoes["mapa_drag"]=Rect2(atlas.position,atlas.size)
@@ -550,6 +556,9 @@ func central4():
 		resumo4(linhas)
 		var info:String="Risco de atraso"+(" e avaria" if c.nivel>=2 else "")+"   •   "+str(p.viagens)+" viagem(ns)"
 		if c.modo==2 and p.via.size()>1:info+="   •   Distribuição em duas paradas"
+		if c.estado=="Oferta" and p.via and p.via[0].size()>5:
+			var travessia61=p.via.filter(func(t):return t[6]!=0)
+			if travessia61:info=travessia61[0][3]+"    •    tarifas previstas "+moedas(p.tarifa)
 		if c.estado=="Ativo":info=c.fase+"   •   %d/%d volumes   •   %d s restantes"%[c.entregue,c.q,maxi(0,c.inicio+c.prazo-op.tempo)]
 		if p.faltas:
 			var faltas:String="   /   ".join(p.faltas)
@@ -1604,6 +1613,13 @@ func unidade60():
 	b("tarefas51","Escalas e funcionários",620,491,412)
 
 func acao60(k:String)->bool:
+	if k=="preferir61":
+		s.guia5.balsa61=not s.guia5.get("balsa61",false)
+		op.avisar("Novas rotas leves Guarujá ↔ Bertioga • "+("via balsa" if s.guia5.balsa61 else "automáticas"))
+		return true
+	if k=="camada61":atlas.camada=(atlas.camada+1)%3;atlas.busca=false;atlas.travessias=false;return true
+	if k=="rua61":atlas.busca=not atlas.busca;atlas.travessias=false;return true
+	if k=="balsa61":atlas.travessias=not atlas.travessias;atlas.busca=false;return true
 	if k in ["origem60","origemmais60"]:
 		municipio=posmod(municipio+(1 if k=="origemmais60" else -1),9)
 		return true
@@ -1611,8 +1627,8 @@ func acao60(k:String)->bool:
 		if k=="municipio60":im=[0,3,7,8,9,10,11,12,13][(op.mapa.cd[im].cidade+1)%9]
 		if k=="local60":janela4("Imóveis");return true
 		seguir=false
-		magn=0.076 if k=="regional60" else 1.6
-		var alvo:=Vector2(-20250,11300) if k=="regional60" else Vector2(op.mapa.nos[op.mapa.cd[im].no])
+		magn=0.055 if k=="regional60" else 1.6
+		var alvo:=Vector2(-9900,10400) if k=="regional60" else Vector2(op.mapa.nos[op.mapa.cd[im].no])
 		pan=-(alvo+Vector2(65,185))*minf(atlas.size.x/12140.0,atlas.size.y/5370.0)*magn
 		return true
 	var i:=op.unidade

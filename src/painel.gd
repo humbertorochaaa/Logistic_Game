@@ -220,7 +220,7 @@ func gaveta() -> void:
 		for i in itens.size():
 			txt(itens[i][0],x+22,y+190+i*32,15,MENTA)
 			txt(itens[i][1],x+177,y+190+i*32,15,CLARO,false)
-		txt("Salvamento automático   •   v0.6.0",x+22,y+476,14,NEVE)
+		txt("Salvamento automático   •   v0.6.1",x+22,y+476,14,NEVE)
 		botao("licenca",Rect2(x+267,y+451,107,38),"Licenças",false,14)
 
 func _draw() -> void:

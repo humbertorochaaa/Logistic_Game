@@ -1,5 +1,9 @@
 # 0.6.0 • Rede regional e automação
 
+## 0.6.1 • Atlas da Baixada
+
+A carreira recebeu busca de vias, relevo, ZEEC, áreas de conservação e trajetos dirigidos. A passagem de cargas pelas balsas agora considera o modelo e o calendário. A atualização salva em arquivos próprios e mantém as rotas dos contratos que já estavam em andamento. [Controles e limites](Fontes_061.md).
+
 [Alterações, correções, testes e limitações](Atualizacao_060.md). Versão de testes baseada na revisão e44d2af da 0.5.4.
 
 > **0.5.1** · Consulte [fluxo, animações, requisitos e testes atuais](Correcao_051.md). Os registros abaixo descrevem versões anteriores.

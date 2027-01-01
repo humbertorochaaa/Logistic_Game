@@ -165,8 +165,9 @@ static func analisar(s,e,c)->Dictionary:
 			if veiculo<0:faltas.append("Verifique veículo, peso, dimensões e baia livre • mínimo "+e.frota.MODELOS[minimo][0])
 			if no>=0:
 				if no==g.no:no=e.mapa.arestas[no][0][0]
-				via=e.mapa.caminho(g.no,no,veiculo>=0 and V.CATEGORIA[e.frota.carros[veiculo].tipo]>=5)
-				volta=e.mapa.caminho(no,g.no,veiculo>=0 and V.CATEGORIA[e.frota.carros[veiculo].tipo]>=5)
+				var perfil_tipo:int=e.frota.carros[veiculo].tipo if veiculo>=0 else 0
+				via=e.mapa.viagem(e,g.no,no,perfil_tipo,c.get("inflamavel",false) or c.get("explosiva",false))
+				volta=e.mapa.viagem(e,no,g.no,perfil_tipo,c.get("inflamavel",false) or c.get("explosiva",false))
 				if via.is_empty() or volta.is_empty():faltas.append("Sem trajeto compatível")
 	var tipo:int=e.frota.carros[veiculo].tipo if veiculo>=0 else 0
 	var agrupar:bool=veiculo>=0 and V.paletizar(tipo,c)
@@ -188,6 +189,10 @@ static func analisar(s,e,c)->Dictionary:
 	var est:int=c.q*(8 if arm else 2)
 	var travessia:bool=via.any(func(t):return t[4]==8)
 	var tarifa:int=viagens*(32 if travessia else (24 if via.any(func(t):return t[3].begins_with("Cônego")) else 0))
+	if via and via[0].size()>5:
+		var dia_atlas=e.mapa.Geo.data(e)
+		var balsas:float=e.mapa.Geo.tarifa(via,tipo,dia_atlas)+e.mapa.Geo.tarifa(volta,tipo,dia_atlas)
+		tarifa=viagens*ceili(balsas+(24 if via.any(func(t):return "Rangoni" in t[3]) else 0))
 	var oper:int=25+viagens*14+tarifa
 	var custo:int=combustivel+mao+est+oper
 	if e.saldo<custo:faltas.append("Capital de giro insuficiente")

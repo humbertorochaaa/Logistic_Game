@@ -204,7 +204,7 @@ static func entrada(e,i:int,c)->Dictionary:
 	var origem:int=c.no
 	if origem<0 or no<0:return {}
 	if origem==no:origem=e.mapa.arestas[no][0][0]
-	var via=e.mapa.caminho(origem,no,false)
+	var via=e.mapa.viagem(e,origem,no,1,c.get('inflamavel',false) or c.get('explosiva',false))
 	if via.is_empty():return {}
 	for t in ([0,1,2,3] if c.q==1 else [1,2,3,0]):
 		if not tem(e,i,t,"Recebimento"):continue

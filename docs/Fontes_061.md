@@ -8,3 +8,22 @@ O jogo utiliza dados para simulação. As bases são independentes do código do
 - **Balsas** [Santos–Guarujá](https://acquavias.com.br/santos-guaruja/) e [Bertioga–Guarujá](https://acquavias.com.br/bertioga-guaruja/). [Terminais de referência, edital DH 11/2023](https://semil.sp.gov.br/editais/wp-content/uploads/sites/7/2023/10/Edital-11-2023-DH-servicos-continuos-participacao-ampla-26-04-2023.pdf). Rampas ajustadas à malha viária. Dados consultados em 01/01/2027.
 
 O recorte não serve para navegação, licenciamento ou planejamento de transporte real.
+
+## Como consultar o mapa da carreira
+
+Pressione **M** e escolha **Toda a região**. Use a roda do mouse para ampliar. Arraste para mover o mapa. Os controles de consulta aparecem depois da escolha do primeiro imóvel.
+
+- **Buscar rua** aceita parte do nome sem acentos. Use as setas para percorrer até cem resultados e Enter para centralizar. Uma via extensa pode ter mais de um ponto de acesso na busca. Passe o mouse sobre o trecho para consultar mão única, restrição de pesados e velocidade quando cadastrada.
+- **Relevo** alterna entre terreno, zoneamento costeiro (ZEEC) e unidades de conservação. O rodapé informa a cota aproximada, o código do zoneamento e a unidade sobre o cursor. No zoom regional aparecem apenas os eixos principais. Aumente o zoom para consultar as ruas.
+- **Travessias** mostra as regras no relógio do jogo. **Bertioga • auto** escolhe o caminho pelo tempo de referência da malha. Mude para **Bertioga • balsa** para usar a travessia em novos trajetos leves entre as duas bases de Guarujá e Bertioga. A ligação de Vicente de Carvalho aparece em azul e não recebe carga rodoviária.
+- **Laranja** identifica a rota contratada. A ligação em tom salmão entre um ponto antigo do jogo e a via acessível mais próxima é simulada. **Verde** indica travessia. Os contratos em andamento da versão anterior mantêm o trajeto que já estava gravado.
+
+## Critérios e limites
+
+O atlas usa a posição dos cruzamentos do OpenStreetMap. Pontos que apenas se cruzam na tela não viram entroncamentos. A preparação considera o sentido, a categoria da via, acessos privados, proibições gerais de veículos de carga e velocidades cadastradas. Faltando o limite, há uma velocidade de simulação para cada classe. A base conserva os identificadores de vias. O catálogo é o recorte das vias motorizadas selecionadas, com uma extensão para a serra. Não equivale ao cadastro oficial de logradouros e endereços. Trechos sem nome continuam visíveis. Não há busca por número de porta nem entrega arbitrária em qualquer esquina.
+
+Os trajetos são calculados durante a preparação da base para os pontos comerciais do jogo. O menor tempo de referência considera trechos de rua e rampas. A escolha automática não consulta trânsito em tempo real. O relógio, a classe de via, a chuva e a inclinação modificam o andamento da frota na carreira. As janelas urbanas de 7h a 9h e de 17h a 19h seguem os períodos de contagem do [estudo de tráfego em Santos, abril de 2026](https://www.santos.sp.gov.br/static/files_www/eivs/rit_-_alameda_brasil_santos_anexos-assinado.pdf). A intensidade, as variações portuárias e de fim de semana são parâmetros de jogo. A elevação é do terreno e pode diferir do tabuleiro das pontes e dos túneis.
+
+Os modelos de moto, furgão, utilitário, van e VUC são tratados como leves de rodagem baixa. Caminhões leves, médios e toco usam a categoria de rodagem alta de dois eixos. Pesado e truck usam três. Conjuntos articulados ficam em terra. Na rota Santos–Guarujá, veículos altos de dois ou três eixos só embarcam de segunda a sexta, das 0h até antes das 8h, exceto feriados do calendário implementado. O jogo verifica a janela ao escolher a rota e ao chegar à rampa. Se a janela fechar, o caminhão aguarda, com o prazo correndo. Bertioga não aceita esses pesados. As tarifas de referência entram no orçamento na data da oferta, com cobrança na saída do Guarujá para Santos e em ambos os sentidos para Bertioga. O orçamento arredonda para reais inteiros.
+
+Feriados nacionais de data fixa e 9 de julho estão considerados. Faltam datas móveis, exceções locais, restrições de conversão, todos os limites municipais por rua, operações temporárias da serra, filas reais e vistorias de peso ou altura. As bases ambientais descrevem o zoneamento e as unidades da edição consultada. Não substituem um inventário de APPs por lote. As cores ajudam a distinguir polígonos, sem impor proibições gerais de circulação. No modo clássico permanecem as rotas originais.

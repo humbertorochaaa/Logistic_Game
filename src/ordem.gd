@@ -312,13 +312,19 @@ static func passo(s,e,c,dt:float):
 			var dist:float=c.parcial if indo and c.parcial>0 else e.mapa.distancia(via)
 			var velocidade:float=V.VELOCIDADE[Patio.tipo(e,c)]
 			var trecho_km:float=c.km
-			for trecho in via:
-				if trecho_km<trecho[2]:
-					if trecho[4]==8:velocidade*=0.16
-					elif T.hora(e) in [7,8,17,18]:velocidade*=0.85
+			var limite:float=dist-c.km
+			for tramo in via:
+				if trecho_km<tramo[2]-0.00000001:
+					var tipo_atlas:=int(Patio.tipo(e,c))
+					var dia_atlas=e.mapa.Geo.data(e)
+					if tramo.size()>6 and tramo[6] and trecho_km<0.0000001 and not e.mapa.Geo.permite(tramo[6],tipo_atlas,T.hora(e),dia_atlas,c.get("inflamavel",false) or c.get("explosiva",false)):
+						c.bloqueio="Balsa • aguarde dia útil, das 00h às 08h"
+						return
+					velocidade*=e.mapa.Geo.ritmo(tramo,T.hora(e),dia_atlas,tipo_atlas,e.trafego.clima=="Chuva")
+					if tramo.size()>6:limite=minf(limite,tramo[2]-trecho_km)
 					break
-				trecho_km-=trecho[2]
-			var km:float=minf(dt*velocidade,dist-c.km)
+				trecho_km-=tramo[2]
+			var km:float=minf(dt*velocidade,limite)
 			c.litros=maxf(0,c.litros-km/e.frota.MODELOS[Patio.tipo(e,c)][6])
 			c.km+=km
 			c.rodado+=km

@@ -1,5 +1,7 @@
 extends RefCounted
 ## Corredores vetoriais locais. O grafo usa metros, nunca pixels do monitor.
+const Geo=preload("res://src/geografia61.gd")
+var geo
 const LOCAL = "res://data/baixada.json"
 const SEMENTE = 3548500
 var regiao:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/regiao.json"))
@@ -85,6 +87,7 @@ func _init():
 						if not setores.has(k): setores[k]=[]
 						setores[k].append(id)
 			a=b
+	geo=Geo.new(nos)
 	for i in nos.size():
 		if arestas[i].size()>=3: cruzamentos[i]=i%7
 	for i in dados.imoveis.size():
@@ -137,6 +140,15 @@ func caminho(origem:int,destino:int,pesado:=false) -> Array:
 	trajetos[chave]=resultado.duplicate(true)
 	return resultado
 
+func viagem(e,a:int,b:int,tipo:int,perigosa:=false)->Array:
+	var perfil:=Geo.perfil(tipo,preload("res://src/turno53.gd").hora(e),Geo.data(e),perigosa)
+	if geo.info:
+		if perfil=="leve" and e.cia.guia5.get("balsa61",false):
+			var opcional:Array=geo.rota(a,b,"balsa")
+			if opcional:return opcional
+		return geo.rota(a,b,perfil)
+	return caminho(a,b,perfil=="terra")
+
 func distancia(via:Array) -> float:
 	var km:=0.0
 	for e in via: km+=e[2]
@@ -144,6 +156,7 @@ func distancia(via:Array) -> float:
 
 func posicao(via:Array,km:float) -> Vector2:
 	for e in via:
+		if km<=e[2]+0.00000001 and e.size()>5:return Geo.local(e,km)
 		if km<=e[2]: return nos[e[0]].lerp(nos[e[1]],maxf(km/e[2],0))
 		km-=e[2]
 	return nos[via.back()[1]] if via.size()>0 else nos[0]

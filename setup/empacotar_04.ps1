@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Godot)
 $ErrorActionPreference='Stop'
 $raiz=Split-Path -Parent $PSScriptRoot
-$build=Join-Path $raiz 'build\0.6.0'
+$build=Join-Path $raiz 'build\0.6.1'
 $palco=Join-Path $raiz ('build\setup-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $palco | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Godot') -File |

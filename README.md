@@ -3,23 +3,25 @@
 </p>
 <h1 align="center">Logistics Empire</h1>
 <p align="center"><strong>Baixada Santista</strong><br>Simulação e estratégia em pixel art isométrica na Baixada Santista</p>
-<p align="center"><strong>0.6.0 em teste</strong> · Windows 10 e 11 x64 · Português do Brasil · Offline</p>
+<p align="center"><strong>0.6.1 em teste</strong> · Windows 10 e 11 x64 · Português do Brasil · Offline</p>
 
 Você começa com dinheiro em caixa e uma decisão. Vale comprar um galpão no Macuco ou alugar uma unidade na Náutica e investir a diferença em veículos? Monte a equipe, receba os pedidos dos clientes e acompanhe cada caixa da doca até a entrega.
 
 ## Baixar para Windows 10 e 11 • 64 bits
 
-**[Instalador 0.6.0](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.0-teste.1/LogisticsEmpire_Setup_0.6.0.exe)** · **[Portátil 0.6.0](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.0-teste.1/LogisticsEmpire_0.6.0.exe)**
+**[Instalador 0.6.1](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.1-teste.1/LogisticsEmpire_Setup_0.6.1.exe)** · **[Portátil 0.6.1](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.1-teste.1/LogisticsEmpire_0.6.1.exe)**
 
-Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.6.0** no menu inicial. Os executáveis são de teste e não têm assinatura digital.
+Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.6.1** no menu inicial. Os executáveis são de teste e não têm assinatura digital.
 
-Se preferir, abra a [página da versão 0.6.0](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.0-teste.1) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
+Se preferir, abra a [página da versão 0.6.1](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.1-teste.1) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
 
-## Carreira 0.6.0 • branch teste
+## Carreira 0.6.1 • branch teste
 
-[Guia da 0.6.0, testes e limitações](docs/Atualizacao_060.md) · [Compilar para Windows](docs/desenvolvimento.md) · [Hashes dos downloads](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.0-teste.1/SHA256SUMS-0.6.0.txt)
+[Atlas da 0.6.1, controles e fontes](docs/Fontes_061.md) · [Guia de expedição da 0.6.0](docs/Atualizacao_060.md) · [Compilar para Windows](docs/desenvolvimento.md) · [Hashes dos downloads](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.1-teste.1/SHA256SUMS-0.6.1.txt)
 
-Com fiscal, financeiro e computador, a equipe libera a saída assim que a carga, os documentos e as condições comerciais estiverem em ordem. Em **Automação e obras**, configure a unidade, construa um mezanino ou centralize os departamentos. Em **M → Toda a região**, explore os nove municípios em uma malha simplificada.
+Com fiscal, financeiro e computador, a equipe libera a saída assim que a carga, os documentos e as condições comerciais estiverem em ordem. Em **Automação e obras**, configure a unidade, construa um mezanino ou centralize os departamentos. Em **M → Toda a região**, explore os nove municípios. Use **Buscar rua** para localizar uma via e **Relevo** para alternar entre altimetria, zoneamento costeiro e unidades de conservação. Consulte **Travessias** para conferir os horários e a opção de balsa entre as bases de Guarujá e Bertioga.
+
+Vias © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) sob ODbL, via Geofabrik. Relevo Mapzen, ZEEC da SEMIL/SP e CNUC do MMA. As imagens abaixo mostram a versão 0.6.0. O atlas da carreira é uma simulação offline.
 
 | Galpão administrativo | Rede regional |
 | --- | --- |
@@ -58,7 +60,7 @@ Se o pedido parar, clique no indicador de prontidão do galpão e abra **Gestão
 
 ## Partidas salvas
 
-Os arquivos ficam em `%APPDATA%\LogisticsEmpire`. A 0.6.0 usa `carreira060.sav` e `manual060.sav`. Se não encontrar essa edição nem o backup, procura 054, 053, 052, 051, 05 e 04 nessa ordem. Mantenha uma cópia antes de atualizar. Para retomar o jogo use **Continuar carreira**. Contratos anteriores à 0.5.1 podem entrar em **Regularização**. [Voltar à prévia 0.5.4](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.4-teste.1).
+Os arquivos ficam em `%APPDATA%\LogisticsEmpire`. A 0.6.1 usa `carreira060.sav` e `manual060.sav`. Se não encontrar essa edição nem o backup, procura 054, 053, 052, 051, 05 e 04 nessa ordem. Mantenha uma cópia antes de atualizar. Para retomar o jogo use **Continuar carreira**. Contratos anteriores à 0.5.1 podem entrar em **Regularização**. [Voltar à prévia 0.5.4](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.4-teste.1).
 
 ## Documentação e desenvolvimento
 

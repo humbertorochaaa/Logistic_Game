@@ -47,7 +47,7 @@ static func reservada(e,i:int)->bool:
 
 static func trajeto(e,i:int,j:int,pesado:=false)->Dictionary:
 	if i==j or i not in e.pat.unidades or j not in e.pat.unidades:return {}
-	var via=e.mapa.caminho(e.mapa.cd[i].no,e.mapa.cd[j].no,pesado)
+	var via=e.mapa.viagem(e,e.mapa.cd[i].no,e.mapa.cd[j].no,11 if pesado else 1)
 	if not via:return {}
 	var km:float=e.mapa.distancia(via)
 	return {"de":i,"para":j,"via":via,"inicio":e.tempo,"fim":e.tempo+5+km/0.25,"km":km}
@@ -72,7 +72,7 @@ static func remanejar(e,i:int,j:int,tipo:String,n:int)->bool:
 			for p in u.planta:
 				if e.cia.cfg.itens[p.k][5]==v.k:return false
 	else:return false
-	var r:=trajeto(e,i,j,tipo=="frota" and e.cia.Patio.V.CATEGORIA[v.tipo]>=5)
+	var r:=trajeto(e,i,j,tipo=="item" or e.cia.Patio.V.CATEGORIA[v.tipo]>=4)
 	if not r:return false
 	if tipo=="item":
 		var piso=destino.duplicate()

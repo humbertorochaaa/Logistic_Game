@@ -18,7 +18,7 @@ func abrir_menu():
 	await process_frame
 	var inicio=current_scene
 	conferir(inicio.scene_file_path=="res://inicio.tscn","Cena de entrada")
-	conferir(inicio.versao=="0.6.0" and inicio.cartao.get_node("Versao").text=="CARREIRA 0.6.0","Versão visível")
+	conferir(inicio.versao=="0.6.1" and inicio.cartao.get_node("Versao").text=="CARREIRA 0.6.1","Versão visível")
 	conferir(not inicio.has_node("Terminal") and not ("op" in inicio),"Terminal antecipado")
 	conferir(not inicio.botoes.Classico.visible and inicio.botoes.Nova.visible,"Modos")
 	return inicio
@@ -43,7 +43,7 @@ func testar():
 			conferir(tela.encloses(btn.get_global_rect()),"Fora da tela "+btn.name)
 		conferir(tela.encloses(menu.cartao.get_node("Versao").get_global_rect()),"Versão cortada")
 	var com_auto:bool=not menu.botoes.Continuar.disabled
-	print("CARREIRA 0.6.0 • espera de escolha • salvo=",com_auto)
+	print("CARREIRA 0.6.1 • espera de escolha • salvo=",com_auto)
 	clicar(menu.botoes.Nova)
 	await scene_changed
 	await process_frame

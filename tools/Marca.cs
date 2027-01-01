@@ -8,8 +8,8 @@ using System.Reflection;
 [assembly: AssemblyDescription("Logistics Empire - Santos & São Vicente")]
 [assembly: AssemblyCompany("Logistics Empire")]
 [assembly: AssemblyProduct("Logistics Empire")]
-[assembly: AssemblyVersion("0.6.0.0")]
-[assembly: AssemblyFileVersion("0.6.0.0")]
+[assembly: AssemblyVersion("0.6.1.0")]
+[assembly: AssemblyFileVersion("0.6.1.0")]
 
 class Marca {
     // Aplicar os recursos do projeto somente na cópia de exportação, antes do PCK.

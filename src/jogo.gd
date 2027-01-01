@@ -145,6 +145,9 @@ func _process(delta:float) -> void:
 
 func _input(e: InputEvent) -> void:
 	if hud.seletor_png.visible or hud.consulta52.visible or hud.creditos.visible:return
+	if hud.menu=="Mapa" and hud.atlas.busca and e is InputEventKey and e.pressed:
+		hud.atlas.tecla61(e,hud)
+		return
 	if hud.menu=="Fundação" and e is InputEventKey and e.pressed:
 		if e.keycode==KEY_ESCAPE and hud.campo<0:
 			comando("inicio")
@@ -154,6 +157,7 @@ func _input(e: InputEvent) -> void:
 		else:hud.escrever(e)
 		return
 	if e is InputEventMouseMotion:
+		if hud.menu=="Mapa":hud.atlas.queue_redraw()
 		if arrastando and hud.menu=="Mapa":
 			if hud.local52>=0:hud.inicio52=-1
 			if hud.seguir:
@@ -211,7 +215,13 @@ func _input(e: InputEvent) -> void:
 
 # O modo de inspeção é acionado exclusivamente pela linha de comando.
 func verificar() -> void:
-	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.6.0")
+	if op.mapa.geo.info:
+		var atlas61=op.mapa.geo
+		if not atlas61.buscar("Ana Costa") or not atlas61.rota(op.mapa.cd[9].no,op.mapa.cd[10].no,"balsa"):
+			get_tree().quit(1)
+			return
+		print("Atlas offline OK")
+	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.6.1")
 	await get_tree().process_frame
 	for cena in ["Terminal","Detalhes","Gestao","Mapa","Retorno","Mensal","Curva","Avenida","Vazia","Loja","Filial","Nautica","Centro","Fundacao","Rede","Primeiro","Equipar","Contratos","Carga","Percurso","Resultado","Progressao"]:
 		match cena:
