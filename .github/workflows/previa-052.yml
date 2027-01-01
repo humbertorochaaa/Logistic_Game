@@ -1,0 +1,121 @@
+name: Publicar prévia Windows 0.5.2
+on:
+  push:
+    branches: [teste]
+    paths: [.github/workflows/previa-052.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Conferir os binários e publicar como pré-lançamento
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.5.2-teste.1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Esta prévia já foi publicada."
+            exit 0
+          fi
+
+          # Os volumes temporários foram preparados pela exportação de teste.
+          # Mantenha o histórico do código livre de binários de distribuição.
+          baixar() {
+            local ref
+            while read -r ref; do
+              gh api "repos/$GH_REPO/git/blobs/$ref" --jq .content | base64 --decode
+            done
+          }
+          baixar > portatil.zip <<'PORTATIL'
+          d1a6787a3c8cadf4496ae2bf36686beeb1fdbd68
+          b1547f6ddd4abc37937a9d44d1628119f2da0ce0
+          c134a7f99889a7a2ee58a16f57687f0f5bfe20e1
+          622fc153a0c8b8346056041988defc24a93be52c
+          4949a94743c24addec194fdee75da1887e4eedb4
+          5d8c9278eac95f98dca74a06d8629199fdfbcebb
+          4f17b56fd45c1b6ff6cd8de91bfdd8c3b5f6df46
+          79c43e59bfae06441ca2d66873ba63019b868a0e
+          a2d461234dcc84c089d6ffe389ff1c26b07d9fc9
+          4369753944ef3e9e5ee771f603fe24917c87d749
+          7ea04cdd283845079b82711a1b230242f744a96a
+          f7dcd147c81a8ec35a949b0033dac7fb24c2048c
+          7e97fc53611a7f9f01c594dd7b858f641c928e98
+          PORTATIL
+          baixar > instalador.zip <<'SETUP'
+          853b9fd961770272c76a7d7bd3a71db0a03da912
+          84f6dabea8876d9c6292d7cf44f9ca3bbf234cff
+          0e9875e338bbf8cc3b13383db3f51d5b7179f874
+          6a04a6478e0d07b7aa97c26dd373673c54473e4a
+          4b2e3a8fca528210c387893b8a34bfd8a70bd534
+          e5a527282f8a9e3db11c4a293c75af1c1a79d80e
+          966943f8c7d841f2c92bf97a7d28a633680901a8
+          a5b35a8899db0891a7f285c4f059bd6f3153c575
+          fc56665242907f3e76778107bad5502453ce350a
+          ae8ec7d4f93a0dce068349a219180b6e13984b3e
+          5477851eee81a25eae77ce6e4fbb2f30dc6dcdf6
+          4d3d8189c0198236f37915701052b6207b625411
+          7a60a4847edd8f22fcc7cd39b47573b305d33488
+          7da2c3f98da1911636d91e074c4c6bbe58dd5122
+          2d0f0b52c3b2ced60123bfca4f2ba62851905729
+          0730ee59caddfe712f1d662f8f008bb0550cc6aa
+          744a870b2eb30b6ebf20c8b3acf4f06cfc383c68
+          b8970d5eb2964694fac0d18e9032d7fcf9007ef0
+          87f4bfb79291e00c72494f0bd69ba58a26b6f47f
+          6940e0f8ff15ab018c04eef7a49d95a8d325a00f
+          60d363184662ae02dbf5122068a1fbe661f24cda
+          cb7953da3874e7915b68005ddd6310f2a012323d
+          66f720674949c84a41c2dea71c1383af1c8f73ab
+          c549efd1e953424e7b738bfea3d891b10d4d5ef6
+          8f69511ad0614f5b89fbc31000a8a0437d8c927d
+          4836739d8060b4b3c05f2e2de3487088d0ca7e47
+          SETUP
+          unzip -p portatil.zip LogisticsEmpire_0.5.2.exe > LogisticsEmpire_0.5.2.exe
+          unzip -p instalador.zip LogisticsEmpire_Setup_0.5.2.exe > LogisticsEmpire_Setup_0.5.2.exe
+          gh api "repos/$GH_REPO/contents/docs/SHA256SUMS-0.5.2.txt?ref=$GITHUB_SHA" --jq .content | base64 --decode > SHA256SUMS-0.5.2.txt
+          sha256sum -c SHA256SUMS-0.5.2.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'Logistics Empire 0.5.2 | Teste para Windows x64' \
+            --notes 'Windows 10 e 11 de 64 bits. Escolha somente um dos dois executáveis. O arquivo com Setup instala o jogo e a documentação. O portátil abre sem instalação. Confira CARREIRA 0.5.2 no menu. Binários sem assinatura digital. F2 no menu abre a HUD experimental. A carreira normal começa sem imóveis. Os arquivos da 0.5.1 ficam preservados.' \
+            LogisticsEmpire_0.5.2.exe LogisticsEmpire_Setup_0.5.2.exe SHA256SUMS-0.5.2.txt
+          gh release view "$tag" --json url,assets,isPrerelease
+  windows:
+    needs: publicar
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar os dois EXEs publicados e testar no Windows x64
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v0.5.2-teste.1 --pattern '*.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'Erro ao baixar a prévia' }
+          $esperado = @{
+            'LogisticsEmpire_0.5.2.exe' = '5c6d29844101dd040e12132f73db15e95cf0e15e7b2dca3b8225171a3406e1df'
+            'LogisticsEmpire_Setup_0.5.2.exe' = '507003d03cdb378630cd388c6a510ed6b542424d98dce3ab2135f894120c7182'
+          }
+          foreach ($nome in $esperado.Keys) {
+            $arquivo = Join-Path $PWD $nome
+            if ((Get-FileHash -LiteralPath $arquivo -Algorithm SHA256).Hash -ne $esperado[$nome]) { throw "SHA-256 inválido em $nome" }
+            $log = Join-Path $PWD "$nome.log"
+            $processo = Start-Process -PassThru -Wait -FilePath $arquivo -ArgumentList '--headless','--log-file',$log,'--','--verificar'
+            $saida = Get-Content -LiteralPath $log -Raw
+            Write-Output $saida
+            if ($processo.ExitCode -ne 0 -or $saida -match 'SCRIPT ERROR:') { throw "Falha em $nome" }
+            if ($nome -like '*Setup*') {
+              if ($saida -notmatch 'Instalador OK' -or $saida -notmatch $esperado['LogisticsEmpire_0.5.2.exe']) { throw 'Falha de extração' }
+            } elseif ($saida -notmatch 'CARREIRA 0\.5\.2' -or $saida -notmatch 'CENA Progressao .*45 XP') { throw 'Falha na progressão' }
+          }
+          Write-Output 'Windows x64 | Jogo e instalador validados em modo headless'

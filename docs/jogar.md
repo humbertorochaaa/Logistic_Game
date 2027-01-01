@@ -6,7 +6,7 @@ Abra o executável portátil ou clique em **Instalar** no instalador. A edição
 
 Abra o portátil **LogisticsEmpire_0.5.2.exe**. No instalador **LogisticsEmpire_Setup_0.5.2.exe**, use **Abrir jogo 0.5.2** após instalar. O nome do atalho desta edição termina em 0.5.2. Atalhos antigos continuam apontando para suas instalações originais.
 
-A tela inicial mostra **CARREIRA 0.5.2**. Selecione **Nova carreira** para abrir o cadastro. Se já existir um arquivo automático, o jogo pede uma segunda confirmação antes de fundar outra empresa. Voltar ou fechar sem confirmar preserva a partida. **Continuar carreira** busca o salvamento automático da 0.5.2. **Carregar manual** busca o arquivo de F5. Na ausência do arquivo 051 e de sua cópia, a leitura tenta as séries 05 e 04, nessa ordem. Os contratos ativos antigos são reprogramados. Clique em Prontidão para ver as adequações necessárias.
+A tela inicial mostra **CARREIRA 0.5.2**. Selecione **Nova carreira** para abrir o cadastro. Se já existir um arquivo automático, o jogo pede uma segunda confirmação antes de fundar outra empresa. Voltar ou fechar sem confirmar preserva a partida. **Continuar carreira** busca o salvamento automático da 0.5.2. **Carregar manual** busca o arquivo de F5. Na ausência do arquivo 052 e de sua cópia, a leitura tenta as séries 051, 05 e 04, nessa ordem. Uma carga em trânsito da 0.5.1 pode continuar. Partidas anteriores à 0.5.1 podem exigir regularização dos contratos ativos. Clique em Prontidão para ver as adequações necessárias.
 
 ## Da fundação ao primeiro contrato
 
@@ -21,7 +21,12 @@ A tela inicial mostra **CARREIRA 0.5.2**. Selecione **Nova carreira** para abrir
 
 ## Comandos da Build 5
 
-Clique no botão **Guia** no rodapé para ler as orientações, pular ou rever uma etapa. A seta verde marca o botão sugerido quando ele está visível. O botão à direita do objetivo leva à ação. Em Partida ou no próprio guia, desative ou reative o tutorial. O painel de objetivos continua disponível.
+Clique em **Objetivo atual** no rodapé para consultar, pular ou rever uma etapa. O contorno verde indica onde interagir. A ação à direita abre a tela relevante ou mostra o controle. **Mostrar onde** também pode sugerir um espaço livre na Loja. Você decide se quer gastar. Recolha a faixa com **−** e retome em **Exibir objetivo**.
+
+- Na fundação, use **Ctrl + V** para colar uma razão social longa e **Ver completo** para conferir. O perfil fica disponível pelo nome no topo. Importe, troque ou remova o PNG antes de confirmar a empresa. A imagem salva na carreira mantém a transparência e tem até 384 px no maior lado.
+- Em **Imóveis**, use **Ver no mapa** e **Voltar ao imóvel**. A localização usa o nó disponível na malha regional. Endereços são aproximados. Algumas fichas ainda não têm um ponto mapeado.
+- Em **Gestão → Partida**, ajuste **Foco**, **Movimento** e o tutorial. **Avisos** recupera até 60 mensagens. Consulte os oito marcos opcionais em **Metas**.
+- Para comparar as interfaces, pressione **F2 no menu inicial**. No pátio de demonstração, **F2** alterna a vista. **Esc** com os painéis fechados volta ao início. Essa prévia usa uma operação temporária.
 
 **Para testar a moto**, alugue o Macuco, instale uma prateleira, Triagem, Bancada, Expedição e Baia de motos na frente. Contrate auxiliar e motorista. Compre a moto em Frota. Na mesma tela, o seletor **Usar** alterna entre a frota automática e uma placa específica. Em Contratos, procure a oferta Expressa identificada como Malote local. A baia M é independente das docas. Deixe a baia em uso misto se ela também for receber encomendas. O limite é de um volume de até 24 kg, com dimensões e volume compatíveis.
 
@@ -44,7 +49,7 @@ Clique no botão **Guia** no rodapé para ler as orientações, pular ou rever u
 
 Na loja, cancele a compra com Esc antes de selecionar um item existente. Clique em outro espaço para movê-lo. **Vender** recupera 68% do valor. Para trocar, selecione **Substituir**, escolha a peça nova e confirme sua posição. Reservas de contrato, estoque, pré-requisitos e saldo são verificados antes da troca. Uma ampliação aumenta a área computada da propriedade. Os módulos visuais usam uma grade fixa de 8 por 6.
 
-A carreira grava `carreira051.sav` e `manual051.sav`. Os arquivos `carreira04.sav` e `manual04.sav` ficam preservados. O jogo guarda uma cópia anterior em `.bak`. F5 antes de iniciar uma empresa nova permite retornar à carreira guardada. No menu inicial, **Outros modos → Turno clássico** abre a campanha anterior com arquivos independentes. O modo clássico tem suas próprias regras e começa equipado.
+A carreira grava `carreira052.sav` e `manual052.sav`. Os arquivos `carreira04.sav` e `manual04.sav` ficam preservados. O jogo guarda uma cópia anterior em `.bak`. F5 antes de iniciar uma empresa nova permite retornar à carreira guardada. No menu inicial, **Outros modos → Turno clássico** abre a campanha anterior com arquivos independentes. O modo clássico tem suas próprias regras e começa equipado.
 
 ---
 
@@ -52,7 +57,7 @@ A carreira grava `carreira051.sav` e `manual051.sav`. Os arquivos `carreira04.sa
 
 # Seu primeiro turno • Logistics Empire 0.3.0
 
-Abra **LogisticsEmpire_0.5.2.exe** em uma pasta gravável ou use **LogisticsEmpire_Setup_0.5.2.exe** para instalar no menu Iniciar do usuário atual. O jogo abre o Armazém 01 no Macuco. A equipe já está trabalhando. O primeiro veículo manobra de ré, abre o baú e começa a receber as caixas.
+Selecione **Outros modos → Turno clássico** para abrir o Armazém 01 no Macuco. A equipe já está trabalhando. O primeiro veículo manobra de ré, abre o baú e começa a receber as caixas.
 
 ## Roteiro de cinco minutos
 

@@ -45,9 +45,15 @@ godot --headless --import
 godot --headless --script tests/inicio.gd
 godot --headless --script tests/cadeia.gd
 godot --headless --script tests/build5.gd
+godot --headless --script tests/guia5.gd
+godot --headless --script tests/experiencia52.gd
 ```
 
 Confira se cada rotina termina com `falhas 0`. A primeira testa o menu e a fundação da empresa. A segunda tenta iniciar entregas sem os pré-requisitos. A terceira percorre os sete modelos de veículo, recarrega partidas e testa docas simultâneas.
+
+Os dois últimos testes cobrem o guia completo e a experiência da 0.5.2. Para a migração, execute `tests/compatibilidade52.gd` como script externo primeiro com o pacote 0.5.1 e depois com o 0.5.2, ambos no mesmo **perfil descartável**. A primeira execução grava uma carreira automática de teste. A segunda verifica a retomada e a integridade do original.
+
+Com uma tela gráfica, `godot --windowed --script tests/capturas52.gd` gera as imagens em `build/previas/`. Em modo headless, o teste só verifica as telas e os botões. O fluxo de capturas no GitHub usa Xvfb. Veja também o [relatório de experiência](Atualizacao_052.md).
 
 ## Onde alterar o jogo
 

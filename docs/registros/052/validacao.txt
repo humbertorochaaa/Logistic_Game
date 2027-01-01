@@ -1,0 +1,109 @@
+Godot 4.8 Linux x64, sem janela | prévia 0.5.2
+Última linha de cada rotina e código de saída
+
+cadeia.gd  |  0  |  Cadeia 051 | falhas 0
+fluxo.gd  |  0  |  600s | normal 183 caixas / 7 lotes / R$ 3050 | motor 230 caixas / 9 lotes / R$ 3960 | falhas 0
+controles.gd  |  0  |  Controles | falhas 0
+mapa.gd  |  0  |  Grafo 44 nós, 48 trechos. Km 4.35540805053711 / 9.2555835723877
+ciclo.gd  |  0  |  Viagens 4 | documentos 100 | caixa 17138 | meses 1 | erros 0
+negocio.gd  |  0  |  Frota, imóveis, notas, três regimes, cobrança e inadimplência • erros 0
+persistencia.gd  |  0  |  Persistência OK
+filiais.gd  |  0  |  Filiais e manobras | falhas 0
+carreira.gd  |  0  |  Carreira | falhas 0
+inicio.gd  |  0  |  Abertura | falhas 0
+interface4.gd  |  0  |  Interface 04 | falhas 0
+modalidades.gd  |  0  |  Modalidades | falhas 0
+revisao.gd  |  0  |  Revisao 0.2.1 | falhas 0
+roteiros.gd  |  0  |  Roteiros | falhas 0
+continuidade.gd  |  0  |  Continuidade | falhas 0
+telas.gd  |  0  |  Telas OK / fechamento 02/2025
+manobras.gd  |  0  |  Manobras OK
+build5.gd  |  0  |  Quadros 6788 | recargas 408 | falhas 0
+guia5.gd  |  0  |  Guia 05 | falhas 0
+patio5.gd  |  0  |  Pátio 25270 amostras | falhas 0
+experiencia52.gd  |  0  |  Experiência 052 | falhas 0
+capturas52.gd  |  0  |  Vistas | falhas 0
+
+--- titulo ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INÍCIO | CARREIRA 0.5.2 | Aguardando escolha | res://inicio.tscn
+CARREIRA 0.5.2 • espera de escolha • salvo=false
+INÍCIO | CARREIRA 0.5.2 | Aguardando escolha | res://inicio.tscn
+Fundação → Mapa • imóveis=0 veículos=0 funcionários=0
+INÍCIO | CARREIRA 0.5.2 | Aguardando escolha | res://inicio.tscn
+Abertura | falhas 0
+
+--- cenas ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INÍCIO | CARREIRA 0.5.2 | Aguardando escolha | res://inicio.tscn
+CENA Terminal • 16 ações • 0 XP
+CENA Detalhes • 16 ações • 0 XP
+CENA Gestao • 30 ações • 0 XP
+CENA Mapa • 24 ações • 0 XP
+CENA Retorno • 18 ações • 0 XP
+CENA Mensal • 17 ações • 0 XP
+CENA Curva • 15 ações • 0 XP
+CENA Avenida • 15 ações • 0 XP
+CENA Vazia • 17 ações • 0 XP
+CENA Loja • 19 ações • 0 XP
+CENA Filial • 17 ações • 0 XP
+CENA Nautica • 17 ações • 0 XP
+CENA Centro • 17 ações • 0 XP
+CENA Fundacao • 27 ações • 0 XP
+CENA Rede • 29 ações • 0 XP
+CENA Primeiro • 21 ações • 0 XP
+CENA Equipar • 32 ações • 0 XP
+CENA Contratos • 47 ações • 0 XP
+CENA Carga • 21 ações • 0 XP
+CENA Percurso • 33 ações • 0 XP
+CENA Resultado • 39 ações • 45 XP
+CENA Progressao • 30 ações • 45 XP
+
+--- publicado ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Moto / Transporte / 1 / XP 45
+Moto / Coleta / 1 / XP 45
+Utilitário / Transporte / 5 / XP 45
+Utilitário / Coleta / 5 / XP 45
+Van / Transporte / 5 / XP 45
+Liquidação D+2 e fechamento • caixa 388702 • tributos 65
+Van / Coleta / 5 / XP 45
+VUC / Transporte / 5 / XP 45
+VUC / Coleta / 5 / XP 45
+Caminhão leve / Transporte / 5 / XP 45
+Caminhão leve / Coleta / 5 / XP 45
+Caminhão médio / Transporte / 5 / XP 45
+Caminhão médio / Coleta / 5 / XP 45
+Caminhão pesado / Transporte / 5 / XP 45
+Caminhão pesado / Coleta / 5 / XP 45
+Concorrência • docas 3 • cargas simultâneas 3 • fila true • filiais true • concluídos 5
+Quadros 6788 | recargas 408 | falhas 0
+
+--- experiencia_publicado ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Menus e áreas clicáveis (1280, 720)
+Menus e áreas clicáveis (1366, 768)
+Menus e áreas clicáveis (1920, 1080)
+Menus e áreas clicáveis (2560, 1440)
+Menus e áreas clicáveis (3840, 2160)
+Mapa 5 imóveis | 51 verificações | 4753 ms | pico estático 223079927 bytes
+Experiência 052 | falhas 0
+
+--- legado ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Gravado em carga na 0.5.1
+
+--- restaura ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Carreira legada com duas caixas → 45 XP, uma liquidação e original intacto | falhas 0
+
+--- instalar-teste ---
+ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Instalador OK | 15 arquivos | duas extrações | 5c6d29844101dd040e12132f73db15e95cf0e15e7b2dca3b8225171a3406e1df
