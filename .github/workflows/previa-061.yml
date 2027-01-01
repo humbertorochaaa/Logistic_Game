@@ -43,11 +43,13 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" godot --windowed --audio-driver Dummy --script tests/capturas61.gd --quit-after 300 2>&1 | tee build/capturas.log
           grep -q 'Atlas gráfico | falhas 0' build/capturas.log
           if grep -q 'ERROR:' build/capturas.log; then exit 1; fi
+          falhou=0
           for suite in atlas61 rede60 cadeia turno53 operacao54 modalidades; do
-            godot --headless --script tests/$suite.gd --quit-after 900 -- --exigir 2>&1 | tee build/$suite.log
-            grep -q 'falhas 0' build/$suite.log
-            if grep -q 'ERROR:' build/$suite.log; then exit 1; fi
+            godot --headless --script tests/$suite.gd --quit-after 900 -- --exigir 2>&1 | tee build/$suite.log || falhou=1
+            grep -q 'falhas 0' build/$suite.log || falhou=1
+            if grep -q 'ERROR:' build/$suite.log; then falhou=1; fi
           done
+          test "$falhou" -eq 0
           out="$PWD/build/0.6.1"
           godot --headless --export-release Windows "$out/LogisticsEmpire.exe"
           python3 setup/Godot/empacotar.py "$out/LogisticsEmpire.exe"

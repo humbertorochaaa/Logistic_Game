@@ -5,6 +5,7 @@ const MAX_BYTES=48000000
 const PALETA=[Color("#4bb7a3"),Color("#80bc67"),Color("#c7bc65"),Color("#da9457"),Color("#bd7392"),Color("#758de0")]
 var info:Dictionary={}
 var indices:={}
+var pontos:=PackedVector2Array()
 var cache:={}
 var tabelas:={}
 var rotas:={}
@@ -18,9 +19,14 @@ var setores:={}
 func _init(nos:PackedVector2Array):
 	if not FileAccess.file_exists(DIR+"indice.json"):return
 	info=JSON.parse_string(FileAccess.get_file_as_string(DIR+"indice.json"))
+	pontos=nos.duplicate()
 	for i in info.origens.size():
 		var p=info.origens[i]
-		indices[nos.find(Vector2(p[0],p[1]))]=i
+		var ref:=Vector2(p[0],p[1])
+		var id:=nos.find(ref)
+		# A projeção no Godot usa floats de 32 bits. Aceite apenas o mesmo índice a até um metro por eixo.
+		if id<0 and i<nos.size() and nos[i].distance_squared_to(ref)<=2.0:id=i
+		indices[id]=i
 	indices.erase(-1)
 	for k in info.setores:setores[k]=true
 
@@ -143,6 +149,8 @@ func rota(a:int,b:int,modo:String)->Array:
 	for parte in lista:
 		var forma:=PackedVector2Array()
 		for pt in parte[4]:forma.append(Vector2(pt[0],pt[1]))
+		if parte==lista.front():forma[0]=pontos[a]
+		if parte==lista.back():forma[-1]=pontos[b]
 		var km:=0.0
 		for n in range(1,forma.size()):km+=forma[n].distance_to(forma[n-1])*0.001
 		if km<0.0001:continue
