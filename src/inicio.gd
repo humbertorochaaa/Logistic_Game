@@ -47,7 +47,9 @@ func _ready():
 	botao("Continuar","Continuar carreira",385,450,38,false,not existe(SAVE.AUTO5))
 	botao("Manual","Carregar manual   F9",448,245,38,false,not existe(SAVE.MANUAL5))
 	botao("Outros","Outros modos",448,194,294)
-	botao("Classico","Turno clássico   •   Galpão equipado",509,450,38)
+	botao("Classico","Turno clássico",509,200,38)
+	botao("Piloto","Prévia da HUD   F2",509,238,250)
+	botoes.Piloto.hide()
 	botoes.Classico.hide()
 	aviso=legenda("",38,506,450,79,15,GELO)
 	informar()
@@ -140,16 +142,21 @@ func _draw():
 
 func _unhandled_key_input(e:InputEvent):
 	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode==KEY_F2:abrir("Piloto");return
 		if e.keycode==KEY_F9 and not botoes.Manual.disabled:abrir("Manual")
 		if e.keycode==KEY_F11:get_window().mode=Window.MODE_MAXIMIZED if get_window().mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		if e.keycode==KEY_ESCAPE and extra:abrir("Outros")
 
 func abrir(acao:String):
 	if mudando:return
+	if acao=="Piloto":
+		get_tree().change_scene_to_file("res://prototipo/Patio.tscn")
+		return
 	if acao=="Outros":
 		extra=not extra
 		botoes.Outros.text="Voltar" if extra else "Outros modos"
 		botoes.Classico.visible=extra
+		botoes.Piloto.visible=extra
 		aviso.visible=not extra
 		informar()
 		return

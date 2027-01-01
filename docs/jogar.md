@@ -1,12 +1,12 @@
-# Sua primeira transportadora • 0.5.1
+# Sua primeira transportadora • 0.5.2
 
-Abra o executável portátil ou clique em **Instalar** no instalador. A edição instala em `%LOCALAPPDATA%\Programs\LogisticsEmpire-0.5.1`. O atalho é opcional. Para remover esta edição, feche o jogo, exclua somente essa pasta e o atalho correspondente. Os arquivos de progresso ficam separados em `%APPDATA%\LogisticsEmpire`.
+Abra o executável portátil ou clique em **Instalar** no instalador. A edição instala em `%LOCALAPPDATA%\Programs\LogisticsEmpire-0.5.2`. O atalho é opcional. Para remover esta edição, feche o jogo, exclua somente essa pasta e o atalho correspondente. Os arquivos de progresso ficam separados em `%APPDATA%\LogisticsEmpire`.
 
 ## Menu inicial
 
-Abra o portátil **LogisticsEmpire_0.5.1.exe**. No instalador **LogisticsEmpire_Setup_0.5.1.exe**, use **Abrir jogo 0.5.1** após instalar. O nome do atalho desta edição termina em 0.5.1. Atalhos antigos continuam apontando para suas instalações originais.
+Abra o portátil **LogisticsEmpire_0.5.2.exe**. No instalador **LogisticsEmpire_Setup_0.5.2.exe**, use **Abrir jogo 0.5.2** após instalar. O nome do atalho desta edição termina em 0.5.2. Atalhos antigos continuam apontando para suas instalações originais.
 
-A tela inicial mostra **CARREIRA 0.5.1**. Selecione **Nova carreira** para abrir o cadastro. Se já existir um arquivo automático, o jogo pede uma segunda confirmação antes de fundar outra empresa. Voltar ou fechar sem confirmar preserva a partida. **Continuar carreira** busca o salvamento automático da 0.5.1. **Carregar manual** busca o arquivo de F5. Na ausência do arquivo 051 e de sua cópia, a leitura tenta as séries 05 e 04, nessa ordem. Os contratos ativos antigos são reprogramados. Clique em Prontidão para ver as adequações necessárias.
+A tela inicial mostra **CARREIRA 0.5.2**. Selecione **Nova carreira** para abrir o cadastro. Se já existir um arquivo automático, o jogo pede uma segunda confirmação antes de fundar outra empresa. Voltar ou fechar sem confirmar preserva a partida. **Continuar carreira** busca o salvamento automático da 0.5.2. **Carregar manual** busca o arquivo de F5. Na ausência do arquivo 051 e de sua cópia, a leitura tenta as séries 05 e 04, nessa ordem. Os contratos ativos antigos são reprogramados. Clique em Prontidão para ver as adequações necessárias.
 
 ## Da fundação ao primeiro contrato
 
@@ -52,7 +52,7 @@ A carreira grava `carreira051.sav` e `manual051.sav`. Os arquivos `carreira04.sa
 
 # Seu primeiro turno • Logistics Empire 0.3.0
 
-Abra **LogisticsEmpire_0.5.1.exe** em uma pasta gravável ou use **LogisticsEmpire_Setup_0.5.1.exe** para instalar no menu Iniciar do usuário atual. O jogo abre o Armazém 01 no Macuco. A equipe já está trabalhando. O primeiro veículo manobra de ré, abre o baú e começa a receber as caixas.
+Abra **LogisticsEmpire_0.5.2.exe** em uma pasta gravável ou use **LogisticsEmpire_Setup_0.5.2.exe** para instalar no menu Iniciar do usuário atual. O jogo abre o Armazém 01 no Macuco. A equipe já está trabalhando. O primeiro veículo manobra de ré, abre o baú e começa a receber as caixas.
 
 ## Roteiro de cinco minutos
 

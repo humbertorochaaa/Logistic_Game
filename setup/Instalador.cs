@@ -11,7 +11,7 @@ using Microsoft.Win32;
 [assembly:AssemblyTitle("Logistics Empire • Instalação")]
 [assembly:AssemblyCompany("Logistics Empire")]
 [assembly:AssemblyProduct("Logistics Empire")]
-[assembly:AssemblyVersion("0.5.1.0")]
+[assembly:AssemblyVersion("0.5.2.0")]
 
 internal static class Pacote {
     internal const string Nome = "Logistics Empire - Santos & São Vicente";
@@ -100,7 +100,7 @@ class Instalador:Form {
         }
         banner.Image=corte;
         Add(new Label(),"Logistics Empire",29,162,475,41,29,true);
-        Add(new Label(),"SANTOS && SÃO VICENTE     /     WINDOWS x64     /     0.5.1",31,204,553,26,14,true).ForeColor=Menta;
+        Add(new Label(),"SANTOS && SÃO VICENTE     /     WINDOWS x64     /     0.5.2",31,204,553,26,14,true).ForeColor=Menta;
         Add(new Label(),"Instalação para o usuário atual",31,243,555,24,16,true);
         Add(new Label(),Pacote.Dir,31,269,565,40,14).ForeColor=Color.FromArgb(193,215,224);
         mesa=Add(new CheckBox(),"Criar atalho na área de trabalho",31,306,530,25,15);
@@ -148,7 +148,7 @@ class Instalador:Form {
         using(var chave=Registry.CurrentUser.CreateSubKey(Pacote.Chave)){
             chave.SetValue("DisplayName",Pacote.Nome);
             chave.SetValue("DisplayIcon",alvo);
-            chave.SetValue("DisplayVersion","0.5.1");
+            chave.SetValue("DisplayVersion","0.5.2");
             chave.SetValue("Publisher","Logistics Empire");
             chave.SetValue("InstallLocation",pasta);
             chave.SetValue("EstimatedSize",102500);

@@ -115,6 +115,7 @@ func redimensionar() -> void:
 
 func _process(delta:float) -> void:
 	if teste or hud.menu=="Fundação": return
+	if hud.pausado and hud.carreira():hud.queue_redraw()
 	if not hud.pausado:
 		saldo_tempo += minf(delta,0.10)*(120 if acelerar>0 else hud.velocidade)
 		while saldo_tempo>=Op.PASSO:
@@ -143,6 +144,7 @@ func _process(delta:float) -> void:
 		mapa.arrastar(direcao.normalized()*delta*540*hud.escala)
 
 func _input(e: InputEvent) -> void:
+	if hud.seletor_png.visible or hud.consulta52.visible or hud.creditos.visible:return
 	if hud.menu=="Fundação" and e is InputEventKey and e.pressed:
 		if e.keycode==KEY_ESCAPE and hud.campo<0:
 			comando("inicio")
@@ -153,6 +155,7 @@ func _input(e: InputEvent) -> void:
 		return
 	if e is InputEventMouseMotion:
 		if arrastando and hud.menu=="Mapa":
+			if hud.local52>=0:hud.inicio52=-1
 			if hud.seguir:
 				hud.pan=hud.atlas.centro-hud.atlas.size/2-Vector2(65,185)*hud.atlas.fator
 				hud.seguir=false
@@ -207,7 +210,7 @@ func _input(e: InputEvent) -> void:
 
 # O modo de inspeção é acionado exclusivamente pela linha de comando.
 func verificar() -> void:
-	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.1")
+	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.2")
 	await get_tree().process_frame
 	for cena in ["Terminal","Detalhes","Gestao","Mapa","Retorno","Mensal","Curva","Avenida","Vazia","Loja","Filial","Nautica","Centro","Fundacao","Rede","Primeiro","Equipar","Contratos","Carga","Percurso","Resultado","Progressao"]:
 		match cena:

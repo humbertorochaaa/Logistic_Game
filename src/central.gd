@@ -468,7 +468,7 @@ func partida():
 	b("carregar","Carregar manual",204,192,214)
 	b("nova","Confirmar reinício" if pedir_nova else "Nova empresa",430,192,217,pedir_nova)
 	txt("Ao reiniciar, apenas o salvamento automático é substituído.",x,y+289,15,OURO)
-	txt("Logistics Empire    •    0.5.1    /    Godot 4.8    /    Windows x64",x,y+370,17)
+	txt("Logistics Empire    •    0.5.2    /    Godot 4.8    /    Windows x64",x,y+370,17)
 	txt("Malha municipal simplificada do IBGE via geodata-br. Corredores aproximados.",x,y+413,15,NEVE)
 	b("licenca","Licenças",0,455,160)
 	b("ajuda","Controles",172,455,170)

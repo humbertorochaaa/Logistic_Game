@@ -48,7 +48,7 @@ func ajustar() -> void:
 		vista.x+=painel*0.5/escala
 	elif op and op.unidade>=0 and not op.cia.perfil.is_empty():
 		var c=op.cia.atual(op)
-		if not c.is_empty() and c.fase in Patio.MOVIMENTO and c.baia>=0:
+		if not op.cia.guia5.get("reduzir",false) and not c.is_empty() and c.fase in Patio.MOVIMENTO and c.baia>=0:
 			var tipo:int=Patio.tipo(op,c)
 			var pose:=Patio.M.patio(tipo,c.fase,c.t,c.baia)
 			var alvo:=iso(pose.traseira+pose.frente*(12.0 if tipo==0 else 36*Patio.M.escala(tipo)))
@@ -95,9 +95,10 @@ func sombra(p:Vector2,l:float,h:float) -> void:
 	draw_circle(Vector2.ZERO,l,SOMBRA)
 	draw_set_transform(Vector2.ZERO)
 
+var sugestao52:=Vector2i(-1,-1)
 func mar() -> void:
 	# O rebocador navega no canal, paralelo ao cais.
-	var t := op.tempo
+	var t:float = 0.0 if op.cia.guia5.get("reduzir",false) else op.tempo
 	var p := Vector2(144,109) + Vector2(-2,1)*(fposmod(t*3.8+80,470.0)-80)
 	p.y += round(sin(t*2.1))
 	for i in 21:
@@ -123,7 +124,7 @@ func funcionario(id:int) -> void:
 	var dir := 0
 	var andando := false
 	var acao := 0
-	var t := op.tempo
+	var t:float = 0.0 if op.cia.guia5.get("reduzir",false) else op.tempo
 	match id:
 		0:
 			t = op.separador
@@ -422,6 +423,7 @@ func editar(ativo:bool,largura:float):
 	ajustar()
 
 func limpar():
+	sugestao52=Vector2i(-1,-1)
 	op.cia.substituindo=-1
 	escolha=-1
 	mover=-1
@@ -517,6 +519,7 @@ func instalacoes():
 		if obj.k in [2,6] and (obj.k==6 or not u.volume.is_empty() or id==0):
 			var led:=iso(p+Vector2(-10,7),22) if obj.k==2 else iso(p+Vector2(0,7),36)
 			draw_circle(led,1.5,VERDE if fmod(op.tempo,1.6)<0.9 else CARVAO)
+	if loja and escolha>=0 and sugestao52.x>=0 and Planta.cabe(u,id,escolha,sugestao52,-1):losango(sugestao52,Planta.MEDIDAS[escolha],Color(1,0.7,0.1,0.48),PALHA)
 	if not loja or not Planta.PISO.has_point(cursor):return
 	if escolha>=0:
 		var ok:=Planta.cabe(u,id,escolha,cursor,maxi(mover,op.cia.substituindo))

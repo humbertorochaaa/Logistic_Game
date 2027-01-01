@@ -1,5 +1,10 @@
 extends "res://src/operacao.gd"
 ## Coordenação da operação. Mantém a linha de triagem e as tarefas do primeiro marco.
+const Roteiro=preload("res://src/rota52.gd")
+func avisar(frase:String)->void:
+	super(frase)
+	if cia and cia.perfil:Roteiro.registrar(self,frase)
+
 const Malha=preload("res://src/malha.gd")
 const Pat=preload("res://src/patrimonio.gd")
 const Frota=preload("res://src/frota.gd")

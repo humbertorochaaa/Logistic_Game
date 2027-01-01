@@ -1,6 +1,7 @@
 extends Control
 ## Mapa vetorial em metros. A câmera só consulta setores que interceptam a janela.
 var op
+var realce52:=-1
 var centro:=Vector2.ZERO
 var fator:=1.0
 var area:Rect2
@@ -118,7 +119,7 @@ func _draw():
 		var e:Array=m.caminhos[n]
 		var a:=proj(m.nos[e[0]])
 		var b:=proj(m.nos[e[1]])
-		var pct:=fmod(n*0.241+op.trafego.trafego*0.071,1)
+		var pct:=fmod(n*0.241+(0.0 if op.cia.guia5.get("reduzir",false) else op.trafego.trafego*0.071),1)
 		draw_rect(Rect2(a.lerp(b,pct)-Vector2(3,2),Vector2(7,4)),Color("#f8eed9"))
 		if fator>0.14 and a.distance_to(b)>100:
 			nome(e[2],(a+b)/2+Vector2(-36,-8),Color.WHITE,11)
@@ -159,6 +160,13 @@ func _draw():
 			draw_circle(ponto4,9,Color(op.cia.cfg.clientes[pedido.cliente].cor) if pedido.externo else cor)
 			draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),noite)
 			nome(op.cia.Patio.placa(op,pedido),ponto4+Vector2(-25,-15),verde if pedido.externo else cor)
+		if realce52>=0:
+			var im=m.cd[realce52]
+			var p:=proj(m.nos[im.no])
+			draw_circle(p,19,noite)
+			draw_rect(Rect2(p-Vector2(12,12),Vector2(24,24)),cor,false,3)
+			draw_rect(Rect2(p-Vector2(4,4),Vector2(8,8)),verde)
+			nome(im.id+"  •  "+im.bairro,p+Vector2(24,-17),cor,17)
 		nome("IBGE • vias aproximadas • escala regional",Vector2(14,size.y-15),Color("#cee0df"),12)
 		return
 	for i in 2:

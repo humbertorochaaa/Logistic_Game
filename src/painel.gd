@@ -84,7 +84,7 @@ func botao(chave:String,r:Rect2,t:String,ativo:bool=false,pt:int=16,travado:bool
 	if not travado:
 		botoes[chave] = r
 	else:
-		c = BORDA
+		c = NEVE
 	var tom := (Color("#ffda75") if sobre==chave else OURO) if ativo else (BORDA if sobre==chave else MEIO)
 	bloco(r,tom,Color.TRANSPARENT,6)
 	if not t.is_empty(): central(t,r,c,pt)
@@ -146,9 +146,9 @@ func painel_doca(y:float):
 	txt("DOCA 01",57,y+29,14,MENTA if not pausado else OURO)
 	txt("•   "+Op.CIDADES[op.rota].to_upper(),130,y+29,14,NEVE)
 	var restante := maxi(0,ceili(op.prazo))
-	txt("%d:%02d"%[int(restante/60.0),restante%60],257,y+29,15,OURO if restante>12 else Color("#ff8764"),true,70,HORIZONTAL_ALIGNMENT_RIGHT)
-	txt("Saindo pela avenida" if op.frota.status=="Fechando" and op.frota.relogio>=op.frota.Manobra.PORTA else op.frota.status,41,y+63,18,CLARO,true,201)
-	txt("%02d / %d"%[op.frota.carga.size(),op.frota.capacidade()],244,y+63,18,CLARO,true,82,HORIZONTAL_ALIGNMENT_RIGHT)
+	txt("Prazo %d:%02d"%[int(restante/60.0),restante%60],218,y+29,14,OURO if restante>12 else Color("#ff8764"),true,109,HORIZONTAL_ALIGNMENT_RIGHT)
+	txt("Saindo pela avenida" if op.frota.status=="Fechando" and op.frota.relogio>=op.frota.Manobra.PORTA else op.frota.status,41,y+63,15,CLARO,true,159)
+	txt("Carga %d / %d"%[op.frota.carga.size(),op.frota.capacidade()],200,y+63,15,CLARO,true,126,HORIZONTAL_ALIGNMENT_RIGHT)
 	bloco(Rect2(41,y+78,286,11),FUNDO,BORDA,4)
 	if op.frota.carga.size()>0:
 		bloco(Rect2(42,y+79,284.0*op.frota.carga.size()/op.frota.capacidade(),9),MENTA,Color.TRANSPARENT,3)
@@ -214,7 +214,7 @@ func gaveta() -> void:
 		for i in itens.size():
 			txt(itens[i][0],x+22,y+190+i*32,15,MENTA)
 			txt(itens[i][1],x+177,y+190+i*32,15,CLARO,false)
-		txt("Salvamento automático   •   v0.5.1",x+22,y+476,14,NEVE)
+		txt("Salvamento automático   •   v0.5.2",x+22,y+476,14,NEVE)
 		botao("licenca",Rect2(x+267,y+451,107,38),"Licenças",false,14)
 
 func _draw() -> void:

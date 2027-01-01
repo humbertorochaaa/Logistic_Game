@@ -5,7 +5,7 @@ const Ordem=preload("res://src/ordem.gd")
 const SECOES=["Operação","Imóveis","Loja","Equipe","Frota","Contratos","Clientes","Empresa","Mapa","Financeiro","Fiscal","Fechamento","Partida"]
 const FILTROS=["Disponíveis","Ativos","Concluídos","Bloqueados","Vencidos","Cancelados","Malsucedidos","Recusados"]
 const ESTADOS=["Oferta","Ativo","Concluído","Oferta","Vencido","Cancelado","Malsucedido","Recusado"]
-const CORES=["#58e4c1","#ffb549","#8bbcff","#fe9083","#d4a7ff","#f8eb93"]
+const CORES=["#58e4c1","#ffb549","#8bbcff","#fe9083","#d4a7ff","#f8eb93","#000000","#808080","#FFFFFF"]
 const Guia=preload("res://src/guia5.gd")
 const Patio=preload("res://src/patio.gd")
 const Fin=preload("res://src/financeiro5.gd")
@@ -39,6 +39,16 @@ var passo_guia:=0
 
 func zerar():
 	super()
+	ultimo52=""
+	ate52=0
+	marca52=null
+	imagem52=PackedByteArray()
+	usuario52=false
+	local52=-1
+	estado_mapa=[]
+	destacar52=""
+	origem_pan=Vector2.ZERO
+	if op.cia.perfil:restaurar_marca52()
 	fin=Fin.new()
 	alvo4=""
 	filtro=0
@@ -62,23 +72,35 @@ func escrever(ev:InputEventKey):
 	elif ev.keycode==KEY_ESCAPE:campo=-1
 	elif campo>=0:
 		var valor:String=campos4[campo]
-		if ev.keycode==KEY_BACKSPACE:valor="" if limpar_campo else valor.left(-1)
+		if ev.ctrl_pressed and ev.keycode==KEY_V:
+			var colado:=DisplayServer.clipboard_get().replace("\n"," ").replace("\r"," ").replace("\t"," ")
+			valor=("" if limpar_campo else valor)+colado
+			if campo>0:valor=valor.left(24)
+		elif ev.ctrl_pressed and ev.keycode==KEY_A:limpar_campo=true;return
+		elif ev.keycode==KEY_BACKSPACE:valor="" if limpar_campo else valor.left(-1)
 		elif ev.unicode>=32 and ev.unicode!=127:
 			if limpar_campo:valor=""
-			if valor.length()<24:valor+=String.chr(ev.unicode)
+			if campo==0 or valor.length()<24:valor+=String.chr(ev.unicode)
 		else:return
 		limpar_campo=false
 		campos4[campo]=valor
 	queue_redraw()
 
 func simbolo(p:Vector2,tom:Color,k:int,letra:String):
-	bloco(Rect2(p,Vector2(55,55)),tom,Color.TRANSPARENT,8 if k%3 else 26)
+	if marca52:
+		bloco(Rect2(p,Vector2(55,55)),tom,BORDA,4)
+		var tam:=marca52.get_size()
+		tam*=49.0/maxf(tam.x,tam.y)
+		draw_texture_rect(marca52,Rect2(p+(Vector2(55,55)-tam)/2,tam),false)
+		return
+	var tinta:=tinta52(tom)
+	bloco(Rect2(p,Vector2(55,55)),tom,BORDA,8 if k%3 else 26)
 	for n in 3:
 		var a:=p+Vector2(7+n*7,41-n*3)
-		risco(a.x,a.y,a.x+6,a.y,AZUL,2)
-	central(letra.left(2).to_upper(),Rect2(p.x,p.y+2,55,36),AZUL,22)
-	if k%3==1:risco(p.x+40,p.y+39,p.x+47,p.y+32,AZUL,3)
-	if k%3==2:draw_circle(p+Vector2(43,39),4,AZUL)
+		risco(a.x,a.y,a.x+6,a.y,tinta,2)
+	central(letra.left(2).to_upper(),Rect2(p.x,p.y+2,55,36),tinta,22)
+	if k%3==1:risco(p.x+40,p.y+39,p.x+47,p.y+32,tinta,3)
+	if k%3==2:draw_circle(p+Vector2(43,39),4,tinta)
 
 func fundacao():
 	draw_rect(Rect2(0,0,largura+2,altura+2),Color("#081c2b"))
@@ -104,18 +126,26 @@ func fundacao():
 		var r:=Rect2(x+xx,y+yy+10,292,45)
 		bloco(r,FUNDO,OURO if n==campo else BORDA)
 		botoes["campo"+str(n)]=r
-		txt(campos4[n]+(" |" if campo==n else ""),r.position.x+12,r.position.y+29,16,CLARO,true,270)
+		var exibir:String=campos4[n]
+		if n==campo and forte.get_string_size(exibir.right(80),0,-1,16).x>248:
+			exibir=exibir.right(60)
+			while forte.get_string_size(exibir,0,-1,16).x>226:exibir=exibir.substr(1)
+			exibir="…"+exibir
+		txt(caber52(exibir+(" |" if campo==n else ""),265),r.position.x+12,r.position.y+29,16,CLARO,true,270)
 	txt("Município de origem",x+435,y+299,14,NEVE)
 	for n in 2:b("cidade"+str(n),op.CIDADES[n],435+310*n,312,292,n==municipio)
 	txt("Capital inicial",x+435,y+377,14,NEVE)
 	for n in s.cfg.capital.size():b("capital"+str(n),moedas(s.cfg.capital[n]),435+153*n,389,144,n==capital)
 	txt("Identidade visual",x+435,y+457,14,NEVE)
 	for n in CORES.size():
-		var r:=Rect2(x+435+44*n,y+469,36,36)
+		var r:=Rect2(x+435+33*n,y+470,30,34)
 		bloco(r,Color(CORES[n]),CLARO if n==cor4 else FUNDO)
 		botoes["tom"+str(n)]=r
-		if n==cor4:draw_circle(r.get_center(),6,FUNDO)
-	for n in 3:b("logo"+str(n),["Selo","Rota","Porto"][n],745+100*n,468,92,n==logo4)
+		if n==cor4:central("✓",r,tinta52(Color(CORES[n])),18)
+	for n in 3:b("logo"+str(n),["Selo","Rota","Porto"][n],745+100*n,468,92,n==logo4 and imagem52.is_empty())
+	b("png52","Trocar PNG" if imagem52 else "Importar PNG",741,420,161)
+	b("remover52","Remover",910,420,126,false,imagem52.is_empty())
+	botao("nome52",Rect2(x+595,y+85,129,32),"Ver completo",false,13)
 	b("guia","Guia inicial   •   "+("Ligado" if guia else "Desligado"),435,543,264)
 	b("fundar","Confirmar nova carreira" if confirmar=="substituir" else "Criar empresa   →",712,543,325,true,campos4.any(func(v):return v.strip_edges()==""))
 	txt(mensagem4 if mensagem4!="" else "O jogo salva a carreira e o turno clássico em arquivos separados.",x+436,y+610,14,NEVE)
@@ -128,15 +158,19 @@ func _draw():
 	botoes.clear()
 	zonas.clear()
 	atlas.visible=menu=="Mapa"
+	if menu!="Fundação" and not usuario52 and s.perfil:restaurar_marca52()
+	bloqueados52.clear()
 	if menu=="Fundação":
 		fundacao()
+		tooltip52()
 		return
 	cabecalho()
 	botoes["caixa5"]=Rect2(largura-573,20,172,68)
 	if sobre=="caixa5":draw_rect(botoes.caixa5,MENTA,false,2)
 	bloco(Rect2(28,25,260,57),AZUL)
 	simbolo(Vector2(32,26),Color(CORES[s.perfil.cor]),s.perfil.logo,s.perfil.fantasia)
-	txt(s.perfil.fantasia,97,50,17,CLARO,true,185)
+	botoes["secempresa52"]=Rect2(22,20,272,68)
+	txt(caber52(s.perfil.fantasia,183,17),97,50,17,CLARO,true,185)
 	txt("NÍVEL %d    /    %d XP"%[s.nivel,s.xp],98,72,13,MENTA)
 	if op.unidade>=0:seletor()
 	else:botao("atalho_im",Rect2(320,28,320,48),"Escolher o primeiro galpão",true)
@@ -173,46 +207,81 @@ func _draw():
 			"Recebimentos":agenda51()
 			"Prontidão":situacao51()
 			"Tarefas":tarefas51()
+			"Marcos":metas52()
+			"Avisos":avisos52()
 			"Fiscal":fiscal4()
 			"Fechamento":mensal()
 			"Partida":partida4()
 	if menu!="Guia":barra5()
-	if menu=="":boletim5()
+	if menu=="" and not s.guia5.get("foco",false):boletim5()
+	tooltip52()
 
 func galpao4():
 	var i:=op.unidade
 	if i<0:return
 	var u=op.pat.unidades[i]
 	var c=s.atual(op)
-	var yy:=altura-142
+	var yy:=altura-168
 	var xx:=roundf(largura*0.5-649)
 	moldura(xx,yy,1298,91)
 	botao("pronto51",Rect2(xx+12,yy+6,353,34),estado51(i)+"    •    %d em estoque   ›"%u.volume.size(),false,14)
 	var info:String="Galpão vazio" if u.planta.is_empty() else "Sem contrato ativo"
-	if not c.is_empty():info=c.id+"  •  "+c.fase+"   %d/%d"%[c.entregue,c.q]
+	if not c.is_empty():info=c.fase+"   •   %d/%d recebidos"%[c.entrada,c.q] if c.externo else c.fase+"   •   %d/%d entregues"%[c.entregue,c.q]
 	txt(info,xx+20,yy+63,17,CLARO,true,362)
-	for n in 4:botao(["loja","vermapa","sec5","gestao"][n],Rect2(xx+383+n*128,yy+22,121,46),["Loja   L","Mapa   M","Contratos","Gestão   G"][n],n==2,15)
+	if s.guia5.get("foco",false):
+		botao("gestao",Rect2(xx+385,yy+22,169,46),"Gestão   G",false,15)
+		botao("avisos52",Rect2(xx+573,yy+22,200,46),"Avisos",false,15)
+	else:
+		for n in 4:botao(["loja","vermapa","sec5","gestao"][n],Rect2(xx+383+n*128,yy+22,121,46),["Loja   L","Mapa   M","Contratos","Gestão   G"][n],false,15)
 	if not c.is_empty() and c.fase in ["Documentação","Aguardando saída"]:
 		botao("agir",Rect2(xx+900,yy+22,246,46),"Emitir documentos" if c.fase=="Documentação" else "Autorizar saída",true)
 	else:botao("agenda51",Rect2(xx+900,yy+22,246,46),"Recebimentos",false,15)
 	for n in 2:botao(["-","+"][n],Rect2(xx+1160+60*n,yy+22,52,46),["−","+"][n],false,20)
 
 func mapa4():
-	atlas.position=Vector2(x,y+58)
-	atlas.desenhar(op,forte,magn,pan,Vector2(w,421),seguir)
+	var boas:bool=s.guia5.get("boas_vindas",false) and op.unidade<0 and s.tutorial
+	var topo_mapa:=136 if boas else 58
+	var tam:=Vector2(w,479-topo_mapa)
+	atlas.position=Vector2(x,y+topo_mapa)
+	atlas.realce52=-1
+	if local52>=0:
+		var g=op.mapa.cd[local52]
+		var t:=1.0 if s.guia5.get("reduzir",false) else smoothstep(0.0,320.0,float(Time.get_ticks_msec()-inicio52))
+		if inicio52>=0:
+			var fator:=minf(tam.x/12140.0,tam.y/5370.0)*3.6
+			magn=lerpf(origem_zoom,3.6,t)
+			pan=origem_pan.lerp(-(op.mapa.nos[g.no]+Vector2(65,185))*fator,t)
+		atlas.realce52=local52 if inicio52>=0 and Time.get_ticks_msec()-inicio52<5500 else -1
+		txt(g.id+"   /   "+g.bairro+"   •   %d m²   •   Acesso "%g.area+g.acesso,x,y+34,19,CLARO,true,802)
+	elif boas:
+		txt("Você dirige a "+caber52(s.perfil.fantasia,449,22),x,y+34,22)
+		txt("Seu caixa de "+moedas(op.saldo)+" precisa cobrir galpão, equipe e frota. Você começa em "+s.perfil.cidade+".",x,y+66,16,CLARO,true,1032)
+		txt("Primeiro, escolha um imóvel. Alugar preserva dinheiro para equipá-lo. Comprar elimina o aluguel mensal.",x,y+92,16,NEVE,true,1032)
+		txt("Cumpra seu primeiro frete com lucro e reinvista para ligar Santos e São Vicente com suas próprias filiais.",x,y+118,15,MENTA,true,1032)
+	else:txt("Baixada Santista   /   Santos e São Vicente",x,y+34,22)
+	atlas.desenhar(op,forte,magn,pan,tam,seguir)
 	botoes["mapa_drag"]=Rect2(atlas.position,atlas.size)
-	txt("Baixada Santista   /   Santos e São Vicente",x,y+34,22)
 	b("mapamenos","−",w-204,5,48)
 	b("mapamais","+",w-149,5,48)
 	b("recentrar","Centro",w-94,5,94)
-	b("catalogo","Comparar imóveis",0,495,219,true)
-	b("seguir","Seguir veículo",230,495,166,seguir,op.frota.ativo<0 and not s.atual(op).get("externo",false))
-	txt("Cubatão    •    acesso industrial em validação",x+426,y+520,15,NEVE)
-
+	if local52>=0:
+		b("retorno52","‹  Voltar ao imóvel",0,495,241,true)
+		var g=op.mapa.cd[local52]
+		txt(g.endereco+"    •    Aluguel "+moedas(g.aluguel)+"/mês",x+263,y+520,15,NEVE,true,780)
+	else:
+		b("catalogo","Comparar imóveis",0,495,219,not s.tutorial)
+		b("seguir","Seguir veículo",230,495,166,seguir,op.frota.ativo<0 and not s.atual(op).get("externo",false))
+		txt("Cubatão    •    acesso industrial em validação",x+426,y+520,15,NEVE)
 
 func imoveis4():
 	var cb=s.cfg.cubatao
 	txt("Rede de galpões",x,y+36,23)
+	if im<op.mapa.cd.size() and op.mapa.cd[im].no>=0:
+		b("no_mapa52","    Ver no mapa",832,4,218)
+		var p:=Vector2(x+865,y+21)
+		draw_circle(p,7,MENTA)
+		draw_circle(p,3,AZUL)
+		draw_colored_polygon(PackedVector2Array([p+Vector2(-6,3),p+Vector2(6,3),p+Vector2(0,12)]),MENTA)
 	var total:int=op.mapa.cd.size()
 	for n in total+cb.imoveis.size():
 		var leg:String
@@ -472,7 +541,8 @@ func barra4(px,py,l,f):
 func empresa4():
 	var n=s.cfg.niveis[s.nivel-1]
 	var proximo=s.cfg.niveis[s.nivel] if s.nivel<s.cfg.niveis.size() else []
-	topo(s.perfil.nome,historico4,maxi(1,ceili(s.historico.size()/3.0)),"historico4")
+	topo(caber52(s.perfil.nome,697,22),historico4,maxi(1,ceili(s.historico.size()/3.0)),"historico4")
+	b("nome52","Nome completo",708,15,166)
 	txt(s.perfil.dono+"   /   "+s.perfil.codigo+"   /   "+s.perfil.cidade,x,y+79,15,NEVE)
 	txt("NÍVEL %d    •    "%s.nivel+n[1],x,y+128,22)
 	txt("%d XP"%s.xp+("   /   Faltam %d XP"%(proximo[0]-s.xp) if proximo else "   •   Nível máximo"),x+546,y+127,18,MENTA,true,489,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -513,6 +583,9 @@ func fiscal4():
 
 func partida4():
 	txt("Sua carreira",x,y+45,24)
+	b("foco52","Foco   •   "+("Ligado" if s.guia5.get("foco",false) else "Desligado"),772,82,256)
+	b("mov52","Movimento   •   "+("Reduzido" if s.guia5.get("reduzir",false) else "Normal"),772,163,256)
+	b("avisos52","Avisos",772,9,256)
 	b("salvar","Salvar   •   F5",0,82,233,true)
 	b("carregar","Carregar   •   F9",244,82,235)
 	b("nova4","Confirmar nova carreira" if confirmar=="nova" else "Nova carreira",490,82,260)
@@ -525,6 +598,7 @@ func partida4():
 
 func janela4(nome:String):
 	var cia=op.cia
+	if nome!="Mapa":cia.guia5.boas_vindas=false;local52=-1;estado_mapa=[]
 	if nome=="Loja":cia.guia5.loja=true
 	if nome=="Imóveis":cia.guia5.mapa=true
 	if cia.concluidos:
@@ -548,9 +622,10 @@ func acao(k:String)->void:
 		super(k)
 		return
 	s=op.cia
+	if acao52(k):queue_redraw();return
 	if menu=="Fundação":
 		if k.begins_with("campo"):campo=int(k.right(1));limpar_campo=true
-		elif k.begins_with("logo"):logo4=int(k.right(1))
+		elif k.begins_with("logo"):logo4=int(k.right(1));limpar_logo52()
 		elif k.begins_with("tom"):cor4=int(k.right(1))
 		elif k.begins_with("cidade"):municipio=int(k.right(1))
 		elif k.begins_with("capital"):capital=int(k.right(1))
@@ -563,8 +638,10 @@ func acao(k:String)->void:
 				mensagem4="Confirmar substitui o salvamento automático. O manual será mantido."
 				queue_redraw()
 				return
-			var p={"nome":campos4[0],"fantasia":campos4[1],"dono":campos4[2],"codigo":campos4[3],"cor":cor4,"logo":logo4,"cidade":op.CIDADES[municipio]}
+			var p={"png":imagem52,"nome":campos4[0],"fantasia":campos4[1],"dono":campos4[2],"codigo":campos4[3],"cor":cor4,"logo":logo4,"cidade":op.CIDADES[municipio]}
 			s.iniciar(op,p,int(s.cfg.capital[capital]),guia)
+			s.guia5.boas_vindas=guia
+			usuario52=true
 			im=0 if municipio==0 else 3
 			campo=-1
 			janela4("Mapa")
@@ -646,7 +723,7 @@ func acao(k:String)->void:
 				if not atual.is_empty():
 					if confirmar==atual.id:Ordem.fechar(s,op,atual,"Rescisão");s.vitrine(op);confirmar=""
 					else:confirmar=atual.id
-			"guia":s.tutorial=not s.tutorial
+			"guia":s.tutorial=not s.tutorial;s.guia5.recolher=false;s.guia5.pulos=[]
 			"inicio":acao_sistema.emit("inicio")
 			"nova4":
 				if confirmar=="nova":acao_sistema.emit("nova4")
@@ -675,37 +752,7 @@ func unidade5(a:float):
 		botao("alerta5_"+al.id,Rect2(a+135,y+422,555,35),"Ver "+al.id+"    •    "+al.fase+"    /    %d s restantes"%maxi(0,al.inicio+al.prazo-op.tempo),true,14)
 
 func barra5():
-	var etapa:=Guia.nivel(op)
-	var meta:=Guia.meta(self)
-	var px:=x if menu not in ["","Loja"] else (largura-1055)*0.5
-	var py:=y+550 if menu not in ["","Loja"] else altura-44
-	var area:=Rect2(px,py,1054,36)
-	zonas.append(area)
-	bloco(area,FUNDO,BORDA)
-	var msg:String=meta[0]
-	if menu=="Loja" and mapa.escolha in [0,15]:msg="Clique na última fileira junto à rua. Deixe livre o corredor atrás da baia."
-	if menu=="Loja" and mapa.escolha in [16,17]:msg="Instale a área no piso verde. Triagem recebe a carga e Expedição libera os pedidos."
-	if op.tempo<op.aviso_ate:msg=op.ultimo_resultado
-	if not menu in ["","Financeiro"] and s.boletins:
-		var r=s.boletins[0]
-		if op.tempo-r.hora<19 and s.guia5.get("lido","")!=r.chave:
-			msg="ROTA FINALIZADA   "+r.ct+"    •    Recebido "+moedas(r.recebido)+"    /    A receber "+moedas(r.aberto)
-			meta[2]="Ver resultado"
-			meta[1]="meta5"
-			meta[3]="boletim5"
-	botoes.erase("meta5")
-	acao_meta=meta[3]
-	var guia_txt:="Guia %02d / 18"%(etapa+1) if s.tutorial and etapa<18 and etapa not in s.guia5.get("pulos",[]) else "Objetivos"
-	botao("guia5",Rect2(px+3,py+3,130,30),guia_txt,false,14)
-	txt(msg,px+146,py+24,14,MENTA,true,713)
-	botao("meta5",Rect2(px+865,py+3,185,30),meta[2]+"   ›",true,14)
-	if not s.tutorial or etapa>=18 or etapa in s.guia5.get("pulos",[]):return
-	var chave:String=meta[1]
-	if not botoes.has(chave):return
-	var alvo:Rect2=botoes[chave]
-	draw_rect(alvo.grow(3),MENTA,false,2)
-	var a:=Vector2(alvo.get_center().x,alvo.position.y-5)
-	draw_colored_polygon(PackedVector2Array([a,a-Vector2(7,9),a+Vector2(7,-9)]),MENTA)
+	barra_objetivo52()
 
 func aula5():
 	txt("Guia de carreira   /   %02d de 18"%(aula+1),x,y+43,18,MENTA)
@@ -829,7 +876,7 @@ func acao5(k:String)->bool:
 		if k=="aula+" and aula not in s.guia5.pulos:s.guia5.pulos.append(aula)
 		aula=posmod(aula+(1 if k=="aula+" else -1),18)
 		if k=="aula-":s.guia5.pulos.erase(aula)
-	elif k=="aulaauto":aula=mini(17,Guia.nivel(op));s.guia5.pulos=[]
+	elif k=="aulaauto":s.tutorial=true;s.guia5.recolher=false;aula=mini(17,Guia.nivel(op));s.guia5.pulos=[]
 	elif k=="aulaire":
 		var destino:String=Guia.TELAS[aula]
 		if i<0 and destino in ["Loja",""]:destino="Imóveis"
@@ -951,4 +998,289 @@ func tarefas51():
 		txt(moedas(op.pat.SALARIOS[a.cargo])+" / mês",x+850,y+py+31,15,OURO)
 	b("sec3","Contratar",0,487,231)
 	b("mais51","Mais pessoas   ›",782,487,238,false,lista.size()<=7)
+
+
+# Experiência da carreira 0.5.2
+const Rota52=preload("res://src/rota52.gd")
+var destacar52:=""
+var ate52:=0
+var ultimo52:=""
+var pagina_avisos:=0
+var bloqueados52:={}
+var dica52:=""
+var local52:=-1
+var inicio52:=0
+var origem_pan:=Vector2.ZERO
+var origem_zoom:=1.0
+var estado_mapa:=[]
+var avanco52:=-10000
+var imagem52:=PackedByteArray()
+var marca52:Texture2D
+var usuario52:=false
+var seletor_png:FileDialog
+var consulta52:AcceptDialog
+var texto52:TextEdit
+
+func _ready():
+	super()
+	seletor_png=FileDialog.new()
+	seletor_png.access=FileDialog.ACCESS_FILESYSTEM
+	seletor_png.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+	seletor_png.filters=PackedStringArray(["*.png ; Logotipo PNG"])
+	seletor_png.title="Escolher logotipo da empresa"
+	seletor_png.file_selected.connect(importar52)
+	add_child(seletor_png)
+	consulta52=AcceptDialog.new()
+	consulta52.title="Razão social completa"
+	texto52=TextEdit.new()
+	texto52.editable=false
+	texto52.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
+	texto52.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	texto52.custom_minimum_size=Vector2(560,185)
+	consulta52.add_child(texto52)
+	add_child(consulta52)
+
+func caber52(t:String,lim:float,pt:int=16)->String:
+	if t.length()<150 and forte.get_string_size(t,0,-1,pt).x<=lim:return t
+	var a:=0
+	var b:=mini(t.length(),150)
+	while a<b:
+		var m:=ceili((a+b)*0.5)
+		if forte.get_string_size(t.left(m)+"…",0,-1,pt).x<=lim:a=m
+		else:b=m-1
+	return t.left(a)+"…"
+
+func registrar52():
+	var g=s.guia5
+	var hist:Array=g.get("avisos",[])
+	if hist:
+		var id:String=str(hist[0])
+		if id!=ultimo52:
+			ultimo52=id
+			ate52=Time.get_ticks_msec()+8500
+
+func metas52():
+	var g=s.guia5
+	var a:=Rota52.valores(op)
+	txt("Crescimento da empresa",x,y+43,23)
+	b("avisos52","Histórico de avisos",771,11,260)
+	txt("Metas opcionais    •    Escolha sua estratégia. Os marcos não alteram o saldo nem concedem XP.",x,y+80,15,NEVE)
+	for j in Rota52.ALVOS.size():
+		var py:=97+j*52
+		var item=Rota52.ALVOS[j]
+		var feito:bool=j in g.get("marcos",[])
+		bloco(Rect2(x,y+py,1042,46),FUNDO)
+		txt(["Início","Início","Início","Expansão","Expansão","Rede","Rede","Rede"][j],x+13,y+py+28,14,MENTA)
+		txt(item[0],x+127,y+py+29,16)
+		txt("Concluído" if feito else ("%d de %d"%[a[j],Rota52.LIMITE[j]]),x+457,y+py+28,14,MENTA if feito else CLARO)
+		barra4(x+617,y+py+18,209,1.0 if feito else float(a[j])/Rota52.LIMITE[j])
+		b("alvo52_"+str(j),"Consultar" if feito else "Mostrar onde",852,py+4,175)
+
+func avisos52():
+	txt("Histórico de avisos",x,y+40,22)
+	b("metas52","Metas da empresa",774,10,259)
+	var lista:Array=s.guia5.get("avisos",[])
+	if not lista:txt("As mensagens da operação aparecerão aqui.",x,y+108,16,NEVE)
+	pagina_avisos=posmod(pagina_avisos,maxi(1,ceili(lista.size()/8.0)))
+	for n in mini(8,lista.size()-pagina_avisos*8):
+		var item=lista[pagina_avisos*8+n]
+		var yy:=y+69+50*n
+		bloco(Rect2(x,yy,1040,45),FUNDO)
+		txt(item[0],x+14,yy+28,15,MENTA)
+		txt(caber52(item[1],922,15),x+98,yy+28,15)
+	b("anterior52","Anteriores",0,487,224,false,lista.size()<=8)
+
+func barra_objetivo52():
+	var g=s.guia5
+	var proximo:=Rota52.atualizar(op)
+	var etapa:=Guia.nivel(op)
+	var meta:=Rota52.abrir(self,etapa,proximo)
+	var habilitado:bool=s.tutorial and etapa not in g.get("pulos",[])
+	var aberto:bool=habilitado and not g.get("recolher",false)
+	var no_mundo:=menu=="" or menu=="Loja"
+	var px:=roundf((largura-1298)*0.5) if menu=="" else (26.0 if menu=="Loja" else x)
+	var py:=altura-68 if no_mundo else y+543
+	var tam:=1298.0 if menu=="" else (largura-425.0 if menu=="Loja" else 1057.0)
+	var item:String=Guia.TITULOS[etapa] if etapa<18 else (Rota52.ALVOS[proximo][0] if proximo>=0 else "Rede consolidada")
+	var motivo:String=Rota52.PORQUE[etapa] if etapa<18 else "Você escolhe o próximo investimento."
+	var c=s.atual(op) if op.unidade>=0 else {}
+	if c and s.concluidos:
+		item=c.fase
+		motivo=c.id+"   •   %d de %d entregues"%[c.entregue,c.q]
+	if pausado:item="Simulação em pausa"
+	var titulo:String=("OBJETIVO ATUAL    %02d/18"%mini(18,etapa+1)) if etapa<18 else "PRÓXIMO MARCO"
+	if c and s.concluidos:titulo="OPERAÇÃO ATIVA"
+	var tempo:=Time.get_ticks_msec()
+	var orientacao:String=meta[0]
+	var alvo:String=meta[1]
+	if g.get("ultima",etapa)!=etapa and etapa>int(g.get("ultima",0)):
+		avanco52=tempo
+	g.ultima=etapa
+	registrar52()
+	var altura52:=53.0
+	if not aberto:
+		botao("recolher52" if habilitado else "guia5",Rect2(px,py+8,255,38),"Exibir objetivo   +" if habilitado else "Consultar guia",false,15)
+		if habilitado:botao("guia5",Rect2(px+266,py+8,121,38),"Guia",false,15)
+		if c and c.bloqueio:txt(caber52(c.bloqueio,tam-600,15),px+408,py+34,15,OURO)
+		botao("metas52",Rect2(px+tam-163,py+8,162,38),"Metas e avisos",false,14)
+	else:
+		var r:=Rect2(px,py,tam,altura52)
+		zonas.append(r)
+		bloco(r,FUNDO,BORDA,3)
+		draw_rect(Rect2(px,py,5,altura52),MENTA)
+		botao("guia5",Rect2(px+10,py+7,188,38),titulo,false,13)
+		var frac:float=float(etapa)/18.0 if etapa<18 else g.marcos.size()/8.0
+		draw_rect(Rect2(px+11,py+47,186*frac,3),MENTA)
+		var limite:=tam-525
+		txt(caber52(item+"   •   "+orientacao,limite,15) if item.length()+orientacao.length()<56 else caber52(orientacao,limite,15),px+211,py+21,15)
+		txt(caber52(motivo,limite,14),px+211,py+42,14,MENTA if tempo-avanco52<2800 else NEVE)
+		botao("metas52",Rect2(px+tam-305,py+7,93,38),"Metas",false,14)
+		botao("meta5",Rect2(px+tam-205,py+7,155,38),meta[2]+"  ›",true,14)
+		botao("recolher52",Rect2(px+tam-43,py+7,36,38),"−",false,19)
+		acao_meta=meta[3]
+		if botoes.has(alvo):
+			var dest:Rect2=botoes[alvo]
+			draw_rect(dest.grow(2),MENTA,false,2)
+			if destacar52==alvo:
+				draw_rect(dest.grow(5),OURO,false,2)
+	if not no_mundo and s.boletins and menu!="Financeiro":
+		var bo=s.boletins[0]
+		if op.tempo-bo.hora<19 and g.get("lido","")!=bo.chave:
+			botao("resultado52",Rect2(x+490,y-45,490,37),"Rota "+bo.ct+" finalizada   •   Ver resultado",false,14)
+	if g.get("avisos",[]) and tempo<ate52 and menu=="" and not g.get("foco",false):
+		var r:=Rect2(px,altura-218,655,46)
+		botao("avisos52",r,caber52(g.avisos[0][1],610,15)+"  ›",false,15)
+
+
+static func tinta52(c:Color)->Color:
+	return Color.BLACK if c.get_luminance()>0.179 else Color.WHITE
+
+func limpar_logo52():
+	marca52=null
+	imagem52=PackedByteArray()
+	mensagem4=""
+	queue_redraw()
+
+func restaurar_marca52():
+	usuario52=true
+	imagem52=op.cia.perfil.get("png",PackedByteArray())
+	if imagem52.is_empty():return
+	var img:=Image.new()
+	if img.load_png_from_buffer(imagem52)==OK:marca52=ImageTexture.create_from_image(img)
+	else:limpar_logo52()
+
+func importar52(path:String)->bool:
+	var erro:=ler_png52(path)
+	mensagem4=erro if erro else "Prévia atualizada. O PNG será salvo com esta empresa."
+	queue_redraw()
+	return erro.is_empty()
+
+func ler_png52(path:String)->String:
+	if path.get_extension().to_lower()!="png":return "Escolha um arquivo com extensão PNG."
+	var arquivo:=FileAccess.open(path,FileAccess.READ)
+	if not arquivo:return "Não foi possível abrir o arquivo. Confira o acesso."
+	if arquivo.get_length()>16777216:return "O PNG deve ter até 16 MB."
+	var bytes:=arquivo.get_buffer(arquivo.get_length())
+	if bytes.size()<57 or bytes.slice(0,8).hex_encode()!="89504e470d0a1a0a" or bytes.slice(-12).hex_encode()!="0000000049454e44ae426082":return "PNG inválido ou incompleto. Selecione outra imagem."
+	var cab:=bytes.slice(16,24)
+	cab.reverse()
+	var a:=cab.decode_u32(0)
+	var l:=cab.decode_u32(4)
+	if a<1 or l<1 or a>8192 or l>8192 or a*l>16777216:return "Use um PNG de até 16 megapixels e 8192 px por lado."
+	var img:=Image.new()
+	if img.load_png_from_buffer(bytes)!=OK or img.is_empty():return "Não foi possível decodificar o PNG."
+	img.convert(Image.FORMAT_RGBA8)
+	if not img.get_used_rect().has_area():return "O PNG está totalmente transparente."
+	var fator:=minf(1.0,384.0/maxi(a,l))
+	if fator<1:img.resize(maxi(1,roundi(l*fator)),maxi(1,roundi(a*fator)),Image.INTERPOLATE_LANCZOS)
+	imagem52=img.save_png_to_buffer()
+	marca52=ImageTexture.create_from_image(img)
+	return ""
+
+func acao52(k:String)->bool:
+	if k in ["mapamais","mapamenos","recentrar"] and local52>=0:inicio52=-1
+	if k=="nome52":
+		texto52.text=campos4[0] if menu=="Fundação" else s.perfil.nome
+		consulta52.popup_centered(Vector2i(620,260))
+		return true
+	if menu=="Fundação":
+		if k=="png52":seletor_png.popup_centered_ratio(0.77);return true
+		if k=="remover52":limpar_logo52();return true
+		return false
+	var g=s.guia5
+	match k:
+		"recolher52":g.recolher=not g.get("recolher",false)
+		"metas52":janela4("Marcos")
+		"avisos52":pagina_avisos=0;janela4("Avisos")
+		"anterior52":pagina_avisos+=1
+		"foco52":g.foco=not g.get("foco",false)
+		"mov52":g.reduzir=not g.get("reduzir",false)
+		"secempresa52":janela4("Empresa")
+		"resultado52":acao5("boletim5")
+		"indicar52":destacar52=Guia.meta(self)[1]
+		"piso52":
+			var k52:int=mapa.escolha
+			if k52>=0:
+				var u=op.pat.unidades[op.unidade]
+				for j in 48:
+					var cel:=Vector2i(j%8,j/8)
+					if op.Planta.cabe(u,op.unidade,k52,cel,-1) and Patio.acesso(u,k52,cel,-1):
+						mapa.sugestao52=cel
+						mapa.foco=mapa.iso(op.Planta.centro(k52,cel))
+						mapa.ajustar()
+						mapa.queue_redraw()
+						return true
+				op.avisar("Sem posição livre. Reorganize a planta.")
+		"no_mapa52":
+			if im<0 or im>=op.mapa.cd.size() or op.mapa.cd[im].no<0:return true
+			estado_mapa=[pan,magn,seguir,filtro,cliente_filtro,alvo4]
+			origem_pan=pan
+			origem_zoom=magn
+			seguir=false
+			local52=im
+			inicio52=Time.get_ticks_msec()
+			janela4("Mapa")
+		"retorno52","fechar","catalogo":
+			if local52<0 or not estado_mapa:return false
+			var salvo:=estado_mapa.duplicate()
+			im=local52
+			janela4("Imóveis")
+			pan=salvo[0];magn=salvo[1];seguir=salvo[2];filtro=salvo[3];cliente_filtro=salvo[4];alvo4=salvo[5]
+		_:
+			if k.begins_with("alvo52_"):acao(Rota52.ALVOS[int(k.substr(7))][2])
+			else:return false
+	return true
+
+func botao(chave:String,r:Rect2,t:String,ativo:bool=false,pt:int=16,travado:bool=false)->Color:
+	if travado and carreira():
+		var dica:="Verifique os requisitos em Operação → Prontidão."
+		if chave.begins_with("avista") or chave.begins_with("fin4_"):dica="Confira saldo, acesso viário e requisitos do modelo."
+		if chave.begins_with("sec"):dica="Adquira um galpão para abrir a loja."
+		if chave.begins_with("manut"):dica="Não há acesso viário disponível."
+		if chave.begins_with("alugar") or chave.begins_with("comprar"):dica="Confira o saldo e se o imóvel está disponível para esta operação."
+		dica={"fundar":"Preencha todos os campos. Espaços sozinhos não são válidos.","remover52":"Importe um PNG antes de remover.","visitar4":"Compre ou alugue esta unidade primeiro.","seguir":"Não há veículo selecionado para seguir.","proxct":"É preciso ter dois contratos ativos na unidade.","manual4":"Nenhuma partida manual encontrada.","filial-":"A empresa tem apenas uma unidade.","agir":"Aguarde a etapa de documentação ou de saída.","mais51":"Todos os itens já estão nesta página.","anterior52":"Todas as mensagens já estão nesta página.","maisbaias":"Todas as baias já estão nesta página."}.get(chave,dica)
+		bloqueados52[chave]=[r,dica]
+	return super(chave,r,t,ativo,pt,travado)
+
+func detectar(p:Vector2)->String:
+	if carreira():
+		for k in bloqueados52:
+			if bloqueados52[k][0].has_point(p/escala):return "off52_"+k
+	return super(p)
+
+func tooltip52():
+	var ret:Rect2
+	var t:String={"caixa5":"Ver saldo, pagamentos e valores a receber.","secempresa52":"Abrir perfil e consultar a razão social completa.","guia5":"Revisar instruções ou pausar a orientação.","meta5":"Localizar a próxima ação da carreira.","pronto51":"Consultar o que falta para operar o galpão.","pausa":"Pausar ou retomar a simulação. Atalho Espaço.","foco52":"Recolhe atalhos e o boletim no galpão. O histórico continua disponível.","mov52":"Reduz movimentos do cenário, do mapa e da câmera.","no_mapa52":"Localizar esta unidade e voltar à mesma ficha."}.get(sobre,"")
+	if sobre.begins_with("off52_") and bloqueados52.has(sobre.substr(6)):
+		var dados=bloqueados52[sobre.substr(6)]
+		ret=dados[0]
+		t=dados[1]
+	elif t and botoes.has(sobre):ret=botoes[sobre]
+	else:return
+	var l:=minf(largura-24,forte.get_string_size(t,0,-1,14).x+30)
+	var xx:=clampf(ret.get_center().x-l*0.5,12,largura-12-l)
+	var yy:=ret.position.y-40 if ret.position.y>100 else ret.end.y+4
+	var pos:=Rect2(xx,yy,l,36)
+	bloco(pos,FUNDO,MENTA,2)
+	central(t,pos,CLARO,14)
 

@@ -17,7 +17,7 @@ No PowerShell 7, na raiz do projeto, com o jogo e o setup fechados, execute `.\g
 .\gerar.ps1 -Godot 'D:\Godot\Godot_v4.8-stable_win64_console.exe' -Modelo 'D:\Godot\windows_release_x86_64.exe'
 ```
 
-A pasta `build/0.5.1/` recebe o portátil `LogisticsEmpire.exe` e o instalador `LogisticsEmpire_Setup.exe`. Os arquivos distribuídos incluem o número de versão no nome.
+A pasta `build/0.5.2/` recebe o portátil `LogisticsEmpire.exe` e o instalador `LogisticsEmpire_Setup.exe`. Os arquivos distribuídos incluem o número de versão no nome.
 
 O script usa .NET Framework x64 para preparar os recursos de versão e o ZIP do instalador. A interface do instalador é um segundo projeto Godot em `setup/Godot`. A variante anterior em C# foi preservada para referência. A verificação gráfica requer uma sessão interativa. Dentro de build/ ficam o editor portátil temporário, o perfil isolado, capturas, registros e os resultados. A opção `-RefazerArte` regenera os PNGs com o Roslyn do Visual Studio Build Tools 2022. A importação cartográfica opcional é explicada em [Geografia](geografia.md). Não há download de dados na partida.
 
@@ -26,12 +26,12 @@ O script usa .NET Framework x64 para preparar os recursos de versão e o ZIP do 
 Com o modelo Windows x64 da mesma Godot 4.8 disponível, crie a pasta de saída e execute na raiz do projeto. Use caminhos absolutos para os destinos. O script Python só organiza o ZIP e os hashes do instalador.
 
 ```bash
-mkdir -p build/0.5.1
+mkdir -p build/0.5.2
 godot --headless --import
-godot --headless --export-release Windows "$PWD/build/0.5.1/LogisticsEmpire.exe"
-python3 setup/Godot/empacotar.py build/0.5.1/LogisticsEmpire.exe
+godot --headless --export-release Windows "$PWD/build/0.5.2/LogisticsEmpire.exe"
+python3 setup/Godot/empacotar.py build/0.5.2/LogisticsEmpire.exe
 godot --headless --path setup/Godot --import
-godot --headless --path setup/Godot --export-release Windows "$PWD/build/0.5.1/LogisticsEmpire_Setup.exe"
+godot --headless --path setup/Godot --export-release Windows "$PWD/build/0.5.2/LogisticsEmpire_Setup.exe"
 ```
 
 A verificação do pacote embutido em outra plataforma usa `godot --headless --main-pack CAMINHO_DO_EXE -- --verificar`. A abertura nativa dos PE, o atalho e a inspeção visual no Windows continuam sendo testes separados.
