@@ -99,5 +99,9 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS-0.6.0.txt
-          test "$(gh api "repos/$GH_REPO/commits/teste" --jq .sha)" = "$GITHUB_SHA"
+          atual=$(gh api "repos/$GH_REPO/git/ref/heads/teste" --jq .object.sha)
+          if [[ "$atual" != "$GITHUB_SHA" ]]; then
+            echo "::error::A branch teste avançou para $atual durante a validação de $GITHUB_SHA. Valide a revisão atual antes de publicar."
+            exit 1
+          fi
           gh release create v0.6.0-teste.1 --prerelease --target "$GITHUB_SHA" --title "Logistics Empire 0.6.0 • Baixada Santista" --notes "Windows x64 • teste sem assinatura digital. Automação de expedições, estações completas, pavimentos e corredores regionais simplificados. Consulte o [guia e as limitações](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/Atualizacao_060.md). Escolha o Setup para instalar ou o portátil para jogar diretamente." LogisticsEmpire_0.6.0.exe LogisticsEmpire_Setup_0.6.0.exe SHA256SUMS-0.6.0.txt
