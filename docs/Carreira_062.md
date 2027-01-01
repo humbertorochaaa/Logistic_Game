@@ -1,12 +1,16 @@
 # Logistics Empire 0.6.2 • prévia de carreira
 
+## Retomar a partida no teste 2
+
+Abra **Continuar carreira** ou **Carregar manual**. Pressione **F1** para consultar o tutorial ou reativá-lo. O cartão **Primeiro contrato** acompanha o que já existe no galpão. O botão de instalação usa a posição sugerida pelo preço indicado. Também é possível escolher outra posição manualmente. **Contratos → Disponíveis** mostra as pendências se faltar estrutura. No caso de computador indisponível, instale a estação completa de R$ 600 ou verifique se já está em uso.
+
 ## Como começar
 
 1. Funde a empresa. O capital inicial vai de R$ 10.500 a R$ 18.500. Cada município tem uma opção compacta no catálogo.
 2. Alugue um depósito. Instale uma doca na fileira da rua, prateleira, bancada de conferência, triagem e computador. A cadeira faz parte do computador. Deixe espaços para circulação. Q e E giram o equipamento em quartos de volta. Clique numa peça para reposicioná-la.
-3. Contrate um auxiliar em Gestão → Equipe. Abra Contratos e escolha **Guarda**. O cliente leva e retira a carga. Acompanhe o recebimento e clique em **Solicitar documentos** quando o turno estiver aberto.
-4. F6 roda a simulação até uma decisão na unidade, um encerramento ou um dia. No rodapé, **Guia** mostra vinte etapas, a duração do dia e a escala da unidade. O turno comercial vai das 8h às 16h. Fora do expediente, a guarda e os trajetos continuam. O relógio começa às 8h. Os dias contábeis mantêm a virada às 8h do modelo original.
-5. O pagamento de uma guarda diária inicial entra no fechamento após o retorno do veículo externo. Abra **Empresa** para acompanhar o XP. No nível 6, **Loja → Ampliação** mostra o acréscimo de 20 m², o preço e a duração da obra. A área anexa recebe equipamentos depois de 1h12 no jogo. A capacidade de estoque vem das estantes instaladas.
+3. Contrate um auxiliar em Gestão → Equipe. Abra **Contratos → Disponíveis → Só armazenagem**. Escolha uma diária e clique em **Aceitar**. O cliente entrega e retira a carga. Não é preciso ter veículo ou motorista. Acompanhe o recebimento e clique em **Solicitar documentos** quando o turno estiver aberto.
+4. F6 roda a simulação até uma decisão na unidade, um encerramento ou um dia. No rodapé, **Tutorial (F1)** mostra vinte etapas, a duração do dia e a escala da unidade. O turno comercial vai das 8h às 16h. Fora do expediente, a guarda e os trajetos continuam. O relógio começa às 8h. Os dias contábeis mantêm a virada às 8h do modelo original.
+5. O pagamento de uma armazenagem diária inicial entra no fechamento após o retorno do veículo externo. Abra **Empresa** para acompanhar o XP. No nível 6, **Loja → Ampliação** mostra o acréscimo de 20 m², o preço e a duração da obra. A área anexa recebe equipamentos depois de 1h12 no jogo. A capacidade de estoque vem das estantes instaladas.
 6. Em **Frota**, selecione um modelo leve para comparar locação e compra. O aluguel cobra 8% do valor a cada 30 dias. Confira o condutor, o tipo de baia e a documentação. A automação exige equipe habilitada e estações disponíveis. Em **Automação e obras**, desligue o modo manual para a equipe assumir o despacho.
 7. Em **Seguro de cargas**, compare as propostas antes do aceite. O pagamento é antecipado. Cada contrato conserva a identificação da apólice do aceite e a cobertura precisa estar vigente no evento. Confira a data de vencimento.
 

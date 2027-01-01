@@ -4,7 +4,7 @@ const ITENS=[1,9,21,22,11,1,10,17,6,999,1,1,3,11,27,6,1,6,12,19,35,16]
 const CARGOS=[1,5,7,22,7,18,31,12,13,17,4,6,6,15]
 const VEICULOS=[6,7,11,14,18,21,31,9,24,32,41,43,46]
 const MODOS=[7,1,23,9,6,12,31,41,36,16,45,11]
-const DESBLOQUEIOS=["Guarda diária","Segundo auxiliar","Paleteira manual","Operador de paleteira","Conferente e guarda semanal","Ampliação, motocicleta e expedição","Utilitário e frete B2B","Segunda prateleira","Porta-paletes, coleta e furgão","Segurança e compra de imóveis","Van e financiamento","Niveladora e logística reversa","Assistente fiscal","VUC e mezanino","Analista financeiro","Guarda mensal e frete recorrente","Sistema fiscal avançado","Caminhão leve e supervisão","Paleteira elétrica","Mais auxiliares","Esteiras e caminhão médio","Empilhadeira e operador","Distribuição de encomendas","Caminhão toco","Turno noturno","Inspeção de encomendas","Automação logística","Guarda de longa duração","Apólice ampliada","Operação em três turnos","Filiais e caminhão pesado","Caminhão truck","Centro de distribuição","Segundo pavimento","Empilhadeira industrial","Serviço portuário","Rede com três unidades","Mais auxiliares","Nova faixa de armazenagem","Centro de grande porte","Cavalo mecânico e indústria","Quarta unidade","Carreta baú","Seguro empresarial","Concorrência exclusiva","Porta-contêiner","Quinta unidade","Armazenagem em escala","Sexta unidade","Rede logística completa"]
+const DESBLOQUEIOS=["Armazenagem diária","Segundo auxiliar","Paleteira manual","Operador de paleteira","Conferente e armazenagem semanal","Ampliação, motocicleta e expedição","Utilitário e frete B2B","Segunda prateleira","Porta-paletes, coleta e furgão","Segurança e compra de imóveis","Van e financiamento","Niveladora e logística reversa","Assistente fiscal","VUC e mezanino","Analista financeiro","Armazenagem mensal e frete recorrente","Sistema fiscal avançado","Caminhão leve e supervisão","Paleteira elétrica","Mais auxiliares","Esteiras e caminhão médio","Empilhadeira e operador","Distribuição de encomendas","Caminhão toco","Turno noturno","Inspeção de encomendas","Automação logística","Armazenagem de longa duração","Apólice ampliada","Operação em três turnos","Filiais e caminhão pesado","Caminhão truck","Centro de distribuição","Segundo pavimento","Empilhadeira industrial","Serviço portuário","Rede com três unidades","Mais auxiliares","Nova faixa de armazenagem","Centro de grande porte","Cavalo mecânico e indústria","Quarta unidade","Carreta baú","Seguro empresarial","Concorrência exclusiva","Porta-contêiner","Quinta unidade","Armazenagem em escala","Sexta unidade","Rede logística completa"]
 const ESCALAS=["Comercial • 8–16h","Primeiro • 6–14h","Segundo • 14–22h","Noturno • 22–6h","24h • três equipes"]
 const INICIO=[8,6,14,22,0]
 const DURACAO=[1,7,30,60]
@@ -59,7 +59,7 @@ static func preparar(e,c):
 			c.conf=0
 		c.dias62=DURACAO[faixa]
 		c.guarda62=c.dias62*120.0
-		c.titulo="Guarda • %d dia(s)"%c.dias62
+		c.titulo="Só armazenagem"
 		c.prazo=ceili(c.guarda62+600+c.q*9)
 		var paletes:=ceili(c.q/16.0)
 		c.itens62={"Reserva diária":340+95*c.dias62,"Recebimento":115,"Conferência":8*c.q,"Movimentação":11*c.q,"Palletização":22*paletes,"Separação":9*c.q,"Carregamento":95,"Pallet/dia":6*paletes*c.dias62,"m²/dia":ceili(paletes*1.2*8*c.dias62),"m³/dia":ceili(c.m3*c.q*11*c.dias62),"Caixas":19*c.q}
@@ -86,7 +86,6 @@ static func preparar(e,c):
 static func faltas(e,c,u,lista):
 	var s=e.cia
 	var n:int=c.get("min62",1)
-	if s.nivel<n:lista.append("Nível %d"%n)
 	if n>=21 and e.pat.reputacao<45:lista.append("Reputação 45")
 	if n>=31 and s.pessoal(e,e.unidade,0)<2:lista.append("Dois auxiliares")
 	if n>=31 and (not s.pessoal(e,e.unidade,8) or not s.pessoal(e,e.unidade,13)):lista.append("Fiscal e financeiro")
@@ -94,7 +93,7 @@ static func faltas(e,c,u,lista):
 	if c.get("inspecao",false) and (not s.perfil.gestao62.vistoria or not u.get("linha62",0)):lista.append("Inspeção na esteira")
 	if n>=41 and u.equip[0]<2:lista.append("Duas docas")
 	if c.modo==1 and c.q>=16 and not u.equip[12] and not u.equip[3]:lista.append("Paleteira ou empilhadeira")
-	if c.modo==1 and (not c.get("dias62",0) or not s.Patio.entrada(e,e.unidade,c)):lista.append("Retirada externa incompatível")
+	if c.modo==1 and not c.get("dias62",0):lista.append("Período de guarda inválido")
 
 static func aberto(e,i:int)->bool:
 	var u=e.pat.unidades[i]

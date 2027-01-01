@@ -46,7 +46,8 @@ static func rodada(s,e):
 			gerar(s,e,i,cl.modos[a.rodada%cl.modos.size()])
 
 	if P62.ativo(s) and not s.ofertas.values().any(func(c):return c.estado=="Oferta" and c.modo==1 and c.nivel==1):
-		gerar(s,e,9,1,"Guarda local")
+		gerar(s,e,9,1,"Armazenagem local")
+	guarda_local(s,e)
 	# Serviço local unitário, disponível em ambas as cidades, inclusive para o baú da moto.
 	for rede in [0,9]:
 		var pequeno=s.ofertas[gerar(s,e,rede,4,"Malote local")]
@@ -57,6 +58,23 @@ static func rodada(s,e):
 		pequeno.valor=235
 		pequeno.prazo=640 if P62.ativo(s) else 175
 		pequeno.base62=235
+
+static func diaria(c)->bool:
+	return c.estado=="Oferta" and c.modo==1 and c.get("dias62",0)==1 and c.get("min62",1)==1 and c.nivel==1
+
+static func guarda_local(s,e):
+	if not P62.ativo(s) or e.unidade<0 or s.nivel>=6 or s.ativos:return
+	var cidade=e.CIDADES[e.mapa.cd[e.unidade].cidade]
+	var indice:=-1
+	for j in s.cfg.clientes.size():
+		var cl=s.cfg.clientes[j]
+		if cl.cidade==cidade and cl.nivel==1 and s.clientes[j].no>=0:
+			indice=j
+			break
+	if indice<0:return
+	for c in s.ofertas.values():
+		if c.cliente==indice and diaria(c) and c.expira>e.caixa.dia:return
+	gerar(s,e,indice,1,"Armazenagem local • "+cidade)
 
 static func gerar(s,e,i:int,modo:int,origem:="")->String:
 	var cl=s.cfg.clientes[i]
@@ -128,6 +146,7 @@ static func analisar(s,e,c)->Dictionary:
 	if c.no<0:faltas.append("Sem acesso validado")
 	if i<0:faltas.append("Adquira uma unidade")
 	var nivel:=maxi(c.nivel,2 if inter else 1)
+	if P62.ativo(s):nivel=maxi(nivel,int(c.get("min62",1)))
 	if s.nivel<nivel:faltas.append("Nível %d"%nivel)
 	if a.pontos<c.conf:faltas.append("Confiança %d"%c.conf)
 	if c.nivel>1 and e.pat.reputacao<20+4*c.nivel:faltas.append("Reputação %d"%(20+4*c.nivel))
@@ -138,13 +157,17 @@ static func analisar(s,e,c)->Dictionary:
 		faltas.append_array(Patio.minimo(e,i,arm))
 		var erro:=Patio.Turno.fiscal(e,i)
 		if erro:faltas.append(erro)
-		if not coleta and Patio.entrada(e,i,c).is_empty():faltas.append("Baia de recebimento compatível")
+		if not coleta:
+			var entrada:=Patio.entrada(e,i,c)
+			if not entrada:
+				if u.equip[0] or u.equip[15]:faltas.append("Baia de recebimento compatível")
+			elif c.has("guarda62") and not e.mapa.viagem(e,entrada.destino,entrada.origem,entrada.tipo):faltas.append("Sem trajeto de retirada")
 		var fazendo:=Patio.servicos(s,i)
 		if u.reserva!="":faltas.append("Recebimento de transferência reservado")
 		var reservado:=0
 		for ativo in fazendo:
 			if not ativo.coleta:reservado+=ativo.q-ativo.entrada
-		if arm and fazendo.size()>=s.pessoal(e,i,0):faltas.append("Auxiliar em serviço")
+		if arm and fazendo and fazendo.size()>=s.pessoal(e,i,0):faltas.append("Auxiliar em serviço")
 		if s.capacidade(u)-u.volume.size()-reservado<c.q:faltas.append("Estante com %d vagas"%c.q)
 		if coleta and not u.equip[17]:faltas.append("Expedição de coleta")
 		if c.nivel>=3 and not u.equip[1]:faltas.append("Porta-paletes")
@@ -209,8 +232,8 @@ static func analisar(s,e,c)->Dictionary:
 		if outro>=0:
 			var destino_erro:=Pal.disponivel(e,outro,tipo,true)
 			if destino_erro:faltas.append("Filial • "+destino_erro)
-	var viagens:=0 if arm else ceili(c.q/float(maxi(1,limite)))
-	if c.modo==9:viagens=maxi(mini(3,c.q),viagens)
+	var viagens:=0 if arm or veiculo<0 else ceili(c.q/float(maxi(1,limite)))
+	if c.modo==9 and veiculo>=0:viagens=maxi(mini(3,c.q),viagens)
 	var km:float=viagens*(e.mapa.distancia(via)+e.mapa.distancia(volta))
 	if veiculo>=0 and km>V.autonomia(modelo,tipo):faltas.append("Autonomia insuficiente para o circuito")
 	var combustivel:=ceili(km*s.cfg.economia.diesel/modelo[6])
@@ -232,7 +255,7 @@ static func analisar(s,e,c)->Dictionary:
 	var antes:int=e.fiscal_br.total(e.fiscal_br.calcular(base))
 	var taxa:=0.0
 	var preco:int=c.valor
-	if c.has("min62") and not arm and not coleta and not transf:
+	if c.has("min62") and veiculo>=0 and not arm and not coleta and not transf:
 		taxa=P62.Risco.prob(e,c,regiao,km,veiculo,P62.Risco.noite(e))
 		preco+=roundi(c.valor*minf(0.48,3.6*taxa+0.06*int(P62.Risco.noite(e)))+km*0.95)
 	base.vendas+=preco
@@ -240,7 +263,6 @@ static func analisar(s,e,c)->Dictionary:
 	if inter:base.icms+=preco
 	var trib:=maxi(0,e.fiscal_br.total(e.fiscal_br.calcular(base))-antes)
 	var faixa=s.cfg.faixas[c.cat]
-	if P62.ativo(s):nivel=maxi(nivel,int(c.get("min62",1)))
 	var xp:=roundi(lerpf(faixa[0],faixa[1],clampf(0.26+c.q*0.003+km*0.002+0.035*nivel+0.025*viagens,0.25,0.89)))
 	var fiscal:="CT-e + MDF-e" if inter else "NFS-e"
 	if arm:destino=origem
@@ -248,5 +270,5 @@ static func analisar(s,e,c)->Dictionary:
 		var tmp:=origem
 		origem=cl.nome
 		destino=tmp
-	return {"valor":preco,"taxa62":taxa,"regiao62":regiao,"paradas62":paradas,"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":preco-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
+	return {"valor":preco,"taxa62":taxa,"regiao62":regiao,"paradas62":paradas,"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Do cliente" if arm else ("A definir" if veiculo<0 else modelo[0]),"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":preco-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
 

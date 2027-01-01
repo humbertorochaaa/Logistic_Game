@@ -98,6 +98,7 @@ func adquirir(e,i:int,compra:bool)->bool:
 		e.pat.unidades[i]=u
 	e.unidade=i
 	historico.append(g.id+(" • Compra" if compra else " • Locação")+" • "+e.caixa.data())
+	Mercado.guarda_local(self,e)
 	e.avisar("Unidade selecionada • "+g.bairro)
 	vitrine(e)
 	return true

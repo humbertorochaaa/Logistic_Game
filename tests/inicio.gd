@@ -64,8 +64,8 @@ func testar():
 		conferir(j.hud.menu=="Fundação" and j.hud.confirmar=="substituir","Confirmar antes de substituir")
 	j.hud.acao("fundar")
 	await process_frame
-	conferir(j.hud.menu=="Mapa" and j.op.unidade==-1 and j.op.pat.unidades.is_empty() and j.op.frota.carros.is_empty() and j.op.pat.equipe.is_empty(),"Empresa do zero")
-	print("Fundação → Mapa • imóveis=",j.op.pat.unidades.size()," veículos=",j.op.frota.carros.size()," funcionários=",j.op.pat.equipe.size())
+	conferir(j.hud.menu=="Imóveis" and j.op.unidade==-1 and j.op.pat.unidades.is_empty() and j.op.frota.carros.is_empty() and j.op.pat.equipe.is_empty(),"Empresa do zero")
+	print("Fundação → Imóveis • imóveis=",j.op.pat.unidades.size()," veículos=",j.op.frota.carros.size()," funcionários=",j.op.pat.equipe.size())
 	if com_auto:
 		menu=await abrir_menu()
 		clicar(menu.botoes.Continuar)

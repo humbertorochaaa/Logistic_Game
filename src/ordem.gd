@@ -598,6 +598,10 @@ static func iniciar_fluxo(e,c):
 		c.remessa=Patio.entrada(e,c.unidade,c)
 		if c.remessa:
 			var extra:float=ceili(float(c.q)/c.remessa.cap)*(17+e.mapa.distancia(c.remessa.via)/0.30)+c.q*1.48+9
+			if c.has("guarda62"):
+				var r=c.remessa
+				var volta=e.mapa.viagem(e,r.destino,r.origem,r.tipo)
+				extra+=ceili(float(c.q)/r.cap)*(17+(e.mapa.distancia(r.via)+e.mapa.distancia(volta))/0.30)
 			c.prazo+=ceili(extra)
 	if c.veiculo>=0:
 		c.placa=e.frota.carros[c.veiculo].placa

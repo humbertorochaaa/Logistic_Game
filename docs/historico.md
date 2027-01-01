@@ -1,5 +1,12 @@
 # Histórico de Logistics Empire
 
+## 0.6.2 • Teste 2
+
+- O tutorial acompanha a montagem do galpão, o aceite e a conclusão da primeira armazenagem. F1 permite consultá-lo durante a partida.
+- O filtro **Só armazenagem** separa as operações em que o cliente entrega e retira. A Central informa o que falta e destaca a proposta diária local para iniciantes.
+- Corrigidos os níveis duplicados, a distância inflada sem veículo, o prazo de retirada, os requisitos cortados e a representação da prateleira girada.
+- A instalação usa pasta e atalho próprios. Os arquivos de carreira e o salvamento manual continuam os mesmos.
+
 ## 0.6.2 • Carreira por armazenagem
 
 O primeiro galpão pode gerar caixa sem frota. A atualização corrige a expansão do piso e a orientação dos equipamentos, associa as estações às tarefas, distribui os desbloqueios por 50 níveis e introduz o seguro com preço variável. A prévia inclui pontos de retirada e circulação em dois destinos. Consulte as [alterações e pendências](Carreira_062.md) e os [testes](Testes_062.md).

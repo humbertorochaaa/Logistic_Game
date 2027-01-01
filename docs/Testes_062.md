@@ -4,10 +4,12 @@
 
 Godot 4.8 stable em Windows, perfil isolado, com malha de reserva. O editor gráfico registrou OpenGL em uma RTX 3070. A base binária completa do atlas está na branch remota. A verificação com essa base é uma etapa separada da compilação.
 
+O ensaio gráfico da segunda prévia recriou o BS-22 sem computador, após sete avanços e recarga de um salvamento de teste. A lista indicou a estação ausente. A instalação descontou R$ 600. O filtro **Só armazenagem** levou a uma diária com oito recibos, retirada pelo cliente e 44 XP no encerramento. Uma segunda empresa passou do aluguel ao aceite pelos controles do tutorial. Nenhum salvamento pessoal foi usado.
+
 | Cenário | Evidência local |
 | --- | --- |
 | Fundação no menor capital, bloqueios, estoque, documentos, retirada e fechamento único | R$ 10.500 iniciais. Depois do aluguel e montagem, R$ 5.364. Após o primeiro fechamento, R$ 5.984 e 44 XP. |
-| Carreira sem frota por 35 dias simulados | 9 contratos, 0 falhas, nível 7, R$ 9.432 e dívida zero. A composição das ofertas e a distância mudam com a malha. |
+| Carreira sem frota por 35 dias simulados | 9 contratos, 0 falhas, nível 7, R$ 9.490 e dívida zero. A composição das ofertas e a distância mudam com a malha. |
 | Expansão e rotação | Bloqueio em obra, quatro novas células, instalação no anexo, colisão recusada, rotação e expansão recuperadas do save. A conexão da esteira mudou ao girar e voltou ao restaurar a orientação. |
 | Distribuição automatizada | O contrato foi bloqueado sem esteira. Após a conexão, dois comprovantes em posições diferentes, fiscais e financeiros associados a computadores, veículo de volta e XP somente no fechamento. |
 | Risco e seguro | Cotação básica de R$ 680 para R$ 1.053 após perda sem cobertura. Com apólice, perda de R$ 20 mil resultou em R$ 18 mil de indenização e R$ 2 mil de franquia. Limite esgotado, duplicidade, aceites antigos, vigência e recuperação do preço exercitados. |
@@ -24,6 +26,7 @@ godot --headless --import
 godot --headless --script tests/carreira62.gd
 godot --headless --script tests/economia62.gd
 godot --windowed --audio-driver Dummy --script tests/capturas62.gd
+godot --windowed --audio-driver Dummy --script tests/primeira62.gd
 godot --headless -- --verificar
 ```
 
@@ -33,6 +36,6 @@ O teste temporal verifica a conversão de 1×, 2× e 4×. A simulação acelera 
 
 ## Pacotes e resultados remotos
 
-[Execuções da prévia](https://github.com/humbertorochaaa/Logistic_Game/actions/workflows/previa-062.yml) · [Arquivos publicados após validação](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.2-teste.1)
+[Execuções da prévia](https://github.com/humbertorochaaa/Logistic_Game/actions/workflows/previa-062.yml) · [Arquivos publicados após validação](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.2-teste.2)
 
 O fluxo exige atlas offline, teste de migração, cenários de carreira e regressão, exportação x64, verificação dos dois pacotes e execução no Windows em modo sem janela. Uma falha impede a publicação. Os arquivos de teste não têm assinatura digital. As somas SHA-256 ficam junto dos downloads.

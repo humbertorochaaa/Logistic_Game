@@ -174,7 +174,7 @@ func resumo(e)->Dictionary:
 		var c=e.cia.ofertas[id]
 		var data:=chave(e,mini(e.caixa.dia,floori(c.fim/e.caixa.DIA)))
 		series[data][0]+=c.receita
-		var grupo:String=[e.mapa.cd[c.unidade].id,e.frota.carros[c.veiculo].placa if c.veiculo>=0 else "Guarda",c.id][agrupamento]
+		var grupo:String=[e.mapa.cd[c.unidade].id,e.frota.carros[c.veiculo].placa if c.veiculo>=0 else "Só armazenagem",c.id][agrupamento]
 		if grupo not in grupos:grupos[grupo]=[0,0,0]
 		grupos[grupo][0]+=c.receita
 		grupos[grupo][1]+=c.custo+c.multa+c.get("trib",0) if c.receita else c.custo+c.multa

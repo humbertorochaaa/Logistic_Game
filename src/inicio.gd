@@ -41,8 +41,9 @@ func _ready():
 	tag.name="Versao"
 	tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	tag.add_theme_stylebox_override("normal",estilo(OURO,6))
-	legenda("O primeiro frete",38,197,455,44,27,TEXTO)
-	legenda("Do cais à porta do cliente. Escolha uma base, monte a equipe e faça sua primeira entrega.",38,247,461,57,17,GELO)
+	legenda("TESTE 2",258,137,207,38,17,MENTA)
+	legenda("Seu primeiro contrato",38,197,455,44,27,TEXTO)
+	legenda("Comece com “Só armazenagem”. O cliente entrega e retira a carga. Use F1 para ver o tutorial.",38,247,461,57,17,GELO)
 	botao("Nova","Nova carreira",322,450,38,true)
 	botao("Continuar","Continuar carreira",385,450,38,false,not existe(SAVE.AUTO5))
 	botao("Manual","Carregar manual   F9",448,245,38,false,not existe(SAVE.MANUAL5))

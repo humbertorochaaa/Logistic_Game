@@ -1,0 +1,106 @@
+extends "res://tests/capturas62.gd"
+const Guia=preload("res://src/tutorial62.gd")
+const Mercado=preload("res://src/mercado.gd")
+const Save=preload("res://src/partida.gd")
+func seguir():
+	root.mode=Window.MODE_WINDOWED
+	root.size=Vector2i(1536,864)
+	var j=Jogo.new()
+	root.add_child(j)
+	j.set_process(false)
+	j.salvar_ao_sair=false
+	j.cadastro()
+	var h=j.hud
+	h.municipio=7
+	h.acao("fundar")
+	await atualizar(j)
+	botao(j,"alugar4")
+	var e=j.op
+	var s=e.cia
+	assert(e.mapa.cd[e.unidade].id=="BS-22")
+	# Reproduz o cenário da partida com quatro itens, sem estação e já com auxiliar.
+	for a in [[0,1,5,0],[11,0,0,2],[10,2,0,0],[16,5,5,0]]:
+		assert(e.instalar(e.unidade,a[0],Vector2i(a[1],a[2]),a[3]))
+	s.contratar(e,e.unidade,0)
+	for dia in 7:h.acao("adiantar62")
+	assert(Save.gravar(e,"user://bs22.sav"))
+	j.restaurar(Save.carregar("user://bs22.sav"))
+	e=j.op
+	s=e.cia
+	assert(e.unidade>=0 and s.tutorial and not e.frota.carros)
+	await foto(j,"13-tutorial")
+	tecla(j,KEY_F1)
+	await atualizar(j)
+	assert(h.menu=="Guia")
+	tecla(j,KEY_C)
+	await foto(j,"14-pendencias")
+	assert(h.ids4.is_empty() and Guia.passo(h)[3]=="montar5")
+	botao(j,"bloqueados")
+	await atualizar(j)
+	var recorrente=s.ofertas.values().filter(func(o):return o.modo==9 and o.estado=="Oferta")
+	if not recorrente:recorrente.append(s.ofertas[Mercado.gerar(s,e,0,9)])
+	h.alvo4=recorrente[0].id
+	await foto(j,"15-requisitos")
+	var p=Mercado.analisar(s,e,recorrente[0])
+	assert(p.dist==0 and p.viagens==0 and p.veiculo<0)
+	assert(p.faltas.filter(func(v):return v.begins_with("Nível")).size()==1)
+	botao(j,"buscar62")
+	await atualizar(j)
+	assert(h.so_armazenagem and h.filtro==3 and Mercado.diaria(s.ofertas[h.alvo4]))
+	assert(h.motivos62.size()==1 and "Computador" in h.motivos62[0])
+	botao(j,"passo62")
+	await foto(j,"16-instalacao")
+	assert(h.menu=="Loja" and j.mapa.escolha==5 and j.mapa.sugestao52.x>=0)
+	var saldo=e.saldo
+	botao(j,"passo62")
+	await atualizar(j)
+	assert(e.saldo==saldo-600 and e.pat.unidades[e.unidade].equip[5]==1)
+	botao(j,"passo62")
+	await foto(j,"17-so-armazenagem")
+	assert(h.menu=="Contratos" and h.so_armazenagem and h.filtro==0)
+	assert(h.ids4 and h.ids4.all(func(id):return s.ofertas[id].modo==1))
+	var c=s.ofertas[h.alvo4]
+	assert(c.titulo=="Só armazenagem" and Mercado.diaria(c))
+	botao(j,"aceitar4")
+	for k in 25:
+		await atualizar(j)
+		if not s.ativos:break
+		assert(not s.xp and h.botoes.has("tarefa62"))
+		if Guia.passo(h)[3]=="agir":await foto(j,"18-documentos")
+		botao(j,"tarefa62")
+	print("BS-22 • ",c.id," • ",c.titulo," • ",c.estado," • ",c.recibos.size()," recibos • ",s.xp," XP")
+	assert(not e.frota.carros and c.estado=="Concluído" and c.retirada_ok and s.xp>0 and c.recibos.size()==c.q)
+	await atualizar(j)
+	botao(j,"tarefa62")
+	await atualizar(j)
+	assert(h.menu=="Financeiro")
+	botao(j,"passo62")
+	await atualizar(j)
+	assert(h.menu=="Empresa")
+	# Segunda carreira, do aluguel até o aceite usando apenas os botões do tutorial.
+	j.cadastro()
+	h.municipio=0
+	h.acao("fundar")
+	await atualizar(j)
+	botao(j,"alugar4")
+	await atualizar(j)
+	botao(j,"tarefa62")
+	for k in Guia.ITENS:
+		await atualizar(j)
+		assert(h.menu=="Loja" and j.mapa.escolha==k)
+		botao(j,"passo62")
+		await atualizar(j)
+		assert(j.op.pat.unidades[j.op.unidade].equip[k]==1)
+		botao(j,"passo62")
+	await atualizar(j)
+	assert(h.menu=="Equipe")
+	botao(j,"admitir4_0")
+	await atualizar(j)
+	botao(j,"passo62")
+	await atualizar(j)
+	assert(h.menu=="Contratos" and h.so_armazenagem and h.filtro==0)
+	botao(j,"aceitar4")
+	await atualizar(j)
+	assert(j.op.cia.ativos and j.op.cia.atual(j.op).arm)
+	print("Tutorial 062 | falhas 0")
+	quit()

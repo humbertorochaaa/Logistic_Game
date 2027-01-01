@@ -120,7 +120,11 @@ static func carregar(path:String)->Empresa:
 				if not c.arm:c.motorista=e.cia.Patio.empregado(e,c.unidade,4,"motorista")
 				e.cia.historico.append(c.id+" • Recebimento reprogramado sem nova cobrança após migração")
 		if not e.cia.valida(e):continue
-		if not e.cia.perfil.is_empty():e.cia.vitrine(e)
+		if not e.cia.perfil.is_empty():
+			for c in e.cia.ofertas.values():
+				if c.has("dias62") and c.modo==1:c.titulo="Só armazenagem"
+			e.cia.Mercado.guarda_local(e.cia,e)
+			e.cia.vitrine(e)
 		if e.saldo!=e.caixa.saldo or e.na_base!=e.produtos.base.size():continue
 		# Reconstruir as referências compartilhadas com o manifesto em curso.
 		for i in e.fiscal_br.pendentes.size():

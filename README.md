@@ -3,21 +3,21 @@
 </p>
 <h1 align="center">Logistics Empire</h1>
 <p align="center"><strong>Baixada Santista</strong><br>Simulação e estratégia em pixel art isométrica na Baixada Santista</p>
-<p align="center"><strong>0.6.2 em teste</strong> · Windows 10 e 11 x64 · Português do Brasil · Offline</p>
+<p align="center"><strong>0.6.2 • Teste 2</strong> · Windows 10 e 11 x64 · Português do Brasil · Offline</p>
 
 Comece alugando um depósito compacto, sem veículos próprios. Receba mercadorias, organize a armazenagem e devolva a carga ao cliente. O XP vem da conclusão dos contratos. A partir do nível 6, amplie o galpão e prepare sua primeira operação de transporte.
 
 ## Baixar para Windows 10 e 11 • 64 bits
 
-**[Instalador 0.6.2](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.1/LogisticsEmpire_Setup_0.6.2.exe)** · **[Portátil 0.6.2](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.1/LogisticsEmpire_0.6.2.exe)**
+**[Instalador 0.6.2](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.2/LogisticsEmpire_Setup_0.6.2.exe)** · **[Portátil 0.6.2](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.2/LogisticsEmpire_0.6.2.exe)**
 
-Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.6.2** no menu inicial. Os executáveis são de teste e não têm assinatura digital.
+Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.6.2 • TESTE 2** no menu inicial. O instalador usa uma pasta própria. Para retomar sua partida, use **Continuar carreira** ou **Carregar manual**. Os executáveis são de teste e não têm assinatura digital.
 
-Se preferir, abra a [página da versão 0.6.2](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.2-teste.1) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
+Se preferir, abra a [página da versão 0.6.2](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.2-teste.2) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
 
 ## Carreira 0.6.2 • branch teste
 
-[Carreira 0.6.2 e limitações](docs/Carreira_062.md) · [Testes e regressões](docs/Testes_062.md) · [Atlas da 0.6.1, controles e fontes](docs/Fontes_061.md) · [Guia de expedição da 0.6.0](docs/Atualizacao_060.md) · [Compilar para Windows](docs/desenvolvimento.md) · [Hashes dos downloads](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.1/SHA256SUMS-0.6.2.txt)
+[Carreira 0.6.2 e limitações](docs/Carreira_062.md) · [Testes e regressões](docs/Testes_062.md) · [Atlas da 0.6.1, controles e fontes](docs/Fontes_061.md) · [Guia de expedição da 0.6.0](docs/Atualizacao_060.md) · [Compilar para Windows](docs/desenvolvimento.md) · [Hashes dos downloads](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.2/SHA256SUMS-0.6.2.txt)
 
 Com fiscal, financeiro e computador, a equipe libera a saída assim que a carga, os documentos e as condições comerciais estiverem em ordem. Em **Automação e obras**, configure a unidade, construa um mezanino ou centralize os departamentos. Em **M → Toda a região**, explore os nove municípios. Use **Buscar rua** para localizar uma via e **Relevo** para alternar entre altimetria, zoneamento costeiro e unidades de conservação. Consulte **Travessias** para conferir os horários e a opção de balsa entre as bases de Guarujá e Bertioga.
 
@@ -35,17 +35,21 @@ Acesse **Gestão → Operação → Paletes** para conferir a carga, do primeiro
 
 Para testar no editor, abra o projeto desta branch com Godot 4.8 e pressione F5. [Versões anteriores](https://github.com/humbertorochaaa/Logistic_Game/releases)
 
-## Primeira guarda
+## Primeiro contrato • Só armazenagem
+
+**O cliente entrega e retira a carga. Você não precisa de veículo nem motorista.** O cartão no galpão mostra a próxima ação. Pressione **F1** para abrir o tutorial. Se não aparecer nenhuma oferta em Disponíveis, confira a lista de requisitos. No BS-22, por exemplo, o computador custa R$ 600 e já inclui mesa e cadeira.
+
+![Filtro Só armazenagem e condições do contrato](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.2/cena-17-so-armazenagem.png)
 
 1. Em **Imóveis**, alugue o depósito compacto. Não é preciso comprar um caminhão.
 2. Na **Loja**, instale doca, prateleira, bancada, triagem e computador. Deixe a doca na borda da rua.
-3. Em **Equipe**, contrate um auxiliar. Aceite uma guarda diária em **Contratos**.
+3. Em **Equipe**, contrate um auxiliar. Abra **Contratos → Disponíveis → Só armazenagem**, escolha uma proposta de 1 dia e clique em **Aceitar**.
 4. Aguarde a conferência e solicite os documentos. Use **F6** para adiantar o tempo até a próxima decisão. O cliente retorna após o período de guarda.
-5. Abra **Empresa** para ver o progresso e clique no caixa para comparar faturamento e recebimentos. Em **Guia**, consulte as próximas etapas, horários e duração do dia.
+5. Abra **Empresa** para ver o progresso e clique no caixa para comparar faturamento e recebimentos. Em **Tutorial (F1)**, consulte as próximas etapas, horários e duração do dia.
 
 | Recebimento | Galpão ampliado |
 | --- | --- |
-| ![Recebimento](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.1/cena-03-recebimento.png) | ![Ampliação](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.1/cena-11-ampliacao.png) |
+| ![Recebimento](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.2/cena-03-recebimento.png) | ![Ampliação](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.2-teste.2/cena-11-ampliacao.png) |
 
 ## Controles
 
