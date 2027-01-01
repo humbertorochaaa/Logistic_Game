@@ -29,7 +29,7 @@ region=shapely.union_all(borders)
 # A janela extra liga a planície aos acessos rodoviários do planalto.
 clip=region.buffer(.004).union(box(-46.63,-23.89,-46.36,-23.66))
 shapely.prepare(clip)
-X,Y,W,H,S=-80000,-37000,2020,1420,70
+X,Y,W,H,S=-80000,-37000,2020,1530,70
 bounds=box(*gps(X,Y+H*S),*gps(X+W*S,Y))
 meta={"x":X,"y":Y,"w":W,"h":H,"passo":S,"fontes":{}}
 for f in sorted(out.iterdir()):
@@ -43,11 +43,13 @@ def terrain():
             m[j*256:(j+1)*256,i*256:(i+1)*256]=rgb[:,:,0]*256+rgb[:,:,1]-32768
     u=[int((((gps(X+(i+.5)*S,0)[0]+180)/360)*2048-755)*256) for i in range(W)]
     v=[int(((1-asinh(tan(radians(gps(0,Y+(i+.5)*S)[1])))/pi)*1024-1162)*256) for i in range(H)]
+    v=[min(m.shape[0]-1,t) for t in v]
     assert 0<=min(u)<=max(u)<m.shape[1] and 0<=min(v)<=max(v)<m.shape[0]
     z=m[np.ix_(v,u)].clip(0,2000).astype("<i2")
     print("Cotas antes do filtro",np.percentile(z,[0,25,50,80,95,99,99.99,100]),"pixels altos",(z>1800).sum())
     from scipy.ndimage import median_filter
     z=median_filter(z,size=3)
+    z[1420:]=0 # margem oceânica reservada ao ZEEC marinho
     z[z>1800]=0
     assert 800<z.max()<=1800 and np.percentile(z,90)>400
     (dest/"cotas.bin").write_bytes(gzip.compress(z.tobytes(),mtime=0))
@@ -71,7 +73,7 @@ def draw_layer(key,rows):
     paths=[]
     for name,g in rows:
         if not g.intersects(bounds):continue
-        g=g.intersection(bounds).simplify(.00012)
+        g=(g if key=="zee" else g.intersection(bounds)).simplify(.00012)
         def rings(g):
             if g.is_empty:return
             if g.geom_type=="Polygon":
@@ -110,9 +112,10 @@ def shapes(p):
                 crs=pyproj.CRS.from_wkt(archive.read(files[".prj"]).decode("latin1")) if ".prj" in files else pyproj.CRS.from_epsg(4326)
                 proj=pyproj.Transformer.from_crs(crs,4326,always_xy=True)
                 back=pyproj.Transformer.from_crs(4326,crs,always_xy=True)
-                for row in r.iterShapeRecords(bbox=back.transform_bounds(*bounds.bounds)):
+                for row in r.iterShapeRecords(bbox=None if p.name=="zee.zip" else back.transform_bounds(*bounds.bounds)):
+                    if row.shape.shapeType==0:continue
                     obj=transform(proj.transform,shape(row.shape.__geo_interface__)).buffer(0)
-                    if obj.intersects(bounds):
+                    if p.name=="zee.zip" or obj.intersects(bounds):
                         yield {k.lower():str(v).strip() for k,v in row.record.as_dict().items()},obj
 
 draw_layer("uc",[(d["nome_uc"],obj) for d,obj in shapes(out/"cnuc.zip") if obj.intersects(region)])
