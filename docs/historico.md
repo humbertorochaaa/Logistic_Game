@@ -1,3 +1,9 @@
+# Histórico de Logistics Empire
+
+## 0.6.2 • Carreira por armazenagem
+
+O primeiro galpão pode gerar caixa sem frota. A atualização corrige a expansão do piso e a orientação dos equipamentos, associa as estações às tarefas, distribui os desbloqueios por 50 níveis e introduz o seguro com preço variável. A prévia inclui pontos de retirada e circulação em dois destinos. Consulte as [alterações e pendências](Carreira_062.md) e os [testes](Testes_062.md).
+
 # 0.6.0 • Rede regional e automação
 
 ## 0.6.1 • Atlas da Baixada
