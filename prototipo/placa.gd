@@ -7,9 +7,24 @@ const TINTA=Color("#071d2a")
 const ICONES=[
 	["...##...","..####..",".######.","##.##.##","##.##.##","##....##","..####..","...##..."],
 	["#...#...",".#.#....","..#.....","..#..##.",".###.##.","#...#...",".....##.",".....##."],
-	["..####..",".######.","###..###","###..###",".######.","..####..","...##...","...##..."],
+	["..####..",".######.","##....##","##....##",".######.","..####..","...##...","...##..."],
 	[".######.",".##..##.",".######.",".#....#.",".######.",".#....#.",".######.","........"]
 ]
+# Letras desenhadas em grade para o letreiro fixo. Os números usam a fonte da carreira.
+const LETRAS=[
+	[0,30,17,17,30,16,16,16],
+	[2,4,14,17,17,31,17,17],
+	[0,31,4,4,4,4,4,4],
+	[0,31,4,4,4,4,4,31],
+	[0,14,17,17,17,17,17,14]
+]
+func letreiro(px:float,py:float):
+	for n in LETRAS.size():
+		for linha in 8:
+			for coluna in 5:
+				if LETRAS[n][linha] & (16>>coluna):
+					draw_rect(Rect2(px+12*n+2*coluna,py+2*linha,2,2),MENTA)
+
 func placa(r:Rect2,cor:Color):
 	zonas.append(r)
 	var a:=r.position
@@ -68,9 +83,13 @@ func _draw():
 	var y0:=altura-116
 	placa(Rect2(a,y0,752,94),ACO)
 	for j in 6:draw_rect(Rect2(a+18+10*j,y0+13,6,6),SOL)
-	txt("PÁTIO    /    "+("PRONTO" if not c else c.fase.to_upper()),a+90,y0+23,14,MENTA)
+	letreiro(a+90,y0+9)
+	txt("/    "+("PRONTO" if not c else c.fase.to_upper()),a+166,y0+23,14,MENTA)
 	var meta:=Guia.meta(self)
-	txt(caber52(meta[0],522,16),a+18,y0+52,16)
+	var instrucao:String=meta[0]
+	if c and c.fase in ["Carregando","Descarregando"] and not c.bloqueio:
+		instrucao="Acompanhe a transferência na baia. Use a roda para zoom."
+	txt(caber52(instrucao,522,16),a+18,y0+52,16)
 	var dados:=estado51(op.unidade) if not c else "%s   •   %d volumes a bordo   •   Prazo restante %d s"%[c.id,c.carga.size(),maxi(0,ceili(c.inicio+c.prazo-op.tempo))]
 	txt(dados,a+18,y0+77,14,NEVE)
 	var agir:bool=c and c.fase in ["Documentação","Aguardando saída"]

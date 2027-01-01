@@ -93,7 +93,7 @@ static func meta(h)->Array:
 				if P.empregado(e,i,0,"aux")<0:return [pre+"Auxiliares ocupados. Aguarde ou contrate mais um.","sec3","Equipe","sec3"]
 				return [pre+"Aguarde o corredor de manobra ficar livre.","baias5","Ver fila","baias5"]
 			"Carregando","Descarregando":
-				return [pre+"%s  •  %d a bordo de %s. Aproxime a câmera com a roda."%[c.fase,c.carga.size(),c.modelo],"+","Ver baia","focobaia"]
+				return [pre+"%s  •  %d a bordo de %s. Use a roda para zoom."%[c.fase,c.carga.size(),c.modelo],"+","Ver baia","focobaia"]
 			"Em rota","Retorno","Entrega","Fechando","Saída autorizada":
 				return [pre+"Acompanhe o veículo e as entregas confirmadas pelo mapa.","seguir" if h.menu=="Mapa" else "vermapa","Seguir","seguir5"]
 			_:return [pre+c.fase+" em andamento. Aguarde a equipe concluir.","galpao4","Ver galpão","galpao4"]

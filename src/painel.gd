@@ -144,7 +144,7 @@ func rodape() -> void:
 func painel_doca(y:float):
 	draw_circle(Vector2(44,y+24),5,MENTA if not pausado else OURO)
 	txt("DOCA 01",57,y+29,14,MENTA if not pausado else OURO)
-	txt("•   "+Op.CIDADES[op.rota].to_upper(),130,y+29,14,NEVE)
+	txt("•  "+Op.CIDADES[op.rota],128,y+29,13,NEVE)
 	var restante := maxi(0,ceili(op.prazo))
 	txt("Prazo %d:%02d"%[int(restante/60.0),restante%60],218,y+29,14,OURO if restante>12 else Color("#ff8764"),true,109,HORIZONTAL_ALIGNMENT_RIGHT)
 	txt("Saindo pela avenida" if op.frota.status=="Fechando" and op.frota.relogio>=op.frota.Manobra.PORTA else op.frota.status,41,y+63,15,CLARO,true,159)

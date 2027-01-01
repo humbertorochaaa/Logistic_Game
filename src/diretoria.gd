@@ -143,8 +143,8 @@ func fundacao():
 		botoes["tom"+str(n)]=r
 		if n==cor4:central("✓",r,tinta52(Color(CORES[n])),18)
 	for n in 3:b("logo"+str(n),["Selo","Rota","Porto"][n],745+100*n,468,92,n==logo4 and imagem52.is_empty())
-	b("png52","Trocar PNG" if imagem52 else "Importar PNG",741,420,161)
-	b("remover52","Remover",910,420,126,false,imagem52.is_empty())
+	b("png52","Trocar PNG" if imagem52 else "Importar PNG",741,428,161)
+	b("remover52","Remover",910,428,126,false,imagem52.is_empty())
 	botao("nome52",Rect2(x+595,y+85,129,32),"Ver completo",false,13)
 	b("guia","Guia inicial   •   "+("Ligado" if guia else "Desligado"),435,543,264)
 	b("fundar","Confirmar nova carreira" if confirmar=="substituir" else "Criar empresa   →",712,543,325,true,campos4.any(func(v):return v.strip_edges()==""))
@@ -226,7 +226,9 @@ func galpao4():
 	moldura(xx,yy,1298,91)
 	botao("pronto51",Rect2(xx+12,yy+6,353,34),estado51(i)+"    •    %d em estoque   ›"%u.volume.size(),false,14)
 	var info:String="Galpão vazio" if u.planta.is_empty() else "Sem contrato ativo"
-	if not c.is_empty():info=c.fase+"   •   %d/%d recebidos"%[c.entrada,c.q] if c.externo else c.fase+"   •   %d/%d entregues"%[c.entregue,c.q]
+	if c and c.fase in ["Carregando","Descarregando"] and not c.externo:
+		info="%s   •   %d a bordo"%[c.fase,c.carga.size()]
+	elif not c.is_empty():info=c.fase+"   •   %d/%d recebidos"%[c.entrada,c.q] if c.externo else c.fase+"   •   %d/%d entregues"%[c.entregue,c.q]
 	txt(info,xx+20,yy+63,17,CLARO,true,362)
 	if s.guia5.get("foco",false):
 		botao("gestao",Rect2(xx+385,yy+22,169,46),"Gestão   G",false,15)
@@ -622,10 +624,11 @@ func acao(k:String)->void:
 		super(k)
 		return
 	s=op.cia
+	if k not in ["indicar52","meta5"]:destacar52=""
 	if acao52(k):queue_redraw();return
 	if menu=="Fundação":
 		if k.begins_with("campo"):campo=int(k.right(1));limpar_campo=true
-		elif k.begins_with("logo"):logo4=int(k.right(1));limpar_logo52()
+		elif k.begins_with("logo"):logo4=int(k.right(1));limpar_logo52();mensagem4=""
 		elif k.begins_with("tom"):cor4=int(k.right(1))
 		elif k.begins_with("cidade"):municipio=int(k.right(1))
 		elif k.begins_with("capital"):capital=int(k.right(1))
@@ -1147,6 +1150,8 @@ func barra_objetivo52():
 		var bo=s.boletins[0]
 		if op.tempo-bo.hora<19 and g.get("lido","")!=bo.chave:
 			botao("resultado52",Rect2(x+490,y-45,490,37),"Rota "+bo.ct+" finalizada   •   Ver resultado",false,14)
+	if g.get("avisos",[]) and tempo<ate52 and not g.get("foco",false) and menu not in ["","Loja","Avisos","Marcos"] and not botoes.has("resultado52") and not botoes.has("avisos52"):
+		botao("avisos52",Rect2(x+320,y-45,674,37),caber52(g.avisos[0][1],626,14)+"  ›",false,14)
 	if g.get("avisos",[]) and tempo<ate52 and menu=="" and not g.get("foco",false):
 		var r:=Rect2(px,altura-218,655,46)
 		botao("avisos52",r,caber52(g.avisos[0][1],610,15)+"  ›",false,15)
@@ -1205,7 +1210,7 @@ func acao52(k:String)->bool:
 		return true
 	if menu=="Fundação":
 		if k=="png52":seletor_png.popup_centered_ratio(0.77);return true
-		if k=="remover52":limpar_logo52();return true
+		if k=="remover52":limpar_logo52();mensagem4="Logotipo removido. Escolha um símbolo ou importe outro PNG.";return true
 		return false
 	var g=s.guia5
 	match k:

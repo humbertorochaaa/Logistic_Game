@@ -86,6 +86,9 @@ func seguir():
 		verificar(h.menu=="Imóveis" and h.im==n and h.pan==Vector2(35,13) and h.magn==1.6,"contexto")
 		vistos+=1
 	h.acao("im4_0")
+	await atualizar(j)
+	botao(j,"meta5")
+	verificar(h.destacar52=="alugar4" and j.op.unidade<0,"indicação sem cobrar aluguel")
 	h.acao("alugar4")
 	await atualizar(j)
 	var s=j.op.cia

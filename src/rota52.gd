@@ -74,6 +74,9 @@ static func abrir(h,etapa:int,alvo:int)->Array:
 	var c=e.cia.atual(e) if e.unidade>=0 else {}
 	if c and c.fase in ["Documentação","Aguardando saída"] and not c.get("bloqueio","") and not e.caixa.dividas.any(func(d):return d.fiscal):
 		if h.botoes.has("agir"):meta[3]="indicar52";meta[2]="Mostrar onde"
+	if e.unidade<0 and meta[1]=="alugar4" and h.botoes.has("alugar4"):
+		meta[3]="indicar52"
+		meta[2]="Mostrar onde"
 	if c or e.unidade<0:return meta
 	if etapa>=18 and alvo>=0 and not e.cia.ativos and e.pat.unidades[e.unidade].equip[16] and not e.caixa.dividas.any(func(d):return d.fiscal):
 		meta=[ALVOS[alvo][1],ALVOS[alvo][2],"Mostrar onde",ALVOS[alvo][2]]

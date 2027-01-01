@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 10
     if: github.repository == 'humbertorochaaa/Logistic_Game'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Preparar Godot 4.8
         run: |
           set -euo pipefail
@@ -32,7 +32,7 @@ jobs:
           xvfb-run -a -s "-screen 0 4096x2304x24" godot --windowed --audio-driver Dummy --script tests/capturas52.gd --quit-after 500 | tee build/capturas.log
           grep -q 'Vistas | falhas 0' build/capturas.log
           test "$(find build/previas -name '*.png' | wc -l)" = 17
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Comparacao-052
           path: build/previas/*.png
@@ -41,7 +41,7 @@ jobs:
         run: |
           set -eu
           mkdir -p docs/previas
-          cp build/previas/{atual-1366,proposta-1366,empresa,inicio,imoveis,mapa,marcos,loja,vazio}.png docs/previas/
+          cp build/previas/*.png docs/previas/
           git add -- docs/previas/*.png
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Registra imagens da carreira e da HUD de teste'
