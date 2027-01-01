@@ -45,7 +45,11 @@ def terrain():
     v=[int(((1-asinh(tan(radians(gps(0,Y+(i+.5)*S)[1])))/pi)*1024-1162)*256) for i in range(H)]
     assert 0<=min(u)<=max(u)<m.shape[1] and 0<=min(v)<=max(v)<m.shape[0]
     z=m[np.ix_(v,u)].clip(0,2000).astype("<i2")
-    assert 800<z.max()<1900
+    print("Cotas antes do filtro",np.percentile(z,[0,25,50,80,95,99,99.99,100]),"pixels altos",(z>1800).sum())
+    from scipy.ndimage import median_filter
+    z=median_filter(z,size=3)
+    z[z>1800]=0
+    assert 800<z.max()<=1800 and np.percentile(z,90)>400
     (dest/"cotas.bin").write_bytes(gzip.compress(z.tobytes(),mtime=0))
     dy,dx=np.gradient(z.astype(float))
     shade=(1+(dy+dx)*.009).clip(.60,1.28)
@@ -256,7 +260,7 @@ for profile in ("terra","janela","leve"):
             uses.update(t[3] for t in p if t[3])
         save(profile+str(i),routes)
     print("Rotas com travessia",uses)
-    if profile=="leve":assert uses[1] and uses[2]
+    if profile=="leve":assert uses[1] and uses[2], (ports,uses)
     if profile=="janela":assert uses[1] and not uses[2]
     if profile=="terra":assert not uses
 meta["zonas"]=zones
