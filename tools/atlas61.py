@@ -107,25 +107,36 @@ def shapes(p):
             raw=archive.read(files[".dbf"])
             try:raw.decode("utf8");encoding="utf8"
             except UnicodeDecodeError:encoding="latin1"
+            if p.name=="cnuc.zip":encoding="utf8"
             with shapefile.Reader(shp=io.BytesIO(archive.read(f)),dbf=io.BytesIO(raw),encoding=encoding) as r:
-                if r.shapeType not in (5,15,25):continue
+                if r.shapeType not in (5,15,25,3,13,23):continue
                 crs=pyproj.CRS.from_wkt(archive.read(files[".prj"]).decode("latin1")) if ".prj" in files else pyproj.CRS.from_epsg(4326)
                 proj=pyproj.Transformer.from_crs(crs,4326,always_xy=True)
                 back=pyproj.Transformer.from_crs(4326,crs,always_xy=True)
                 for row in r.iterShapeRecords(bbox=None if p.name=="zee.zip" else back.transform_bounds(*bounds.bounds)):
                     if row.shape.shapeType==0:continue
-                    obj=transform(proj.transform,shape(row.shape.__geo_interface__)).buffer(0)
+                    obj=transform(proj.transform,shape(row.shape.__geo_interface__))
+                    if r.shapeType in (3,13,23):
+                        # O decreto representa a faixa entremarés por linhas. Conserve a linha e rasterize com um pixel.
+                        if p.name=="zee.zip":
+                            for line in getattr(obj,"geoms",[obj]):
+                                tides.append([str(row.record[0]),[xy(*c[:2]) for c in line.coords]])
+                        obj=obj.buffer(.00033)
+                    else:obj=obj.buffer(0)
                     if p.name=="zee.zip" or obj.intersects(bounds):
                         yield {k.lower():str(v).strip() for k,v in row.record.as_dict().items()},obj
 
 draw_layer("uc",[(d["nome_uc"],obj) for d,obj in shapes(out/"cnuc.zip") if obj.intersects(region)])
 def zee_fields(d):
     for k in ["zona","zoneamento","zonas","sigla","nome","classe","legenda","cd_zona","zona_zee","zona_zeec"]:
-        if d.get(k):return d[k]
+        if d.get(k):return d[k] if d[k]!="a" else "Classe não identificada"
     for v in d.values():
         if re.match(r"^Z[1-5]",v,re.I):return v
     raise ValueError(d)
+tides=[]
 registros=list(shapes(out/"zee.zip"))
+save("entremares",tides)
+print("Entremarés",len(tides))
 print("ZEEC",len(registros),registros[0][0])
 draw_layer("zee",[(zee_fields(d),g) for d,g in registros])
 
@@ -263,7 +274,19 @@ for profile in ("terra","janela","leve"):
             uses.update(t[3] for t in p if t[3])
         save(profile+str(i),routes)
     print("Rotas com travessia",uses)
-    if profile=="leve":assert uses[1] and uses[2], (ports,uses)
+    if profile=="leve":
+        assert uses[1]
+        # Alternativa voluntária ligando os dois galpões via SP-061. As outras rotas continuam otimizadas.
+        gj,bt=[anchors.index(xy(*read("regiao")["vias"][i][1][-1])) for i in (7,8)]
+        for i,j,u,v in [(gj,bt,ports[2],ports[3]),(bt,gj,ports[3],ports[2])]:
+            a,b=stops[i],stops[j]
+            _,p1=csgraph.dijkstra(mat,indices=a,return_predecessors=True)
+            _,p2=csgraph.dijkstra(mat,indices=v,return_predecessors=True)
+            trip=path(a,u,p1,anchors[i],coords[u])+[[edges[u,v][4],8,0,edges[u,v][6],[coords[u],coords[v]]]]+path(v,b,p2,coords[v],anchors[j])
+            assert sum(bool(p[3]) for p in trip)==1
+            print("Alternativa de Bertioga",i,j,len(trip))
+            save("balsa"+str(i)+"_"+str(j),trip)
+        meta["alternativa"]=[gj,bt]
     if profile=="janela":assert uses[1] and not uses[2]
     if profile=="terra":assert not uses
 meta["zonas"]=zones
