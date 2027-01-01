@@ -1,0 +1,56 @@
+name: Locais comerciais da carreira
+on:
+  push:
+    branches: [teste]
+    paths: [tools/imoveis62.py, .github/workflows/locais-062.yml]
+permissions:
+  contents: read
+concurrency: atlas-061
+jobs:
+  dados:
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v5
+        with:
+          path: build/fontes61
+          key: rmbs-20270101-2
+          restore-keys: rmbs-20270101-1
+      - name: Selecionar pontos fora das unidades de conservação
+        run: |
+          python3 -m pip install shapely scipy osmium
+          if ! test -s build/fontes61/rm.osm.pbf; then
+            sudo apt-get update -qq
+            sudo apt-get install -y osmium-tool
+            python3 -m pip install requests pyshp==2.3.1 pillow beautifulsoup4
+            python3 -c 'import sys; sys.path.insert(0,"tools"); import fontes61; fontes61.vias()'
+          fi
+          python3 -u tools/imoveis62.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: locais62
+          path: data/imoveis62.json
+          retention-days: 5
+  gravar:
+    needs: dados
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: locais62
+          path: data
+      - name: Registrar exclusivamente o pacote geográfico
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/imoveis62.json
+          git commit -qm 'Catalogação de pontos comerciais fictícios por via pública e zoneamento'
+          git push origin HEAD:refs/heads/teste
