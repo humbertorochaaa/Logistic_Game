@@ -1,8 +1,8 @@
 extends RefCounted
 const Empresa=preload("res://src/empresa.gd")
 const MODULOS=["pat","frota","produtos","fiscal_br","caixa","trafego","cia"]
-const AUTO5="user://carreira053.sav"
-const MANUAL5="user://manual053.sav"
+const AUTO5="user://carreira054.sav"
+const MANUAL5="user://manual054.sav"
 const AUTO4="user://carreira04.sav"
 const MANUAL4="user://manual04.sav"
 const AUTO="user://turno02.sav"
@@ -39,6 +39,8 @@ static func gravar(e:Empresa,path:String)->bool:
 
 static func existente(path:String)->String:
 	if FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak"):return path
+	var anterior53:String={AUTO5:"user://carreira053.sav",MANUAL5:"user://manual053.sav"}.get(path,path)
+	if FileAccess.file_exists(anterior53) or FileAccess.file_exists(anterior53+".bak"):return anterior53
 	var anterior:String={AUTO5:"user://carreira052.sav",MANUAL5:"user://manual052.sav"}.get(path,path)
 	if FileAccess.file_exists(anterior) or FileAccess.file_exists(anterior+".bak"):return anterior
 	var recente:String={AUTO5:"user://carreira051.sav",MANUAL5:"user://manual051.sav"}.get(path,path)

@@ -60,6 +60,9 @@ func _initialize():
 		ok(c.estado=="Concluído" and c.xp>0 and c.entregue==c.q,"conclusão "+str(modo))
 		if modo==6:
 			ok(e.pat.unidades[c.outra].volume.size()==c.q,"transferência")
+			ok(c.paletes.size()>=2 and c.paletes.all(func(p):return p.estado=="Transferido"),"paletes na filial")
+			for r in c.recibos.values():
+				ok(r.has("operador") and e.pat.equipe[r.operador].unidade==c.outra and r.maquina.begins_with(str(c.outra)+"-"),"máquina e operador de destino")
 			for r in c.recibos.values():ok(r.get("baia",-1)>=0 and e.pat.equipe[r.auxiliar].unidade==c.outra,"recepção filial")
 		if modo==9:
 			var antes=s.seq

@@ -57,9 +57,10 @@ func seguir():
 	await foto(j,"paleteira")
 	h.acao("galpao4")
 	j.mapa.zoom=1.6
-	j.mapa.foco=Vector2(385,303)
+	j.mapa.foco=Vector2(347,339)
 	s.automatico=true
 	var c=s.ofertas["CT-00011"]
+	c.q=12
 	assert(s.Ordem.aceitar(s,e,c.id))
 	for n in 26000:
 		if c.estado!="Ativo":break
@@ -67,15 +68,26 @@ func seguir():
 		if n%4:continue
 		if c.fase=="Descarregando" and c.mao_id>=0 and not "cliente" in vistos:await foto(j,"cliente")
 		if c.fase=="Separação" and c.separados.size()==4 and not "montagem" in vistos:await foto(j,"montagem")
-		if c.fase=="Documentação" and c.get("trabalho",0)>1.8 and not "fiscal" in vistos:await foto(j,"fiscal")
+		if c.fase=="Documentação" and c.get("trabalho",0)>1.8 and not "fiscal" in vistos:
+			h.acao("sec0")
+			await atualizar(j)
+			assert(h.botoes.has("lotes54"))
+			h.acao("lotes54")
+			await atualizar(j)
+			assert(h.categoria53=="palete" and h.botoes.has("volumes54"))
+			h.acao("volumes54")
+			await atualizar(j)
+			assert(h.pagina_palete==1)
+			h.acao("galpao4")
+			await foto(j,"fiscal")
 		if c.fase=="Carregando" and c.transporte and c.transporte.passo==5 and c.transporte.tempo>0.65 and not "carga" in vistos:await foto(j,"carga")
 		if c.fase=="Validar manifesto" and not "interno" in vistos:await foto(j,"interno")
 		if c.fase=="Aguardando saída" and not "expedicao" in vistos:await foto(j,"expedicao")
 	if c.estado!="Concluído":erros+=1
 	j.mapa.zoom=2.0
-	j.mapa.foco=Vector2(-103,208)
+	j.mapa.foco=Vector2(-161,281)
 	for n in 3:
-		e.tempo=[18.0,31.0,42.0][n]
+		e.tempo=[23.0,33.0,42.8][n]
 		await foto(j,"ponte"+str(n))
 	print("Vistas 053 | ",vistos.size()," | falhas ",erros)
 	quit(int(erros>0 or vistos.size()!=17))

@@ -1,6 +1,19 @@
 extends RefCounted
 ## Índices 0 a 6 são estáveis desde a primeira carreira.
-const PALETES=[0,0,2,3,5,8,12,0,10,14,0,24,22]
+# PBR 1,00 × 1,20 m. Orientação longitudinal nos baús estreitos.
+const PALETES=[0,0,2,2,4,6,12,0,8,14,0,24,18]
+const PROPRIEDADES=["Próprio","Alugado","Externo","Terceirizado","Urbano"]
+static func identificado(v:Dictionary)->bool:
+	var dono:String=v.get("propriedade","Próprio")
+	return dono=="Próprio" or (dono=="Alugado" and v.get("personalizavel",false))
+static func contratado(v:Dictionary)->bool:
+	return v.get("propriedade","Próprio") in ["Próprio","Alugado","Terceirizado"]
+static func vaga(t:int,n:int)->Vector2:
+	var colunas:=1 if t in [2,3] else 2
+	var linhas:=ceili(float(PALETES[t])/colunas)
+	var x:float=((n%colunas+0.5)/colunas-0.5)*FORMA[t][0]
+	return Vector2(x,FORMA[t][1]*(1.0-(floori(float(n)/colunas)+0.5)/maxi(linhas,1)))
+
 const RAIO=[42,53,62,68,80,75,78,58,76,79,72,81,80]
 const VELOCIDADE=[0.36,0.32,0.30,0.285,0.28,0.27,0.25,0.31,0.265,0.24,0.29,0.23,0.225]
 const TANQUE=[10,44,66,75,92,140,250,55,155,280,330,450,480]

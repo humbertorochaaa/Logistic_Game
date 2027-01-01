@@ -102,6 +102,8 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 		caixa(-3,-2,-1,6,7,7,cor)
 		caixa(-2,7,-1,4,4,9,ACO)
 		caixa(-2,7,8,4,4,4,fita)
+		faixa(q,-2,0,7,2,fita)
+		frente(-1,12,-4,2,2,LUZ)
 		return
 	caixa(-r+1,0,z-5,2*r-2,fim,4,ACO)
 	for n in forma[5]:
@@ -117,11 +119,19 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 			faixa(-q,0,z,l,h,Color("#b6c3c4"),true)
 			for a in range(1,int(l),5):frente(-r,a,z+0.6,r*2,0.5,ACO)
 			var paletes:Array=c.get("paletes",[]).filter(func(p):return p.estado=="A bordo")
+			var tr:Dictionary=c.get("transporte",{})
+			var fundo:=minf(8,l/maxi(1,ceili(V.PALETES[t]/2.0))-0.6)
+			if c.get("agrupar",false) and not c.get("externo",false):
+				for n in V.PALETES[t]:
+					var pos:=V.vaga(t,n)
+					caixa(pos.x-4,pos.y-fundo/2,z+0.6,8,fundo,0.3,Color("#64858a"))
 			for p in paletes:
-				var tx:float=(p.vaga%2-0.5)*r
-				var ty:float=l-5-floori(p.vaga/2.0)*minf(10,l/ceili(V.PALETES[t]/2.0))
-				caixa(tx-4,ty-4,z+1,8,8,2,Color("#b17646"))
-				for j in mini(4,ceili(p.ids.size()/4.0)):caixa(tx-4,ty-4,z+3+4*j,8,8,4,Color("#edb973"))
+				if tr.get("filial",false) and tr.palete==p.id and tr.passo in [4,5,6]:continue
+				var pos:=V.vaga(t,p.vaga)
+				var tx:=pos.x-4
+				var ty:=pos.y-fundo/2
+				caixa(tx,ty,z+1,8,fundo,2,Color("#b17646"))
+				for j in mini(4,ceili(p.ids.size()/4.0)):caixa(tx,ty,z+3+4*j,8,fundo,4,Color("#edb973"))
 			for v in c.get("carga",[]):
 				if v.has("palete"):continue
 				var a:=2*r/float([1,2,3,3,3,4,4,2,4,4,1,4,4][t])
@@ -141,11 +151,26 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 			caixa(-r,0,z,2*r,l,h,pintura)
 			faixa(q,0,z+2,l,maxf(2,h/6),fita)
 			faixa(q,0,z+h-2,l,1,Color("#fcf4e8"))
+			if t==8:
+				# Toco com baú frigorífico e unidade de refrigeração.
+				caixa(-r+3,l-8,z+h,2*r-6,8,4,LUZ)
+				for n in 3:faixa(q,3,z+h-4-n*1.5,9,0.8,ACO)
+			if t==9:
+				for n in range(2,int(l),10):
+					faixa(q,n,z,1.1,h,ACO)
+					faixa(q,n+1,z+2,2,3,BORDA)
 			if t==12:
 				for j in range(2,int(l),4):faixa(q,j,z+2,1.5,h-4,cor.darkened(0.32))
 			elif t in [5,6,8,9,11]:
 				for j in range(1,int(l),9):faixa(q,j,z+1,0.55,h-2,Color(1,1,1,0.22))
 				for j in range(1,int(l),5):faixa(q,j,z+1,2,1,LUZ)
+			if t==2:
+				# Furgão integral de teto alto, para-brisa recuado e calha lateral.
+				caixa(-r+1,l-3,z+alt-4,r*2-2,cab-3,h-alt+2,cor)
+				faixa(q,2,z+h-4,l-3,1,ACO)
+			if t==7:
+				caixa(-r+1,1,z+h,1.5,l-2,1.5,BORDA)
+				caixa(r-2.5,1,z+h,1.5,l-2,1.5,BORDA)
 			if t in [2,7]:
 				faixa(q,3,z+1,l*0.55,h-3,cor.lightened(0.04) if not externo else pintura,true)
 				faixa(q,5,z+7,3,1,BORDA)
@@ -164,10 +189,17 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 	frente(-r+1,fim-cap,z+alt*0.72-3,r*2-2,alt*0.12,Color("#428aa1"))
 	faixa(q,l+2,z+alt*0.48-3,cab-cap-3,alt*0.4,Color("#225570"),true)
 	faixa(q,l+1,z-1,cab-2,2.5,fita)
+	if t==6:
+		# Tanque e escape vertical da cabine pesada.
+		caixa(q-1,l-12,z-6,3,11,5,ACO)
+		caixa(q-1,l,z+1,2,2,alt+5,ACO)
 	if t in [6,9,10,11,12]:
 		caixa(-r+1,l+1,alt-4,2*r-2,cab-4,4,fita)
 		caixa(-r+2,l+2,alt,2*r-4,cab-8,2,cor)
-	if t in [3,5,8]:caixa(-r+2,l+2,alt-4,2*r-4,6,3,LUZ)
+	if t==3:
+		caixa(-r+1,l+1,alt-3,2*r-2,cab-3,6,cabine)
+		caixa(-r+2,l+1,alt+3,2*r-4,5,3,cabine)
+	if t in [5,8]:caixa(-r+2,l+2,alt-4,2*r-4,6,3,LUZ)
 	frente(-r+1,fim,z-4,2*r-2,2,ACO)
 	frente(-r*0.5,fim,z-1,r,4,BORDA)
 	for n in [0,2]:frente(-r*0.45,fim,z+n,r*0.9,0.65,ACO)

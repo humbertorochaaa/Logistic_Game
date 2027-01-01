@@ -136,16 +136,17 @@ static func analisar(s,e,c)->Dictionary:
 		if s.capacidade(u)-u.volume.size()-reservado<c.q:faltas.append("Estante com %d vagas"%c.q)
 		if coleta and not u.equip[17]:faltas.append("Expedição de coleta")
 		if c.nivel>=3 and not u.equip[1]:faltas.append("Porta-paletes")
-		if c.nivel>=3 and not (u.equip[12] or (u.equip[3] and s.pessoal(e,i,3))):faltas.append("Paleteira ou empilhadeira com operador")
+		if c.nivel>=3 and not Pal.MAQUINAS.any(func(k):return u.equip[k]>0):faltas.append("Paleteira ou empilhadeira com operador")
 		if c.modo in [7,8,10]:
 			if not u.equip[6] or not u.equip[0]:faltas.append("Segurança e doca")
-			if not u.equip[3] or not s.pessoal(e,i,3):faltas.append("Empilhadeira e operador")
+			if not (u.equip[3] or u.equip[20] or u.equip[21]) or not e.pat.equipe.any(func(a):return a.unidade==i and Patio.Turno.apto(a,3)):faltas.append("Empilhadeira e operador")
 			if not u.equip[7]:faltas.append("Sistema fiscal")
 		if not arm:
 			if Patio.empregado(e,i,4,"motorista")<0 and Patio.empregado(e,i,11,"motorista")<0:faltas.append("Motorista livre na unidade")
 			var vagas:=Patio.locais(e,i)
 			for j in e.frota.carros.size():
 				var v=e.frota.carros[j]
+				if not V.contratado(v):continue
 				if u.get("preferencia",-1) not in [-1,j] or fazendo.any(func(a):return a.veiculo==j):continue
 				if not Patio.tem(e,i,v.tipo,"Expedição") or (coleta and not Patio.tem(e,i,v.tipo,"Recebimento")):continue
 				if v.unidade!=i or v.roubado or V.CATEGORIA[v.tipo]<minimo or v.estado<20:continue
@@ -170,8 +171,11 @@ static func analisar(s,e,c)->Dictionary:
 	if agrupar:
 		var falta:=Pal.disponivel(e,i,tipo)
 		if falta:faltas.append(falta)
+		if outro>=0:
+			var destino_erro:=Pal.disponivel(e,outro,tipo,true)
+			if destino_erro:faltas.append("Filial • "+destino_erro)
 	var viagens:=0 if arm else ceili(c.q/float(maxi(1,limite)))
-	if c.modo==9:viagens=maxi(3,viagens)
+	if c.modo==9:viagens=maxi(mini(3,c.q),viagens)
 	var km:float=viagens*(e.mapa.distancia(via)+e.mapa.distancia(volta))
 	if veiculo>=0 and km>V.autonomia(modelo,tipo):faltas.append("Autonomia insuficiente para o circuito")
 	var combustivel:=ceili(km*s.cfg.economia.diesel/modelo[6])

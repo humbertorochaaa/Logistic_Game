@@ -210,7 +210,7 @@ static func entrada(e,i:int,c)->Dictionary:
 		if not tem(e,i,t,"Recebimento"):continue
 		var cap:=cabe(e.frota.MODELOS[t],c)
 		if cap==0 or (cap<c.q and t in [1,2]):continue
-		return {"tipo":t,"cap":cap,"via":via,"km":0.0,"ordem":0,"origem":origem,"destino":no,"placa":"","eta":0.0,"recebidos":0}
+		return {"propriedade":"Externo","tipo":t,"cap":cap,"via":via,"km":0.0,"ordem":0,"origem":origem,"destino":no,"placa":"","eta":0.0,"recebidos":0}
 	return {}
 
 static func presente(e,c,campo:String,cargo:int)->bool:

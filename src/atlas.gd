@@ -157,11 +157,22 @@ func _draw():
 			if pedido.fase in ["Preparação do cliente","Regularização"]:continue
 			var ponto4=proj(pedido.posicao)
 			draw_circle(ponto4,12,noite)
-			var tinta:=Color("#c6d0d4") if pedido.externo else Color(preload("res://src/carroceria53.gd").TINTAS[op.cia.perfil.cor])
+			var identificado:bool=not pedido.externo and op.cia.Patio.V.identificado(op.frota.carros[pedido.veiculo])
+			var tinta:=Color("#c6d0d4") if not identificado else Color(preload("res://src/carroceria53.gd").TINTAS[op.cia.perfil.cor])
 			draw_circle(ponto4,9,tinta)
 			draw_circle(ponto4,10,Color.WHITE,false,1)
-			if not pedido.externo:nome(op.cia.perfil.fantasia.left(16),ponto4+Vector2(13,15),Color.WHITE,12)
-			draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),Color.WHITE if tinta.get_luminance()<0.4 else noite)
+			if identificado:
+				nome(op.cia.perfil.fantasia.left(16),ponto4+Vector2(13,15),Color.WHITE,12)
+				var faixa:=Color(preload("res://src/carroceria53.gd").TINTAS[op.cia.perfil.get("secundaria",1)])
+				draw_arc(ponto4,9,0,PI,14,faixa,3)
+				var hud=get_parent()
+				if "marca52" in hud and hud.marca52:
+					var tam:Vector2=hud.marca52.get_size()
+					tam*=13.0/maxf(tam.x,tam.y)
+					draw_texture_rect(hud.marca52,Rect2(ponto4-tam/2,tam),false)
+				else:
+					nome(op.cia.perfil.fantasia.left(2).to_upper(),ponto4+Vector2(-7,3),Color.WHITE if tinta.get_luminance()<0.4 else noite,10)
+			else:draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),noite)
 			nome(op.cia.Patio.placa(op,pedido),ponto4+Vector2(-25,-15),verde if pedido.externo else cor)
 		if realce52>=0:
 			var im=m.cd[realce52]

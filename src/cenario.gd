@@ -105,8 +105,9 @@ func mar() -> void:
 	Canal.desenhar(self,t)
 	for i in 65:
 		var pos := Vector2((i*197)%487-65,(i*137)%233-11)
-		if pos.x*0.5+pos.y<241 and sin(i*35.3+t*1.86)>0.2:
+		if pos.x*0.5+pos.y<228 and sin(i*35.3+t*1.86)>0.2:
 			draw_rect(Rect2(pos+Vector2(round(sin(i*4+t)*4),0),Vector2(i%6+2,1)),Color(0.8,1,0.95,0.44))
+	Canal.cobrir(self,atlas.porto)
 	for i in 3:
 		var ave := Vector2(fmod(t*9+i*30+20,562)-36,89.0-i*11-t*1.3+sin(i*2.1+t*1.1)*4)
 		ave.y = fposmod(ave.y+24,169.0)-24
@@ -269,6 +270,14 @@ func _draw() -> void:
 					draw_rect(Rect2(faixa,Vector2(5,19)),cor)
 					draw_string(ThemeDB.fallback_font,faixa+Vector2(9,14),c.remessa.placa,0,95,12,PALHA)
 		for c in servicos:movimento53(c)
+		var firma=op.cia.perfil
+		var letreiro:=iso(Vector2(20,6),51)
+		draw_set_transform_matrix(Transform2D(Vector2(1,0.5),Vector2.DOWN,letreiro))
+		draw_rect(Rect2(0,0,130,19),CARVAO)
+		draw_rect(Rect2(0,0,5,19),Color(carro53.TINTAS[firma.get("cor",0)]))
+		draw_rect(Rect2(5,0,3,19),Color(carro53.TINTAS[firma.get("secundaria",1)]))
+		draw_string(ThemeDB.fallback_font,Vector2(13,14),firma.fantasia.to_upper(),0,113,12,PALHA)
+		draw_set_transform(Vector2.ZERO)
 		return
 	if op.unidade!=0:
 		imagem("bairro"+str(op.unidade),Vector2(-320,-210))
@@ -485,6 +494,11 @@ func instalacoes():
 	var ordem:Array=u.planta.duplicate()
 	ordem.sort_custom(func(a,b):return Planta.centro(a.k,a.c).dot(Vector2.ONE)<Planta.centro(b.k,b.c).dot(Vector2.ONE))
 	var caixas:int=u.volume.size()
+	# Um volume agrupado já é exibido na triagem ou na expedição.
+	if not op.cia.perfil.is_empty():
+		for id_volume in u.volume:
+			var v=op.produtos.itens[id_volume]
+			if v.has("palete") and v.local!="Transferido":caixas-=1
 	var em_triagem:=false
 	var lift:=false
 	if not op.cia.perfil.is_empty():
@@ -497,7 +511,9 @@ func instalacoes():
 		var base_item:=iso(p)-Vector2(82,112)
 		var movendo:bool=loja and mover>=0 and u.planta[mover]==obj
 		if obj.k in Pal.MAQUINAS and not op.cia.perfil.is_empty():
-			if Patio.servicos(op.cia,id).any(func(o):return o.get("maquina","")==Pal.serie(obj)):continue
+			if op.cia.ativos.any(func(chave):
+				var ct=op.cia.ofertas[chave]
+				return ct.get("transporte",{}).get("unidade",ct.unidade)==id and ct.get("maquina","")==Pal.serie(obj)):continue
 			pontos53.append([iso(p,10),"maquina",u.planta.find(obj)])
 		if obj.k==3 and lift:continue
 		if obj.k>=9:modulo(obj.k,p)
@@ -601,7 +617,9 @@ func pessoas4():
 	var atividades:={}
 	if u.reserva in op.cia.ativos:
 		var filial=op.cia.ofertas[u.reserva]
-		if filial.fase=="Descarga na filial":usados.append(filial.dest_aux)
+		if filial.fase=="Descarga na filial":
+			usados.append(filial.dest_aux)
+			usados.append(filial.get("paleteiro",-1))
 	for c in Patio.servicos(op.cia,i):
 		if c.get("paleteiro",-1)>=0:usados.append(c.paleteiro)
 		if c.get("fiscal_id",-1)>=0:atividades[c.fiscal_id]=c
@@ -656,7 +674,8 @@ func veiculo5(c):
 	var meio:=iso(pose.traseira+pose.frente*Patio.V.FORMA[t][1]*0.5,10)
 	pontos53.append([meio,"veiculo",c.id])
 	if t!=0:
-		carro53.pintar(self,base,t,pose.angulo,pose.distancia,op.cia.perfil,Patio.placa(op,c),c.externo,c)
+		var neutro:bool=c.externo or not Patio.V.identificado(op.frota.carros[c.veiculo])
+		carro53.pintar(self,base,t,pose.angulo,pose.distancia,op.cia.perfil,Patio.placa(op,c),neutro,c)
 		if c.fase not in ["Descarregando","Carregando"] or (c.get("agrupar",false) and not c.externo):return
 	var lista:=embarque.desenhar(op,c)
 	for inst in lista:
@@ -667,7 +686,7 @@ func veiculo5(c):
 		draw_texture_rect_region(tex,Rect2(origem+inst[1],area.size*inst[2]),area,Color(1,1,1,inst[4]))
 
 
-	if t==0 and not c.externo:
+	if t==0 and not c.externo and Patio.V.identificado(op.frota.carros[c.veiculo]):
 		var cor:=Color(carro53.TINTAS[op.cia.perfil.cor])
 		draw_rect(Rect2(base-Vector2(9,18),Vector2(17,10)),cor)
 		carro53.tela=self
@@ -701,14 +720,18 @@ func interp53(rota:Array,r:float)->Vector2:
 
 func movimento53(c):
 	if not c.get("agrupar",false):return
+	var filial:bool=c.outra==op.unidade
+	if filial and not c.transporte:return
+	if not filial and c.transporte.get("filial",false):return
 	var u=op.pat.unidades[c.unidade]
 	var tr=c.transporte
 	for n in c.paletes.size():
 		var p=c.paletes[n]
-		if p.estado in ["A bordo","Entregue","Transferido"]:continue
+		if filial or p.estado in ["A bordo","Entregue","Transferido"]:continue
 		var centro:=Planta.centro(12,Pal.zona(u,17 if p.estado=="Expedição" else 16))
 		var a:=iso(centro+Vector2(n%2*13,0),floori(n/2.0)*3)
-		if tr and p.id==tr.palete and tr.passo in [5,6]:continue
+		if tr and p.id==tr.palete and tr.passo in [4,5,6]:continue
+		pontos53.append([a-Vector2(0,7),"palete",[c.id,n]])
 		draw_texture_rect(atlas["palete"+str(mini(6,p.ids.size()))],Rect2(a-Vector2(23,21),Vector2(46,34)),false)
 		if p.filme:draw_rect(Rect2(a-Vector2(13,11),Vector2(26,2)),Color(1,1,1,0.6))
 	if not tr:return
@@ -716,23 +739,37 @@ func movimento53(c):
 	var r:=clampf(tr.tempo/tr.tempos[fase],0.0,1.0)
 	var via:Array=tr.rotas[0 if fase<=1 else (1 if fase<=7 else 2)]
 	var pos:=interp53(via,r if fase in [1,5,8] else (1.0 if fase in [6,7] else 0.0))
+	var grupo=c.paletes.filter(func(a):return a.id==tr.palete)[0]
+	var tipo:=Patio.tipo(op,c)
+	var local:=Vector2(c.baia,142)
 	if tr.saida:
-		var baia:=Vector2(c.baia,147)
-		if fase==5:pos=interp53(via,minf(1,r*1.35)).lerp(baia,smoothstep(0.74,1,r))
+		var ordem:int=grupo.get("vaga",c.paletes.filter(func(p):return p.estado=="A bordo").size())
+		var baia:=local+Patio.V.vaga(tipo,ordem)
+		if fase==5:pos=interp53(via,minf(1,r/0.65)).lerp(baia,smoothstep(0.65,1,r))
 		elif fase==6:pos=baia
 		elif fase==7:pos=baia.lerp(Planta.centro(12,via.back()),r)
+	elif filial:
+		var baia:=local+Patio.V.vaga(tipo,grupo.vaga)
+		if fase==1:pos=interp53(via,minf(1,r/0.7)).lerp(baia,smoothstep(0.7,1,r))
+		elif fase in [2,3,4]:pos=baia
+		elif fase==5:pos=baia.lerp(interp53(via,maxf(0,(r-0.3)/0.7)),smoothstep(0,0.3,r))
 	var elev:=smoothstep(0,1,r) if fase==4 else (1.0 if fase==5 else (1-r if fase==6 else 0.0))
 	var ponto:=iso(pos)
 	var pe:=ponto+Vector2(16,-7)
 	if fase==0:pe+=Vector2(15,-9)*(1-r)
 	if fase==2:ponto+=Vector2(10,-5)*(1-r)
-	if fase>0:
-		var emp:bool=tr.k in [3,20,21]
-		draw_texture_rect(atlas["lift0" if emp else "carrinho5"],Rect2(ponto-(Vector2(27,42) if emp else Vector2(40,40)),Vector2(68,57) if emp else Vector2(80,80)),false)
+	if fase==3:
+		var bombeo:=sin(r*TAU*2)
+		pe.y+=3*bombeo
+		draw_line(ponto+Vector2(7,-3),pe+Vector2(0,-12+5*bombeo),CARVAO,2)
+	var emp:bool=tr.k in [3,20,21]
+	draw_texture_rect(atlas["lift0" if emp else "carrinho5"],Rect2(ponto-(Vector2(27,42) if emp else Vector2(40,40)),Vector2(68,57) if emp else Vector2(80,80)),false)
+	for j in u.planta.size():
+		if Pal.serie(u.planta[j])==tr.serie:pontos53.append([ponto,"maquina",j])
 	var quadro:=12+int(r*6)%2 if fase in [2,3,4,6] else int(op.tempo*8)%6
 	draw_texture_rect_region(atlas.equipe,Rect2(pe-Vector2(24,41),Vector2(48,48)),Rect2(48*quadro,48*((c.paleteiro%5)*4+int(fase==8)*2),48,48))
 	pontos53.append([pe-Vector2(0,12),"pessoa",c.paleteiro])
-	if fase in [5,6]:
-		var p=c.paletes.filter(func(a):return a.id==tr.palete)[0]
+	if fase in [4,5,6]:
+		var p=grupo
 		var a:=ponto-Vector2(23,21+elev*(3 if tr.k in [12,19] else 10))
 		draw_texture_rect(atlas["palete"+str(mini(6,p.ids.size()))],Rect2(a,Vector2(46,34)),false)

@@ -1,0 +1,98 @@
+Logistics Empire 0.5.4  |  Godot 4.8  |  Linux headless
+Base da carreira 0.5.3   c5d37fb2fbaa26ebbdd3c61217a66e902ba9365f
+
+build5               Quadros 6951 | recargas 415 | falhas 0
+cadeia               Cadeia 051 | falhas 0
+capturas52           Vistas | falhas 0
+capturas53           Vistas 053 | 17 | falhas 0
+carreira             Carreira | falhas 0
+ciclo                Viagens 4 | documentos 100 | caixa 17138 | meses 1 | erros 0
+continuidade         Continuidade | falhas 0
+controles            Controles | falhas 0
+experiencia52        Experiência 052 | falhas 0
+filiais              Filiais e manobras | falhas 0
+fluxo                600s | normal 183 caixas / 7 lotes / R$ 3050 | motor 230 caixas / 9 lotes / R$ 3960 | falhas 0
+guia5                Guia 05 | falhas 0
+inicio               Abertura | falhas 0
+interface4           Interface 04 | falhas 0
+manobras             Manobras OK
+mapa                 Grafo 44 nós, 48 trechos. Km 4.35540805053711 / 9.2555835723877
+modalidades          Modalidades | falhas 0
+negocio              Frota, imóveis, notas, três regimes, cobrança e inadimplência • erros 0
+operacao54           Operação 054 | falhas 0
+patio5               Pátio 46930 amostras | falhas 0
+persistencia         Persistência OK
+revisao              Revisao 0.2.1 | falhas 0
+roteiros             Roteiros | falhas 0
+telas                Telas OK / fechamento 02/2025
+turno53              Turno 053 | falhas 0
+
+Teste adicional de migração com a versão anterior e a atual no mesmo perfil isolado
+0.5.3 → 0.5.4 • 25 volumes • 1 liquidação • original intacto
+
+--- turno53.log ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+0 Moto Concluído • 1 volumes • 0 paletes
+1 Utilitário Concluído • 5 volumes • 0 paletes
+2 Van Concluído • 5 volumes • 0 paletes
+3 VUC Concluído • 25 volumes • 2 paletes
+4 Caminhão leve Concluído • 25 volumes • 2 paletes
+5 Caminhão médio Concluído • 25 volumes • 2 paletes
+6 Caminhão pesado Concluído • 25 volumes • 2 paletes
+7 Furgão pequeno Concluído • 5 volumes • 0 paletes
+8 Caminhão toco Concluído • 25 volumes • 2 paletes
+9 Caminhão truck Concluído • 25 volumes • 2 paletes
+10 Carreta baú Concluído • 25 volumes • 2 paletes
+11 Carreta baú Concluído • 25 volumes • 2 paletes
+12 Porta-contêiner Concluído • 25 volumes • 2 paletes
+Turno 053 | falhas 0
+
+--- modalidades.log ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Transporte • Concluído • 8/8 • 46 XP •
+Armazenagem • Concluído • 7/7 • 44 XP •
+Distribuição • Concluído • 24/24 • 117 XP •
+Coleta • Concluído • 9/9 • 46 XP •
+Expressa • Concluído • 10/10 • 46 XP •
+Logística reversa • Concluído • 7/7 • 110 XP •
+Transferência • Concluído • 27/27 • 509 XP •
+Industrial • Concluído • 108/108 • 959 XP •
+Portuário • Concluído • 114/114 • 1500 XP •
+Recorrente • Concluído • 30/30 • 243 XP •
+Exclusivo • Concluído • 182/182 • 2000 XP •
+Emergencial • Concluído • 15/15 • 114 XP •
+Modalidades | falhas 0
+
+--- jogo054.txt ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+INÍCIO | CARREIRA 0.5.4 | Aguardando escolha | res://inicio.tscn
+CENA Terminal • 16 ações • 0 XP
+CENA Detalhes • 16 ações • 0 XP
+CENA Gestao • 30 ações • 0 XP
+CENA Mapa • 24 ações • 0 XP
+CENA Retorno • 18 ações • 0 XP
+CENA Mensal • 17 ações • 0 XP
+CENA Curva • 15 ações • 0 XP
+CENA Avenida • 15 ações • 0 XP
+CENA Vazia • 17 ações • 0 XP
+CENA Loja • 19 ações • 0 XP
+CENA Filial • 17 ações • 0 XP
+CENA Nautica • 17 ações • 0 XP
+CENA Centro • 17 ações • 0 XP
+CENA Fundacao • 36 ações • 0 XP
+CENA Rede • 29 ações • 0 XP
+CENA Primeiro • 21 ações • 0 XP
+CENA Equipar • 36 ações • 0 XP
+CENA Contratos • 47 ações • 0 XP
+CENA Carga • 21 ações • 0 XP
+CENA Percurso • 33 ações • 0 XP
+CENA Resultado • 39 ações • 45 XP
+CENA Progressao • 30 ações • 45 XP
+
+--- setup054.txt ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Instalador OK | 16 arquivos | duas extrações | 88330bc0f72e4c398a7c7a63ad2eff62215b556a513ffcda79d5b10bc00bd1ee

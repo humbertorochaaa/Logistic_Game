@@ -10,6 +10,8 @@ static func apto(a,k:int)->bool:
 static func ocupado(e,j:int)->Dictionary:
 	for chave in e.cia.ativos:
 		var c=e.cia.ofertas[chave]
+		if c.get("paleteiro",-1)==j:
+			return {"id":chave,"funcao":"Movimentação","fase":c.fase,"equip":c.maquina}
 		for n in CAMPOS.size():
 			if c.get(CAMPOS[n],-1)==j:return {"id":chave,"funcao":ROTULOS[n],"fase":c.fase,"equip":c.get("maquina","") if CAMPOS[n]=="paleteiro" else ("PC" if CAMPOS[n]=="fiscal_id" else "")}
 	return {}
@@ -79,12 +81,14 @@ static func processar(e,c,dt:float)->bool:
 		return false
 	if c.get("fiscal_id",-1)>=0:
 		var a=e.pat.equipe[c.fiscal_id]
-		if not apto(a,8) or a.unidade!=c.unidade:
+		if not apto(a,8) or a.unidade!=c.unidade or c.pc>=mini(u.equip[9],u.equip[5]):
 			c.fiscal_id=-1
 			c.trabalho=0.0
 	if c.get("fiscal_id",-1)<0:
 		var j:=escolher(e,c.unidade,8)
-		if j<0:c.bloqueio="Fiscal ocupado • "+c.fiscal+" na fila";return false
+		if j<0:
+			c.bloqueio="Fiscal ocupado • "+c.fiscal+" na fila"
+			return false
 		var postos:=mini(u.equip[9],u.equip[5])
 		var livre:=-1
 		for n in postos:

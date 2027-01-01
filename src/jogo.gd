@@ -211,7 +211,7 @@ func _input(e: InputEvent) -> void:
 
 # O modo de inspeção é acionado exclusivamente pela linha de comando.
 func verificar() -> void:
-	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.3")
+	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.4")
 	await get_tree().process_frame
 	for cena in ["Terminal","Detalhes","Gestao","Mapa","Retorno","Mensal","Curva","Avenida","Vazia","Loja","Filial","Nautica","Centro","Fundacao","Rede","Primeiro","Equipar","Contratos","Carga","Percurso","Resultado","Progressao"]:
 		match cena:

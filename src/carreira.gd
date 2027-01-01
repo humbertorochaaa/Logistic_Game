@@ -196,7 +196,8 @@ func patrimonio(e)->int:
 	for i in e.pat.unidades:
 		v+=e.pat.valor(e.mapa.cd[i],i,e.caixa.dia)
 		if not e.pat.unidades[i].propria:v+=e.mapa.cd[i].aluguel
-	for carro in e.frota.carros:v+=e.frota.valor(carro,e.caixa.dia)-carro.divida
+	for carro in e.frota.carros:
+		if carro.get("propriedade","Próprio")=="Próprio":v+=e.frota.valor(carro,e.caixa.dia)-carro.divida
 	return v
 
 func atual(e)->Dictionary:

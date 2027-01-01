@@ -1,23 +1,25 @@
-# Sua primeira transportadora • 0.5.2
+# Sua primeira transportadora • 0.5.4
 
-Abra o executável portátil ou clique em **Instalar** no instalador. A edição instala em `%LOCALAPPDATA%\Programs\LogisticsEmpire-0.5.2`. O atalho é opcional. Para remover esta edição, feche o jogo, exclua somente essa pasta e o atalho correspondente. Os arquivos de progresso ficam separados em `%APPDATA%\LogisticsEmpire`.
+Abra o executável portátil ou clique em **Instalar** no instalador. A edição instala em `%LOCALAPPDATA%\Programs\LogisticsEmpire-0.5.4`. O atalho é opcional. Para remover esta edição, feche o jogo, exclua somente essa pasta e o atalho correspondente. Os arquivos de progresso ficam separados em `%APPDATA%\LogisticsEmpire`.
 
 ## Menu inicial
 
-Abra o portátil **LogisticsEmpire_0.5.2.exe**. No instalador **LogisticsEmpire_Setup_0.5.2.exe**, use **Abrir jogo 0.5.2** após instalar. O nome do atalho desta edição termina em 0.5.2. Atalhos antigos continuam apontando para suas instalações originais.
+Abra o portátil **LogisticsEmpire_0.5.4.exe**. No instalador **LogisticsEmpire_Setup_0.5.4.exe**, use **Abrir jogo 0.5.4** após instalar. O nome do atalho desta edição termina em 0.5.4. Atalhos antigos continuam apontando para suas instalações originais.
 
-A tela inicial mostra **CARREIRA 0.5.2**. Selecione **Nova carreira** para abrir o cadastro. Se já existir um arquivo automático, o jogo pede uma segunda confirmação antes de fundar outra empresa. Voltar ou fechar sem confirmar preserva a partida. **Continuar carreira** busca o salvamento automático da 0.5.2. **Carregar manual** busca o arquivo de F5. Na ausência do arquivo 052 e de sua cópia, a leitura tenta as séries 051, 05 e 04, nessa ordem. Uma carga em trânsito da 0.5.1 pode continuar. Partidas anteriores à 0.5.1 podem exigir regularização dos contratos ativos. Clique em Prontidão para ver as adequações necessárias.
+A tela inicial mostra **CARREIRA 0.5.4**. Selecione **Nova carreira** para abrir o cadastro. Se já existir um arquivo automático, o jogo pede uma segunda confirmação antes de fundar outra empresa. Voltar ou fechar sem confirmar preserva a partida. **Continuar carreira** busca o salvamento automático da 0.5.4. **Carregar manual** busca o arquivo de F5. Na ausência do arquivo 054 e de sua cópia, a leitura tenta as séries 053, 052, 051, 05 e 04, nessa ordem. Uma carga em trânsito da 0.5.1 pode continuar. Partidas anteriores à 0.5.1 podem exigir regularização dos contratos ativos. Clique em Prontidão para ver as adequações necessárias.
 
 ## Da fundação ao primeiro contrato
 
-1. Clique nos campos para editar os nomes e a identificação fictícia. Tab avança entre campos. Selecione um símbolo, uma cor, a origem e o capital. Clique em **Criar empresa**. O tutorial pode ser desligado aqui ou em **Partida**.
+1. Clique nos campos para editar os nomes e a identificação fictícia. Tab avança entre campos. Selecione um símbolo, a cor principal e a cor da faixa, a origem e o capital. Clique em **Criar empresa**. O tutorial pode ser desligado aqui ou em **Partida**.
 2. Use o mapa e **Comparar imóveis**. Uma partida de referência começa com R$ 125.000 em Santos. Abra **ST-01 • Macuco** e compre por R$ 86.925, ou alugue e conserve capital. A locação exige caução e gera despesa mensal.
-3. No galpão vazio, pressione **L**. Selecione **Prateleira** e clique em uma faixa livre da grade verde. A prateleira custa R$ 410 e guarda 16 volumes. Instale também Triagem, Bancada e Expedição. Instale uma doca na fileira frontal. Mantenha o uso Misto para começar e deixe livre o corredor logo atrás dela.
-4. Use **G → Equipe** para contratar um auxiliar e um motorista. Em **Frota**, compre um utilitário. A operação pede R$ 9.600 pelo veículo à vista. Não é necessário comprar todos os itens da loja.
+3. No galpão vazio, pressione **L**. Selecione **Prateleira** e clique em uma faixa livre da grade verde. A prateleira custa R$ 410 e guarda 16 volumes. Instale também Triagem, Bancada, Expedição, Mesa e cadeira, Computador e Sistema fiscal. Instale uma doca na fileira frontal. Mantenha o uso Misto para começar e deixe livre o corredor logo atrás dela.
+4. Use **G → Equipe** para contratar um auxiliar, um motorista e um assistente fiscal. Em **Frota**, compre um utilitário. A operação pede R$ 9.600 pelo veículo à vista. Não é necessário comprar todos os itens da loja.
 5. Abra **C**. Use as setas da lista para consultar os contratos. A ViaMar Express oferece um serviço local de entrega expressa no primeiro dia. Compare a margem, a multa, a quantidade de viagens e a data de pagamento. Se o contrato desejado não estiver disponível, confira **Bloqueados** ou aguarde outra rodada.
 6. Aceite a oferta. Abra **Recebimentos** e clique em **Acompanhar**. Procure a placa EX no mapa. O cliente chega, manobra, descarrega e deixa o pátio. A equipe confere, registra e separa os volumes. Quando aparecer o botão, clique em **Emitir documentos**. Durante a carga a lateral do baú fica transparente. Clique em **Autorizar saída** após o carregamento. O botão **Despacho automático**, em **G**, executa as duas ações em todas as unidades.
 7. Pressione **M** e escolha **Seguir veículo**. Ao entregar a última caixa, aguarde o retorno e a conciliação. Abra **C → Concluídos** para ver o resultado e a pontuação. Em **Financeiro**, confira a receita e o valor ainda a receber. **Empresa** mostra nível e reputação. **Clientes** acompanha cada relação comercial.
 8. Alugue outra unidade. Use **Tab**, **Shift + Tab** ou as setas no topo para visitar a rede. Equipe e veículos pertencem ao endereço que estava selecionado na contratação ou compra.
+
+Consulte também o [passo a passo da operação com paletes](Atualizacao_054.md).
 
 ## Comandos da Build 5
 
@@ -28,7 +30,7 @@ Clique em **Objetivo atual** no rodapé para consultar, pular ou rever uma etapa
 - Em **Gestão → Partida**, ajuste **Foco**, **Movimento** e o tutorial. **Avisos** recupera até 60 mensagens. Consulte os oito marcos opcionais em **Metas**.
 - Para comparar as interfaces, pressione **F2 no menu inicial**. No pátio de demonstração, **F2** alterna a vista. **Esc** com os painéis fechados volta ao início. Essa prévia usa uma operação temporária.
 
-**Para testar a moto**, alugue o Macuco, instale uma prateleira, Triagem, Bancada, Expedição e Baia de motos na frente. Contrate auxiliar e motorista. Compre a moto em Frota. Na mesma tela, o seletor **Usar** alterna entre a frota automática e uma placa específica. Em Contratos, procure a oferta Expressa identificada como Malote local. A baia M é independente das docas. Deixe a baia em uso misto se ela também for receber encomendas. O limite é de um volume de até 24 kg, com dimensões e volume compatíveis.
+**Para testar a moto**, alugue o Macuco, instale uma prateleira, Triagem, Bancada, Expedição e Baia de motos na frente. Instale mesa, computador e sistema fiscal. Contrate auxiliar, motociclista e assistente fiscal. Compre a moto em Frota. Na mesma tela, o seletor **Usar** alterna entre a frota automática e uma placa específica. Em Contratos, procure a oferta Expressa identificada como Malote local. A baia M é independente das docas. Deixe a baia em uso misto se ela também for receber encomendas. O limite é de um volume de até 24 kg, com dimensões e volume compatíveis.
 
 **Para testar operações simultâneas**, instale três docas de duas células na última fileira. Deixe um corredor atrás delas. Aumente o estoque com porta-paletes. Tenha ao menos três auxiliares, três motoristas e três veículos compatíveis. Deixe a preferência em Melhor disponível. Ative o despacho automático em G e aceite contratos com volumes suficientes para sobrepor as cargas. Confira **G → Docas e fila** ou use **Alternar contrato**. Clique em Misto na baia livre para alternar entre Recebimento, Expedição e Misto. O controle ao lado alterna entre manutenção, bloqueio e liberação. A equipe mantém um único corredor de manobra por unidade.
 

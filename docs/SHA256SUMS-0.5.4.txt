@@ -1,0 +1,2 @@
+88330bc0f72e4c398a7c7a63ad2eff62215b556a513ffcda79d5b10bc00bd1ee  LogisticsEmpire_0.5.4.exe
+55589c5136d9ad63ef7f111204d5ebd9463bd34d275b8dc692c7ac70e2a76a02  LogisticsEmpire_Setup_0.5.4.exe

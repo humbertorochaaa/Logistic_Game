@@ -76,7 +76,9 @@ static func meta(h)->Array:
 		if c.bloqueio:
 			if "otorista" in c.bloqueio or "uxiliar" in c.bloqueio or "quipe" in c.bloqueio:return [c.bloqueio,"sec3","Equipe","sec3"]
 			if "stoque" in c.bloqueio:return [c.bloqueio,"pronto51","Prontidão","pronto51"]
-			if "ocument" in c.bloqueio:return [c.bloqueio,"sec10","Fiscal","sec10"]
+			if "perador" in c.bloqueio:return [c.bloqueio,"tarefas51","Ver equipe","tarefas51"]
+			if "omputador" in c.bloqueio or "quipamento" in c.bloqueio:return [c.bloqueio,"sec2","Ver loja","sec2"]
+			if "ocument" in c.bloqueio or "iscal" in c.bloqueio:return [c.bloqueio,"sec10","Fiscal","sec10"]
 			return [c.bloqueio,"baias5","Docas e fila","baias5"]
 		if c.fase=="Documentação" and c.get("solicitado",false):return ["O fiscal prepara "+c.fiscal+". Aguarde a conferência.","tarefas51","Ver equipe","tarefas51"]
 		if c.fase in ["Mover paletes","Validar manifesto","Conferir paletes"]:return [c.fase+" • acompanhe a equipe no galpão.","galpao4","Ver galpão","galpao4"]

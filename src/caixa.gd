@@ -135,6 +135,7 @@ func fechamento(fiscal,pat,frota,malha):
 		pagar("Operação "+g.id,custo-manut,true,true)
 		pagar("Manutenção "+g.id,manut,true,true)
 	for v in frota.carros:
+		if v.get("propriedade","Próprio")!="Próprio":continue
 		contexto={"unidade":v.get("unidade",-1),"veiculo":frota.carros.find(v)}
 		if not v.roubado and not pat.unidades.is_empty() and v.has("unidade"):
 			var custo_km:=ceili((v.km-v.get("km_revisao",0.0))*frota.Perfil.MANUT[v.tipo])
