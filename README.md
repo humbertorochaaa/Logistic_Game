@@ -7,6 +7,14 @@
 
 Você começa com dinheiro em caixa e uma decisão. Vale comprar um galpão no Macuco ou alugar uma unidade na Náutica e investir a diferença em veículos? Monte a equipe, receba os pedidos dos clientes e acompanhe cada caixa da doca até a entrega.
 
+## Baixar para Windows 10 e 11 • 64 bits
+
+**[Instalador 0.5.4 · 137 MB](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.5.4-teste.1/LogisticsEmpire_Setup_0.5.4.exe)** · **[Portátil 0.5.4 · 102 MB](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.5.4-teste.1/LogisticsEmpire_0.5.4.exe)**
+
+Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.5.4** no menu inicial. Os executáveis são de teste e não têm assinatura digital.
+
+Se preferir, abra a [página da versão 0.5.4](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.4-teste.1) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
+
 ## Carreira 0.5.4 • branch teste
 
 [Resultados dos testes da 0.5.4](docs/registros/054/validacao.txt)
@@ -19,7 +27,7 @@ Acesse **Gestão → Operação → Paletes** para conferir a carga, do primeiro
 | --- | --- |
 | [![Garagem](docs/previas53/garagem.png)](docs/previas53/garagem.png) | [![Carga na doca](docs/previas53/interno.png)](docs/previas53/interno.png) |
 
-**Versão anterior para Windows** · [Downloads da 0.5.2](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.2-teste.1). Para testar as mudanças da 0.5.4 no editor, abra o projeto desta branch com Godot 4.8 e pressione F5. Confira **CARREIRA 0.5.4** no menu.
+Para testar no editor, abra o projeto desta branch com Godot 4.8 e pressione F5. [Versões anteriores](https://github.com/humbertorochaaa/Logistic_Game/releases)
 
 ## Sua primeira entrega
 

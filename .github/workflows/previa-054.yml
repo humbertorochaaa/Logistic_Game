@@ -1,0 +1,121 @@
+name: Publicar prévia Windows 0.5.4
+on:
+  push:
+    branches: [teste]
+    paths: [.github/workflows/previa-054.yml]
+
+concurrency: previa-054
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    permissions:
+      contents: write
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Conferir os binários e publicar como pré-lançamento
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.5.4-teste.1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Esta prévia já foi publicada."
+            exit 0
+          fi
+
+          # Os volumes temporários foram preparados pela exportação de teste.
+          # Mantenha o histórico do código livre de binários de distribuição.
+          baixar() {
+            local ref
+            while read -r ref; do
+              gh api "repos/$GH_REPO/git/blobs/$ref" --jq .content | base64 --decode || return 1
+            done
+          }
+          baixar > portatil.zip <<'PORTATIL'
+          73d74ea486d04f3e2793efeeb91fb6a8b1549f56
+          b1f8d0e8d52657b3bee8c034b863808dcd8cd7f0
+          6f6e2a359ce3969a67b9c2f317b105aece4c25a7
+          cb9c635d39bcd0300a29ab7656d48400a6544af4
+          44cdd0b1c4bb1eb1827a4d77d012e4344b961c88
+          d15ea64c6281dd07abec4278b27fbd61f0552a1a
+          5adadb484c63c0a694843b4e4028d23c4dfeefc1
+          f08c9bf1bff642a16066b8c022a593432463fa80
+          d868c924d6d347c9dbe7ec5849a4af4144ef7e4b
+          25e4653a388c3097dc8c626486dcbf897769248c
+          e93490222874216a0ff80f0bca6c4cee2aacaa25
+          952b8e3fdfd0d9abeddca9957891752634ec56b6
+          96ba04b6ef882171a6d745d909a09cbe06e99e96
+          PORTATIL
+          baixar > instalador.zip <<'SETUP'
+          e8d5b74d3ab68d38acb8c7735fdfdba702dbb969
+          669b6e356d119175604f0a75940e3440854137b7
+          7d2f185e8d253c117aedae6ae1f13cc6a08b1761
+          e0d8621858f592e6c0fa935183edbef9dfaa4e1d
+          14e465f737a01b719021f7370681afed2762d758
+          f6480f8c0bfa98aa00399f6e9e0df84bc9e825b5
+          0b861c3d75da6623c194618d89aa6eb1ec26dd41
+          5135e1608039d58d9341ca62cc8e5c2f8d347dfa
+          0946d8d9f31e26ed92a0626ba905b4d46b6102aa
+          4f1ede66d54368a2438a7ee0d809bfc0109f8493
+          f7128c3bde43b314b4a00abb11eba6e7edea899e
+          6cd0e712bb2ff44cd3b44cee9fdb1ef405d1c839
+          e51ecc149fa6c729fbae6adb72d3f49962e1992c
+          8244d3b9467f0e1e385024a5dc4fa79124c816d5
+          a8f1a27f24473e6bcc7417dba1647798f312025f
+          524b10cdffe31d8b92c86009033407f9c618fef5
+          cb15d9ae2fb9bd9509a2cd3d4bc685191e8ac50d
+          1d463f5d276a311bd7e325b1a1c0819ea7898dc6
+          aeaa5a75b87ea9e159d7f49ee3f235ee8e6682d0
+          86b7d9b4b0420089a1443420f1c8d8f8fb62ae52
+          cdc0e72d179585a7deb65bf9fb67d541118bf64e
+          e81f0b9bc7339aca13dbddefbd2c8b203e8c059b
+          e2d07f39806036e48b1b273050baae1d711ac5cd
+          ce84c2bc7f0c19ec95f1a122c0798d9fcefe3486
+          47dee0237957b8dd2b6ca638aff3d62563dedfa7
+          98b9ba66da968b17ddaf8f93147aa7edb46c8d70
+          SETUP
+          unzip -p portatil.zip LogisticsEmpire_0.5.4.exe > LogisticsEmpire_0.5.4.exe
+          unzip -p instalador.zip LogisticsEmpire_Setup_0.5.4.exe > LogisticsEmpire_Setup_0.5.4.exe
+          gh api "repos/$GH_REPO/contents/docs/SHA256SUMS-0.5.4.txt?ref=$GITHUB_SHA" --jq .content | base64 --decode > SHA256SUMS-0.5.4.txt
+          sha256sum -c SHA256SUMS-0.5.4.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'Logistics Empire 0.5.4 | Teste para Windows x64' \
+            --notes 'Windows 10 e 11 de 64 bits. Escolha somente um dos dois executáveis. O arquivo com Setup instala o jogo e a documentação. O portátil abre sem instalação. Confira CARREIRA 0.5.4 no menu. Binários sem assinatura digital. A carreira desta edição usa arquivos 054. Inclui conferência dos paletes por viagem, transferência entre galpões e melhorias na frota e na navegação.' \
+            LogisticsEmpire_0.5.4.exe LogisticsEmpire_Setup_0.5.4.exe SHA256SUMS-0.5.4.txt
+          gh release view "$tag" --json url,assets,isPrerelease
+  windows:
+    needs: publicar
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar os dois EXEs publicados e testar no Windows x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.5.4-teste.1'
+          $esperado = @{
+            'LogisticsEmpire_0.5.4.exe' = '88330bc0f72e4c398a7c7a63ad2eff62215b556a513ffcda79d5b10bc00bd1ee'
+            'LogisticsEmpire_Setup_0.5.4.exe' = '55589c5136d9ad63ef7f111204d5ebd9463bd34d275b8dc692c7ac70e2a76a02'
+          }
+          foreach ($nome in $esperado.Keys) {
+            $arquivo = Join-Path $PWD $nome
+            Invoke-WebRequest -Uri "$base/$nome" -OutFile $arquivo -MaximumRetryCount 3 -RetryIntervalSec 5
+            if ((Get-FileHash -LiteralPath $arquivo -Algorithm SHA256).Hash -ne $esperado[$nome]) { throw "SHA-256 inválido em $nome" }
+            $log = Join-Path $PWD "$nome.log"
+            $processo = Start-Process -PassThru -Wait -FilePath $arquivo -ArgumentList '--headless','--log-file',$log,'--','--verificar'
+            $saida = Get-Content -LiteralPath $log -Raw
+            Write-Output $saida
+            if ($processo.ExitCode -ne 0 -or $saida -match 'SCRIPT ERROR:') { throw "Falha em $nome" }
+            if ($nome -like '*Setup*') {
+              if ($saida -notmatch 'Instalador OK' -or $saida -notmatch $esperado['LogisticsEmpire_0.5.4.exe']) { throw 'Falha de extração' }
+            } elseif ($saida -notmatch 'CARREIRA 0\.5\.4' -or $saida -notmatch 'CENA Progressao .*45 XP') { throw 'Falha na progressão' }
+          }
+          Write-Output 'Windows x64 | Jogo e instalador validados em modo headless'
