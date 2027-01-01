@@ -1,8 +1,8 @@
 extends RefCounted
 const Empresa=preload("res://src/empresa.gd")
 const MODULOS=["pat","frota","produtos","fiscal_br","caixa","trafego","cia"]
-const AUTO5="user://carreira061.sav"
-const MANUAL5="user://manual061.sav"
+const AUTO5="user://carreira062.sav"
+const MANUAL5="user://manual062.sav"
 const AUTO4="user://carreira04.sav"
 const MANUAL4="user://manual04.sav"
 const AUTO="user://turno02.sav"
@@ -39,6 +39,8 @@ static func gravar(e:Empresa,path:String)->bool:
 
 static func existente(path:String)->String:
 	if FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak"):return path
+	var anterior61:String={AUTO5:"user://carreira061.sav",MANUAL5:"user://manual061.sav"}.get(path,path)
+	if FileAccess.file_exists(anterior61) or FileAccess.file_exists(anterior61+".bak"):return anterior61
 	var anterior60:String={AUTO5:"user://carreira060.sav",MANUAL5:"user://manual060.sav"}.get(path,path)
 	if FileAccess.file_exists(anterior60) or FileAccess.file_exists(anterior60+".bak"):return anterior60
 	var anterior54:String={AUTO5:"user://carreira054.sav",MANUAL5:"user://manual054.sav"}.get(path,path)
@@ -93,6 +95,8 @@ static func carregar(path:String)->Empresa:
 				while u.equip.size()<e.cia.cfg.itens.size():u.equip.append(0)
 				e.cia.Estrutura.migrar(u,i)
 			if not estado.cia.has("regional"):e.cia.automatico=true
+			if not e.cia.perfil.get("ensaio61",false):e.cia.P62.imoveis(e.mapa)
+			e.cia.P62.migrar(e)
 			e.cia.regionalizar(e)
 			for id in e.cia.ativos:
 				var c=e.cia.ofertas[id]

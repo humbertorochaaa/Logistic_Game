@@ -4,6 +4,7 @@ const Geo=preload("res://src/geografia61.gd")
 var geo
 const LOCAL = "res://data/baixada.json"
 const SEMENTE = 3548500
+var ramais:={}
 var regiao:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/regiao.json"))
 var trajetos:={}
 var territorios:=[]
@@ -141,6 +142,15 @@ func caminho(origem:int,destino:int,pesado:=false) -> Array:
 	return resultado
 
 func viagem(e,a:int,b:int,tipo:int,perigosa:=false)->Array:
+	if a in ramais or b in ramais:
+		var na:int=ramais.get(a,a)
+		var nb:int=ramais.get(b,b)
+		var caminho62:Array=viagem(e,na,nb,tipo,perigosa) if na!=nb else []
+		if na!=nb and not caminho62:return []
+		caminho62=caminho62.duplicate()
+		if a!=na:caminho62.push_front(conector62(a,na))
+		if b!=nb:caminho62.append(conector62(nb,b))
+		return caminho62
 	var perfil:=Geo.perfil(tipo,preload("res://src/turno53.gd").hora(e),Geo.data(e),perigosa)
 	if geo.info:
 		if perfil=="leve" and e.cia.guia5.get("balsa61",false):
@@ -148,6 +158,9 @@ func viagem(e,a:int,b:int,tipo:int,perigosa:=false)->Array:
 			if opcional:return opcional
 		return geo.rota(a,b,perfil)
 	return caminho(a,b,perfil=="terra")
+
+func conector62(a:int,b:int)->Array:
+	return [a,b,nos[a].distance_to(nos[b])/1000.0,"Acesso simulado",20,PackedVector2Array([nos[a],nos[b]]),0,4,0.0]
 
 func distancia(via:Array) -> float:
 	var km:=0.0

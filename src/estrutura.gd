@@ -18,6 +18,7 @@ static func requisito(e,i:int,k:int)->String:
 	var u=e.pat.unidades[i]
 	var n:int=u.get("andares",0)
 	var area:int=e.mapa.cd[i].area
+	if e.cia.P62.ativo(e.cia) and e.cia.nivel<[14,21,25,21][k]:return "Nível %d necessário"%[14,21,25,21][k]
 	if u.has("obra"):return "Obra em curso"
 	if not u.propria:return "Compre o imóvel para construir"
 	if k==0 and n:return "Apenas no primeiro andar"
@@ -77,7 +78,7 @@ static func remanejar(e,i:int,j:int,tipo:String,n:int)->bool:
 	if tipo=="item":
 		var piso=destino.duplicate()
 		piso.vista=0
-		r.c=PL.livre(piso,j,v.k)
+		r.c=PL.livre(piso,j,v.k,v.get("r",0))
 		if r.c==PL.AUTO or not e.cia.Patio.acesso(piso,v.k,r.c,-1):return false
 	var custo:=ceili(45+r.km*3)
 	e.caixa.contexto={"unidade":i}
@@ -98,6 +99,7 @@ static func remanejar(e,i:int,j:int,tipo:String,n:int)->bool:
 static func ajustar(e,u,k:int,sinal:int):
 	var item=e.cia.cfg.itens[k]
 	u.equip[k]+=sinal
+	u.linha62=PL.linha(u)
 	u.valor+=sinal*int(item[1])
 	u.energia+=sinal*roundi(item[3]*e.cia.cfg.economia.energia)
 	u.manut+=sinal*int(item[4])

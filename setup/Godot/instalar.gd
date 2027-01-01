@@ -1,7 +1,7 @@
 extends Control
 ## Instalador por usuário. Nenhuma alteração em jogos salvos ou em arquivos de terceiros.
 const JOGO="LogisticsEmpire.exe"
-const NOME="LogisticsEmpire-0.6.1"
+const NOME="LogisticsEmpire-0.6.2"
 const OURO=Color("#ffc04d")
 const VERDE=Color("#6ee4c0")
 const BRANCO=Color("#f2f5ed")
@@ -66,12 +66,12 @@ func _ready():
 	icone.position=Vector2(32,31)
 	add_child(icone)
 	texto("LOGISTICS EMPIRE",116,30,555,38,26,BRANCO)
-	texto("BAIXADA SANTISTA     /     VERSÃO 0.6.1     /     WINDOWS x64",117,69,564,28,14,VERDE)
+	texto("BAIXADA SANTISTA     /     VERSÃO 0.6.2     /     WINDOWS x64",117,69,564,28,14,VERDE)
 	texto("Instalar para este usuário",37,126,644,44,27,BRANCO)
 	texto(pasta,38,179,646,65,16,Color("#b4cbd4"))
 	atalho=CheckBox.new()
 	atalho.position=Vector2(34,242)
-	atalho.text="Criar atalho Logistics Empire 0.6.1 na área de trabalho"
+	atalho.text="Criar atalho Logistics Empire 0.6.2 na área de trabalho"
 	add_child(atalho)
 	mensagem=texto("Inclui o jogo e os manuais. A instalação mantém as partidas salvas e a versão anterior.",38,292,640,68,16,VERDE)
 	fechar=botao("Fechar",36,183,false)
@@ -125,11 +125,11 @@ func executar():
 		mensagem.text=msg
 		return
 	terminou=true
-	mensagem.text="Versão 0.6.1 instalada. Use Abrir jogo para entrar no menu de carreira."
+	mensagem.text="Versão 0.6.2 instalada. Use Abrir jogo para entrar no menu de carreira."
 	if atalho.button_pressed:
 		var script="""$ErrorActionPreference='Stop'
-$base=Join-Path $env:LOCALAPPDATA 'Programs\\LogisticsEmpire-0.6.1'
-$link=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Logistics Empire 0.6.1.lnk'
+$base=Join-Path $env:LOCALAPPDATA 'Programs\\LogisticsEmpire-0.6.2'
+$link=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Logistics Empire 0.6.2.lnk'
 if (!(Test-Path -LiteralPath $link)) {
  $shell=New-Object -ComObject WScript.Shell
  $lnk=$shell.CreateShortcut($link)
@@ -139,5 +139,5 @@ if (!(Test-Path -LiteralPath $link)) {
 }"""
 		if OS.execute("powershell.exe",["-NoProfile","-NonInteractive","-WindowStyle","Hidden","-Command",script])!=0:mensagem.text="Jogo instalado. O Windows não criou o atalho."
 	atalho.disabled=true
-	instalar.text="Abrir jogo 0.6.1"
+	instalar.text="Abrir jogo 0.6.2"
 

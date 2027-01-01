@@ -6,7 +6,7 @@ func _initialize():
 	var contexto={"dono":"Adriana","cor":3,"logo":1,"codigo":"TESTE","nome":"Distribuição na Baixada Ltda.","cidade":"Santos","fantasia":"Do Cais"}
 	if versao=="0.5.1":
 		var e=load("res://src/empresa.gd").new()
-		e.cia.iniciar(e,contexto,125000)
+		e.cia.iniciar_base(e,contexto,125000)
 		assert(e.cia.adquirir(e,0,false))
 		for k in [0,10,11,16,17]:assert(e.instalar(0,k))
 		e.cia.contratar(e,0,0)

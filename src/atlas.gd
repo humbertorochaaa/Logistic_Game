@@ -149,7 +149,7 @@ func _draw():
 		nome(p[0],proj(m.xy(p[1],p[2]))-Vector2(23,0),Color("#e8f5e9"))
 	for i in m.cd.size():
 		var g:Dictionary=m.cd[i]
-		if g.no==-1:continue
+		if g.no==-1 or (i>=14 and fator<0.055 and i!=realce52 and i not in op.pat.unidades):continue
 		var q:=proj(m.nos[g.no])
 		draw_circle(q,8,noite)
 		draw_rect(Rect2(q-Vector2(4,4),Vector2(8,8)),verde if i in op.pat.unidades else Color("#d5a570"))

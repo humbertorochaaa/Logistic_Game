@@ -1,5 +1,6 @@
 extends RefCounted
 ## A carteira é serializada junto com os módulos de Empresa. Nenhum nó gráfico.
+const P62=preload("res://src/progresso62.gd")
 const Mercado=preload("res://src/mercado.gd")
 const Ordem=preload("res://src/ordem.gd")
 const Patio=preload("res://src/patio.gd")
@@ -30,9 +31,17 @@ var retiradas:=[]
 var substituindo:=-1
 
 func iniciar(e,p:Dictionary,capital:int,guia:=true):
+	iniciar_base(e,p,capital,guia,true)
+
+func iniciar_base(e,p:Dictionary,capital:int,guia:=true,nova:=false):
 	if not perfil.is_empty() or capital<=0:return
 	perfil=p.duplicate(true)
 	perfil.capital=capital
+	if nova:
+		P62.iniciar(self)
+		P62.imoveis(e.mapa)
+		automatico=false
+	else:perfil.ensaio61=true
 	perfil.merge({"nome":p.get("fantasia","Transportadora"),"codigo":"FIC-001","fantasia":"Transportadora","secundaria":1})
 	tutorial=guia
 	e.pat.unidades.clear()
@@ -65,6 +74,11 @@ func adquirir(e,i:int,compra:bool)->bool:
 	if i<0 or i>=e.mapa.cd.size():return false
 	var g=e.mapa.cd[i]
 	e.caixa.contexto={"unidade":i}
+	if P62.ativo(self):
+		var liberar:=maxi(P62.predio(g),10 if compra else 1)
+		if i not in e.pat.unidades and e.pat.unidades.size()>0:liberar=maxi(liberar,[1,31,37,42,47,49,50][mini(6,e.pat.unidades.size())])
+		if not P62.exigir(e,liberar,g.id):return false
+		if not e.pat.unidades and e.saldo-g.aluguel<5200:e.avisar("Reserve R$ 5.200 para montar a operação");return false
 	if g.bloqueado or g.no<0 or g.status=="Ocupado":return false
 	if i in e.pat.unidades:
 		if e.pat.unidades[i].propria or not compra:return false
@@ -78,6 +92,7 @@ func adquirir(e,i:int,compra:bool)->bool:
 		u.ativo=""
 		u.preferencia=-1
 		u.reserva=""
+		if P62.ativo(self):u.escala62=0;u.manual=true
 		u.energia=0
 		u.manut=0
 		e.pat.unidades[i]=u
@@ -90,7 +105,7 @@ func adquirir(e,i:int,compra:bool)->bool:
 func capacidade(u)->int:
 	return int(u.equip[1]*cfg.itens[1][2]+u.equip[11]*cfg.itens[11][2])
 func livre(u)->bool:return u.ativo=="" and u.reserva==""
-func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
+func comercial(e,i:int,k:int,c:Vector2i,j:=-1,r:=0)->bool:
 	var u=e.pat.unidades[i]
 	e.caixa.contexto={"unidade":i}
 	if not livre(u) and (j>=0 or k<0 or u.reserva!="" or Patio.servicos(self,i).any(func(ct):return ct.fase!="Regularização")):
@@ -108,8 +123,11 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 	var custo:=0
 	if k>=0:
 		var item=cfg.itens[k]
-		if k==8 and (not u.propria or (eq[8]+1)*20>e.mapa.cd[i].expansao):
-			e.avisar("Ampliação exige imóvel próprio com terreno livre")
+		if P62.ativo(self):
+			if not P62.exigir(e,8 if k==11 and eq[11]>0 else P62.ITENS[k],item[0]):return false
+			if k==0 and eq[0]>=e.mapa.cd[i].get('docas',3):e.avisar("Sem abertura livre na fachada");return false
+		if k==8 and (u.has("ampliando") or j>=0 or u.get("vista",0)>0 or (eq[8]+1)*20>e.mapa.cd[i].expansao):
+			e.avisar("Aguarde a obra e confira o terreno livre no térreo")
 			return false
 		if k==0 and eq[0]>=3:
 			e.avisar("Limite de três docas por fachada")
@@ -120,15 +138,15 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 		if not u.get("vista",0) and not Patio.acesso(u,k,c,j):
 			e.avisar("Deixe um corredor livre entre o estoque e a baia")
 			return false
-		if k!=8 and not e.Planta.cabe(u,i,k,c,j):
+		if k!=8 and (not e.Planta.cabe(u,i,k,c,j,r) or not e.Planta.corredores(u,k,c,j,r)):
 			e.avisar("Posição indisponível • doca na borda da rua")
 			return false
 		custo=int(item[1])
 		eq[k]+=1
 	for n in eq.size():
-		var r=int(cfg.itens[n][5])
-		if eq[n] and r>=0 and eq[r]==0:
-			e.avisar(cfg.itens[n][0]+" exige "+cfg.itens[r][0])
+		var req62=int(cfg.itens[n][5])
+		if eq[n] and req62>=0 and eq[req62]==0:
+			e.avisar(cfg.itens[n][0]+" exige "+cfg.itens[req62][0])
 			return false
 	if capacidade({"equip":eq})<u.volume.size():
 		e.avisar("O estoque ainda ocupa esse espaço")
@@ -145,8 +163,12 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 		u.valor+=custo
 		if k!=8:
 			u.serial=u.get("serial",0)+1
-			u.planta.append({"andar":u.get("vista",0),"unidade":i,"k":k,"c":c,"serie":"%d-%03d"%[i,u.serial],"estado":100.0})
+			u.planta.append({"r":r,"andar":u.get("vista",0),"unidade":i,"k":k,"c":c,"serie":"%d-%03d"%[i,u.serial],"estado":100.0})
+	if k==8:
+		u.anexos=eq[8]-1
+		u.ampliando=e.tempo+6.0
 	u.equip=eq
+	u.linha62=e.Planta.linha(u)
 	if u.has("interditadas"):
 		for chave in u.interditadas.keys():
 			if not Patio.locais(e,i).any(func(d):return d.x==chave):u.interditadas.erase(chave)
@@ -165,27 +187,40 @@ func pessoal(e,i:int,cargo:int)->int:
 
 func contratar(e,i:int,k:int):
 	e.caixa.contexto={"unidade":i}
+	if not P62.exigir(e,P62.CARGOS[k],e.pat.CARGOS[k]):return
+	if k==0 and P62.ativo(self) and pessoal(e,i,0)>=1+int(nivel>=2)+int(nivel>=20)+int(nivel>=38):e.avisar("Limite de auxiliares do porte atual");return
 	if not i in e.pat.unidades or not e.despesas("Admissão",int(e.pat.SALARIOS[k]*0.1)):return
 	e.pat.contratar(k)
 	e.pat.equipe.back().unidade=i
+	if P62.ativo(self):P62.escala(e,i,e.pat.unidades[i].get("escala62",0))
 	e.avisar("Contratação • "+e.pat.CARGOS[k])
 
 func pesado(e,i:int)->bool:
 	var u=e.pat.unidades[i]
-	return e.mapa.cd[i].acesso=="Médio" and u.equip[0]>0 and u.equip[6]>0 and (u.equip[8]>0 or e.mapa.cd[i].area>=600)
+	return e.mapa.cd[i].acesso=="Médio" and u.equip[0]>0 and u.equip[6]>0 and (u.get('anexos',u.equip[8])>0 or e.mapa.cd[i].area>=600 or not P62.ativo(self) and u.equip[8]>0)
 
-func comprar_veiculo(e,i:int,k:int,fin:=false):
+func comprar_veiculo(e,i:int,k:int,fin:=false,locar:=false):
 	if not i in e.pat.unidades:return
+	if not P62.exigir(e,maxi(P62.VEICULOS[k],11 if fin else 1),"veículo"):return
+	if locar and (k not in [0,1,2,7] or fin):return
 	var m=e.frota.MODELOS[k]
 	if not Patio.V.acesso(e,i,k):
 		e.avisar("Acesso incompatível com o veículo")
 		return
 	var entrada:int=roundi(m[1]*0.3) if fin else m[1]
+	if locar:entrada=ceili(m[1]*0.08)
 	e.caixa.contexto={"unidade":i,"veiculo":e.frota.carros.size()}
 	if not e.despesas(m[0],entrada,false):return
 	e.caixa.contexto={"unidade":i}
 	e.frota.comprar(k,e.caixa.dia,roundi((m[1]-entrada)*1.12))
 	e.frota.carros.back().unidade=i
+	if locar:
+		var carro=e.frota.carros.back()
+		carro.propriedade="Alugado"
+		carro.divida=0
+		carro.meses=0
+		carro.locacao=entrada
+		carro.proximo=e.caixa.dia+30
 	e.avisar("Veículo vinculado • "+m[0])
 	vitrine(e)
 
@@ -249,6 +284,7 @@ func passo(e):
 	if int(e.tempo/e.caixa.DIA)>e.caixa.dia:
 		e.caixa.avancar(e.fiscal_br,e.pat,e.frota,e.mapa)
 		e.pat.atualizar(e.caixa.dia)
+		if P62.ativo(self):P62.Risco.atualizar(e)
 		Mercado.rodada(self,e)
 	if not retiradas.is_empty():
 		for registro in retiradas.duplicate():
@@ -259,10 +295,22 @@ func passo(e):
 				e.produtos.finalizar(id,e.tempo)
 			retiradas.erase(registro)
 	Estrutura.passo(e)
+	for i in e.pat.unidades:
+		var predio=e.pat.unidades[i]
+		if predio.has("ampliando") and e.tempo>=predio.ampliando:
+			predio.anexos=int(predio.equip[8])
+			predio.erase("ampliando")
+			e.avisar(e.mapa.cd[i].id+" • +20 m² disponíveis para instalação")
 	Patio.despachar(self,e)
 	var fila:=ativos.duplicate()
 	if fila.size()>1:fila.sort_custom(func(a,b):return Patio.ordenar(ofertas[a],ofertas[b]))
-	for id in fila:Ordem.passo(self,e,ofertas[id],e.PASSO)
+	for id in fila:
+		var c=ofertas[id]
+		if P62.aberto(e,c.unidade) or c.fase in ["Guarda","Em rota","Retorno","Entrega","A caminho do galpão","Conciliação","Retirada em trânsito","Devolvendo ao cliente"] or not c.has("min62"):
+			Ordem.passo(self,e,c,e.PASSO)
+		else:
+			c.prazo+=e.PASSO
+			c.bloqueio="Aguarde a abertura do turno"
 	e.saldo=e.caixa.saldo
 	vitrine(e)
 
@@ -275,7 +323,7 @@ func valida(e)->bool:
 		if not ofertas.has(id):return false
 		var c=ofertas[id]
 		if c.estado=="Concluído":
-			if c.entregue!=c.q or c.xp<=0 or c.docs.is_empty():return false
+			if c.entregue!=c.q or (c.xp<=0 and c.modo!=6) or c.docs.is_empty():return false
 			total+=c.xp
 			n+=1
 		elif c.xp!=0:return false

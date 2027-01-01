@@ -19,7 +19,7 @@ func ok(cond,nome):
 
 func novo():
 	var e=Op.new()
-	e.cia.iniciar(e,{"cidade":"Santos","logo":0,"cor":0,"fantasia":"Ensaios 05"},500000)
+	e.cia.iniciar_base(e,{"cidade":"Santos","logo":0,"cor":0,"fantasia":"Ensaios 05"},500000)
 	e.cia.automatico=true
 	return e
 func unidade(e,i,t:int,n:=1,docas:=1):

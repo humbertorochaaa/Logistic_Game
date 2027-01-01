@@ -105,10 +105,10 @@ func proxima_unidade(dir:int):
 	chaves.sort()
 	visitar(chaves[posmod(chaves.find(unidade)+dir,chaves.size())])
 
-func instalar(i:int,k:int,cel:=Planta.AUTO)->bool:
+func instalar(i:int,k:int,cel:=Planta.AUTO,r:=0)->bool:
 	if not cia.perfil.is_empty():
-		if cel==Planta.AUTO:cel=Planta.livre(pat.unidades[i],i,k)
-		return cia.comercial(self,i,k,cel,cia.substituindo)
+		if cel==Planta.AUTO:cel=Planta.livre(pat.unidades[i],i,k,r)
+		return cia.comercial(self,i,k,cel,cia.substituindo,r)
 	if i not in pat.unidades or k<0 or k>=Pat.ITENS.size():return false
 	if not pat.limite(mapa.cd[i],i,k):
 		avisar("Limite de área ou de instalações atingido")
@@ -128,11 +128,12 @@ func instalar(i:int,k:int,cel:=Planta.AUTO)->bool:
 	avisar(Pat.ITENS[k]+" • instalação concluída")
 	return true
 
-func reposicionar(j:int,c:Vector2i)->bool:
+func reposicionar(j:int,c:Vector2i,r:=-1)->bool:
 	var u:Dictionary=pat.unidades[unidade]
 	if not cia.perfil.is_empty() and (not cia.livre(u) or cia.Estrutura.reservada(self,unidade)):return false
 	if j<0 or j>=u.planta.size():return false
-	if not Planta.cabe(u,unidade,u.planta[j].k,c,j):
+	if r<0:r=u.planta[j].get("r",0)
+	if not Planta.cabe(u,unidade,u.planta[j].k,c,j,r) or (cia.perfil and not Planta.corredores(u,u.planta[j].k,c,j,r)):
 		avisar("Posição indisponível")
 		return false
 	if u.planta[j].get("andar",0)!=u.get("vista",0):return false
@@ -140,6 +141,8 @@ func reposicionar(j:int,c:Vector2i)->bool:
 		avisar("Acesso bloqueado • preserve o corredor da baia")
 		return false
 	u.planta[j].c=c
+	u.planta[j].r=r
+	u.linha62=Planta.linha(u)
 	avisar("Item reposicionado")
 	return true
 

@@ -99,6 +99,7 @@ func painel(h):
 	h.txt("Acumulado da empresa. A provisão do mês é uma estimativa. O débito ocorre no fechamento.",x,y+471,15,h.NEVE)
 	h.b("pagar","Quitar pendências",0,493,215,false,c.debitos()==0)
 	h.b("parcela","Negociar em 6 dias",225,493,225,false,c.debitos()==0 or c.parcelas>0)
+	if e.cia.P62.ativo(e.cia):h.b("extrato62","Por cliente ou modalidade",462,493,305)
 	h.b("finultima","Ver última rota",780,493,268,true,not e.cia.boletins)
 func extrato(h):
 	var dados:=linhas(h.op)

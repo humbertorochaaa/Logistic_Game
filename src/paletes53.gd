@@ -26,7 +26,7 @@ static func capacidade(c,m,t:int)->int:
 		total-=1
 	return total
 static func caminho(u,inicio:Vector2i,fim:Vector2i)->Array:
-	if not P.PISO.has_point(inicio) or not P.PISO.has_point(fim):return []
+	if not P.piso(u,inicio) or not P.piso(u,fim):return []
 	var fila:=[inicio]
 	var anterior:={inicio:inicio}
 	while fila:
@@ -39,7 +39,7 @@ static func caminho(u,inicio:Vector2i,fim:Vector2i)->Array:
 			return rota
 		for passo in [Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP]:
 			var viz:Vector2i=cel+passo
-			if viz in anterior or not P.PISO.has_point(viz):continue
+			if viz in anterior or not P.piso(u,viz):continue
 			var j:=P.indice(u,viz)
 			if j>=0 and viz!=fim and u.planta[j].k not in [16,17]:continue
 			fila.append(viz)

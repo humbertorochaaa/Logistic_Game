@@ -12,11 +12,11 @@ func ok(cond,msg):
 func _initialize():
 	var e=Op.new()
 	var s=e.cia
-	s.iniciar(e,{"cidade":"Santos"},500000)
+	s.iniciar_base(e,{"cidade":"Santos"},500000)
 	s.automatico=true
 	for i in [0,2]:
 		ok(s.adquirir(e,i,true),"imóvel")
-		for item in [[0,2,5],[1,0,0],[1,2,0],[1,4,0],[1,6,0],[6,7,2],[5,7,3],[7,7,4],[3,0,3],[12,1,3],[10,4,1],[2,6,1],[14,4,2],[16,0,1],[17,3,4]]:
+		for item in [[0,2,5],[1,0,0],[1,2,0],[1,4,0],[1,6,0],[6,7,2],[5,7,3],[7,7,4],[3,0,3],[12,1,3],[10,4,3],[2,4,2],[14,5,4],[16,0,1],[17,3,4]]:
 			ok(e.instalar(i,item[0],Vector2i(item[1],item[2])),"instalar "+str(item[0]))
 		for n in [0,4,3,8,13]:s.contratar(e,i,n)
 		s.comprar_veiculo(e,i,3)

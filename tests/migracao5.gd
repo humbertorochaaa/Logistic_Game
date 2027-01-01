@@ -6,7 +6,7 @@ func _initialize():
 	var fases=["Carregando","Fechando","Em rota","Estacionando de volta","Conciliação"]
 	if versao=="0.5.0":
 		var e=load("res://src/empresa.gd").new()
-		e.cia.iniciar(e,{"nome":"Piloto","cidade":"Santos","logo":0,"cor":0,"fantasia":"Piloto"},125000)
+		e.cia.iniciar_base(e,{"nome":"Piloto","cidade":"Santos","logo":0,"cor":0,"fantasia":"Piloto"},125000)
 		assert(e.cia.adquirir(e,0,false))
 		assert(e.instalar(0,11))
 		e.cia.contratar(e,0,0)

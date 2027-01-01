@@ -15,7 +15,7 @@ try {
     $tpl = "$editor\editor_data\export_templates\4.8.stable"
     $dest = "$tpl\windows_release_x86_64.exe"
     $perfil = "$root\build\perfil"
-    New-Item -ItemType Directory -Path $tpl,"$perfil\LogisticsEmpire","$root\build\0.6.1" -Force | Out-Null
+    New-Item -ItemType Directory -Path $tpl,"$perfil\LogisticsEmpire","$root\build\0.6.2" -Force | Out-Null
     if (-not (Test-Path build\.gdignore)) { New-Item -Type File build\.gdignore | Out-Null }
     New-Item -Type File "$editor\_sc_" -Force | Out-Null
     $console = Split-Path -Leaf $Godot
@@ -61,7 +61,7 @@ try {
     Invoke-LogisticsGodot 'export' @('--export-release','Windows',"$area\LogisticsEmpire.exe")
     for ($tentativa = 1; $tentativa -le 8; $tentativa++) {
         try {
-            Copy-Item -LiteralPath "$area\LogisticsEmpire.exe" -Destination "$root\build\0.6.1\LogisticsEmpire.exe" -Force
+            Copy-Item -LiteralPath "$area\LogisticsEmpire.exe" -Destination "$root\build\0.6.2\LogisticsEmpire.exe" -Force
             break
         } catch [System.IO.IOException] {
             if ($tentativa -eq 8) { throw }
@@ -70,11 +70,11 @@ try {
     }
     Remove-Item -LiteralPath "$area\LogisticsEmpire.exe"
     Remove-Item -LiteralPath $area
-    $jogo = Start-Process -FilePath "$root\build\0.6.1\LogisticsEmpire.exe" -WorkingDirectory "$root\build\0.6.1" -WindowStyle Hidden -ArgumentList @('--log-file',"`"$root\build\real.log`"",'--','--verificar') -PassThru -Wait
+    $jogo = Start-Process -FilePath "$root\build\0.6.2\LogisticsEmpire.exe" -WorkingDirectory "$root\build\0.6.2" -WindowStyle Hidden -ArgumentList @('--log-file',"`"$root\build\real.log`"",'--','--verificar') -PassThru -Wait
     if ($jogo.ExitCode -ne 0 -or (Select-String -LiteralPath build\real.log -Pattern '^ERROR:|SCRIPT ERROR:')) { throw 'Erro ao testar a build' }
     if (-not (Select-String -LiteralPath build\real.log -Pattern 'CAPTURA Progressao')) {throw 'Verificação gráfica incompleta'}
     & .\setup\empacotar_04.ps1 -Godot "$editor\$console"
-    tar.exe -a -cf build\0.6.1\LogisticsEmpire_Godot.zip --exclude=setup/Godot/.godot --exclude=setup/Godot/pacote.bin --exclude=setup/Godot/resumo.txt .gitignore README.md project.godot export_presets.cfg inicio.tscn galpao.tscn gerar.ps1 art data src tests docs prototipo setup tools build/.gdignore
+    tar.exe -a -cf build\0.6.2\LogisticsEmpire_Godot.zip --exclude=setup/Godot/.godot --exclude=setup/Godot/pacote.bin --exclude=setup/Godot/resumo.txt .gitignore README.md project.godot export_presets.cfg inicio.tscn galpao.tscn gerar.ps1 art data src tests docs prototipo setup tools build/.gdignore
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao compactar os fontes' }
 } finally {
     $env:APPDATA = $roaming

@@ -45,6 +45,8 @@ func logar(nome:String,v:int):
 static func classificar(nome:String)->String:
 	for prefixo in ["Tributos","Aluguel","Operação","Financiamento","Combustível","Salários","FGTS","Manutenção","Seguros","Acordo","Multa","Admissão","Despacho","Armazenagem","Energia","Água","Internet"]:
 		if nome.begins_with(prefixo):return prefixo
+	if nome.begins_with("Seguro de cargas"):return "Seguros"
+	if nome.begins_with("Indenização"):return "Sinistros"
 	if nome.begins_with("Equipe"):return "Pessoal"
 	if nome.begins_with("A receber"):return "Provisão"
 	if nome.begins_with("Adiantamento ") or nome.begins_with("Estorno "):return "Adiantamentos"
@@ -138,6 +140,7 @@ func fechamento(fiscal,pat,frota,malha):
 		var custo:=roundi((g.custo+u.get("manut",u.valor*0.012)+u.get("energia",0))*uso)
 		var manut:=roundi(u.get("manut",0)*uso)
 		pagar("Operação "+g.id,custo-manut,true,true)
+		if u.get("adicional62",0):pagar("Energia e adicional de turno "+g.id,roundi(u.adicional62*uso),true,true)
 		pagar("Manutenção "+g.id,manut,true,true)
 	for v in frota.carros:
 		if v.get("propriedade","Próprio")!="Próprio":continue

@@ -124,7 +124,7 @@ func cabecalho() -> void:
 	draw_arc(relogio,12,0,TAU,32,MENTA,2.2,true)
 	risco(x+32,54,x+32,46,MENTA)
 	risco(x+32,54,x+38,57,MENTA)
-	txt(op.caixa.data().left(5),x+57,45,12,NEVE)
+	txt(op.caixa.data().left(5)+(" • N" if posmod(int(minutos/60.0),24) in [19,20,21,22,23,0,1,2,3,4,5] else " • D"),x+54,45,12,NEVE)
 	txt("%02d:%02d"%[int(minutos/60.0)%24,minutos%60],x+57,70,21)
 	risco(x+136,34,x+136,74,BORDA,1)
 	var c := botao("pausa",Rect2(x+150,34,43,40),"",pausado)
@@ -220,7 +220,7 @@ func gaveta() -> void:
 		for i in itens.size():
 			txt(itens[i][0],x+22,y+190+i*32,15,MENTA)
 			txt(itens[i][1],x+177,y+190+i*32,15,CLARO,false)
-		txt("Salvamento automático   •   v0.6.1",x+22,y+476,14,NEVE)
+		txt("Salvamento automático   •   v0.6.2",x+22,y+476,14,NEVE)
 		botao("licenca",Rect2(x+267,y+451,107,38),"Licenças",false,14)
 
 func _draw() -> void:

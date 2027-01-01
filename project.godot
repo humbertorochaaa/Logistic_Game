@@ -2,8 +2,8 @@
 config_version=5
 
 [application]
-config/name="Logistics Empire - Carreira 0.6.1"
-config/version="0.6.1"
+config/name="Logistics Empire - Carreira 0.6.2"
+config/version="0.6.2"
 run/main_scene="res://inicio.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://art/icone.png"

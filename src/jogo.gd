@@ -38,6 +38,7 @@ func automatico()->String:
 
 func cadastro():
 	restaurar(Op.new())
+	op.cia.cfg.capital=[10500,13500,16000,18500]
 	mapa.visible=false
 	hud.menu="Fundação"
 	hud.copia=Save.disponivel(Save.MANUAL5)
@@ -117,7 +118,9 @@ func _process(delta:float) -> void:
 	if teste or hud.menu=="Fundação": return
 	if hud.pausado and hud.carreira():hud.queue_redraw()
 	if not hud.pausado:
-		saldo_tempo += minf(delta,0.10)*(120 if acelerar>0 else hud.velocidade)
+		var razao:=1.0
+		if op.cia.P62.ativo(op.cia):razao=op.cia.P62.ritmo(op.cia,1)
+		saldo_tempo += minf(delta,0.25)*(120 if acelerar>0 else hud.velocidade*razao)
 		while saldo_tempo>=Op.PASSO:
 			op.passo()
 			saldo_tempo -= Op.PASSO
@@ -145,6 +148,10 @@ func _process(delta:float) -> void:
 
 func _input(e: InputEvent) -> void:
 	if hud.seletor_png.visible or hud.consulta52.visible or hud.creditos.visible:return
+	if hud.menu=="Loja" and e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_Q,KEY_E,KEY_R]:
+		mapa.girar(-1 if e.keycode==KEY_Q else 1)
+		hud.queue_redraw()
+		return
 	if hud.menu=="Mapa" and hud.atlas.busca and e is InputEventKey and e.pressed:
 		hud.atlas.tecla61(e,hud)
 		return
@@ -201,6 +208,7 @@ func _input(e: InputEvent) -> void:
 			KEY_L: hud.acao("loja")
 			KEY_TAB:
 				if hud.menu in ["","Loja"]:hud.acao("filial-" if e.shift_pressed else "filial+")
+			KEY_F6: hud.acao("adiantar62")
 			KEY_F5: comando("salvar")
 			KEY_F9: comando("carregar")
 			KEY_F1: hud.acao("ajuda")
@@ -221,7 +229,7 @@ func verificar() -> void:
 			get_tree().quit(1)
 			return
 		print("Atlas offline OK")
-	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.6.1")
+	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.6.2")
 	await get_tree().process_frame
 	for cena in ["Terminal","Detalhes","Gestao","Mapa","Retorno","Mensal","Curva","Avenida","Vazia","Loja","Filial","Nautica","Centro","Fundacao","Rede","Primeiro","Equipar","Contratos","Carga","Percurso","Resultado","Progressao"]:
 		match cena:
@@ -275,36 +283,26 @@ func verificar() -> void:
 				hud.acao("comprar")
 			"Fundacao":cadastro()
 			"Rede":hud.acao("fundar")
-			"Primeiro":hud.acao("catalogo");hud.acao("comprar4")
+			"Primeiro":hud.acao("catalogo");hud.acao("im4_14");hud.acao("alugar4")
 			"Equipar":
 				hud.acao("loja")
-				op.instalar(0,11,Vector2i(2,0))
-				for k in [10,16,17,0]:op.instalar(0,k)
-				op.instalar(0,2,Vector2i(3,3))
-				for k in [5,7]:op.instalar(0,k)
-				hud.acao("peca1")
-				mapa.cursor=Vector2i(5,0)
+				for a in [[0,3,5],[11,0,0],[10,0,1],[16,1,2],[5,7,0]]:op.instalar(14,a[0],Vector2i(a[1],a[2]))
 			"Contratos":
 				hud.acao("sec3")
 				hud.acao("admitir4_0")
-				hud.acao("admitir4_4")
-				hud.acao("admitir4_8")
-				hud.acao("avista1")
 				hud.acao("sec5")
-				hud.alvo4="CT-00011"
-			"Carga":
-				hud.acao("aceitar4")
-				op.cia.contratar(op,0,13)
-				for j in 16000:
-					op.passo()
-					if op.frota.status=="Carregando" and op.frota.carga.size()>=4:break
+				hud.alvo4=op.cia.ofertas.values().filter(func(v):return v.modo==1 and v.nivel==1)[0].id
+			"Carga":hud.acao("aceitar4")
 			"Percurso":
-				for j in 16000:
+				for j in 26000:
 					op.passo()
-					if op.frota.status=="Em rota" and op.frota.km>0.7:break
+					if not op.cia.ativos:break
+					var c=op.cia.ofertas[op.cia.ativos[0]]
+					if c.fase=="Documentação":hud.acao("agir")
+					if c.fase=="Retirada em trânsito":break
 				hud.acao("vermapa")
 			"Resultado":
-				for j in 28000:
+				for j in 44000:
 					op.passo()
 					if not op.cia.ativos:break
 				hud.acao("sec5")

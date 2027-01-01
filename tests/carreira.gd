@@ -13,7 +13,7 @@ func ok(v,t):
 		falhas+=1
 func criar(capital:=125000):
 	var e=Op.new()
-	e.cia.iniciar(e,perfil,capital)
+	e.cia.iniciar_base(e,perfil,capital)
 	ok(e.unidade==-1 and e.pat.unidades.is_empty() and e.pat.equipe.is_empty() and e.frota.carros.is_empty() and e.produtos.itens.is_empty() and not e.cia.ativos,"fundação")
 	ok(e.cia.adquirir(e,0,true),"compra")
 	ok(not e.pat.unidades[0].planta and not e.pat.unidades[0].volume,"estrutura vazia")

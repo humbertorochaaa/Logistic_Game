@@ -4,6 +4,7 @@ const T=preload("res://src/turno53.gd")
 const V=preload("res://src/veiculos53.gd")
 const Patio=preload("res://src/patio.gd")
 ## Máquina de estados com um manifesto próprio por unidade.
+const Risco=preload("res://src/risco62.gd")
 const Mercado=preload("res://src/mercado.gd")
 static func aceitar(s,e,id:String)->bool:
 	if id not in s.ofertas or id in s.encerrados:return false
@@ -20,6 +21,7 @@ static func aceitar(s,e,id:String)->bool:
 		e.despesas(par[0],plano[par[1]])
 	e.caixa.contexto={"unidade":e.unidade}
 	c.merge(plano,true)
+	if c.has('min62'):c.police62=Risco.vigente(e)
 	c.motorista=-1 if c.arm else Patio.empregado(e,c.unidade,V.condutor(e.frota.carros[c.veiculo].tipo),"motorista")
 	c.mao_id=-1
 	c.rodado=0.0
@@ -29,7 +31,7 @@ static func aceitar(s,e,id:String)->bool:
 	var u=e.pat.unidades[c.unidade]
 	u.ativo=id
 	if c.outra>=0:e.pat.unidades[c.outra].reserva=id
-	c.ritmo=1.0+0.08*s.pessoal(e,c.unidade,5)+0.06*s.pessoal(e,c.unidade,6)+0.15*u.equip[16]+0.12*u.equip[17]+0.05*u.equip[4]+0.03*u.equip[13]+0.05*u.equip[5]+0.2*u.equip[2]+0.2*u.equip[14]+0.12*u.equip[10]+0.1*s.pessoal(e,c.unidade,1)+(0.25 if u.equip[3] and s.pessoal(e,c.unidade,3) else 0.0)
+	c.ritmo=1.0+0.08*s.pessoal(e,c.unidade,5)+0.06*s.pessoal(e,c.unidade,6)+0.15*u.equip[16]+0.12*u.equip[17]+0.05*u.equip[4]+0.03*u.equip[13]+0.05*u.equip[5]+0.2*u.get('linha62',0)+0.2*u.equip[14]+0.12*u.equip[10]+0.1*s.pessoal(e,c.unidade,1)+(0.25 if u.equip[3] and s.pessoal(e,c.unidade,3) else 0.0)
 	iniciar_fluxo(e,c)
 	s.ativos.append(id)
 	s.vitrine(e)
@@ -72,6 +74,13 @@ static func volume(s,e,c)->int:
 	v.dim=c.get("dim",Vector3(0.32,0.4,0.25))
 	v.contrato=c.id
 	v.fragil=c.get("fragil",false)
+	if c.get("paradas62",[]):
+		var stop=c.paradas62[c.q-1-c.ids.size()]
+		v.destino=stop.endereco
+		v.cidade=stop.cidade
+		v.destinatario="Cliente fictício %04d"%id
+		v.declarado=c.declarado
+		v.prazo=c.inicio+c.prazo
 	c.ids.append(id)
 	return id
 
@@ -230,6 +239,7 @@ static func passo(s,e,c,dt:float):
 			for p in c.paletes:
 				p.filme=true
 				p.estado="Conferido"
+			if c.has("min62"):e.cia.P62.enderecar(e,u)
 			T.conta(e,c.conferente)
 			c.conferente=-1
 			fase(c,"Mover paletes")
@@ -260,16 +270,57 @@ static func passo(s,e,c,dt:float):
 					c.validacoes[c.etapa]={"fiscal":c.get("emissor",-1),"hora":e.tempo,"placa":c.placa}
 				fase(c,"Aguardando saída")
 		"Guarda":
-			if c.guardado and documentos(e,c) and c.conferidos.size()==c.q and c.t>minf(c.prazo*0.68,35.0 if c.nivel==1 else 180.0):
+			if c.guardado and documentos(e,c) and c.conferidos.size()==c.q and c.t>=c.get('guarda62',minf(c.prazo*0.68,35.0 if c.nivel==1 else 180.0)):
 				for id in c.ids:
 					if id not in u.volume:return
 				c.guarda_ok=true
+				if c.has('guarda62'):
+					retirada(e,c)
+					return
 				for id in c.ids:c.recibos[id]=e.tempo
 				for id in c.ids:
 					u.volume.erase(id)
 					e.produtos.finalizar(id,e.tempo)
 				c.entregue=c.q
 				fase(c,"Conciliação")
+		"Retirada em trânsito","Devolvendo ao cliente":
+			var r=c.remessa
+			var ida:bool=c.fase=="Retirada em trânsito"
+			var via=r.via if ida else r.saida
+			if not via:return
+			r.km=minf(e.mapa.distancia(via),r.km+dt*0.30)
+			c.posicao=e.mapa.posicao(via,r.km)
+			if r.km<e.mapa.distancia(via):return
+			if ida:
+				r.chegou=true
+				fase(c,"Fila")
+			elif c.posicao.distance_to(e.mapa.nos[r.origem])<0.01 and c.carga.size()==r.ids.size():
+				for id in r.ids:
+					if id in c.recibos or not c.carga.any(func(p):return p.id==id):return
+				for id in r.ids:
+					e.produtos.finalizar(id,e.tempo)
+					c.recibos[id]=e.tempo
+					c.entregue+=1
+				c.carga.clear()
+				if c.entregue<c.q:retirada(e,c)
+				else:
+					c.externo=false
+					c.retirando=false
+					c.retirada_ok=true
+					fase(c,"Conciliação")
+		"Separando retirada":
+			if c.t<0.7/c.ritmo or not posto(e,c):return
+			var r=c.remessa
+			var id:int=r.ids[c.carga.size()]
+			if id not in u.volume or id not in c.conferidos or id in c.recibos:return
+			if not e.produtos.itens[id].has("vaga62"):return
+			u.volume.erase(id)
+			e.produtos.itens[id].erase("vaga62")
+			c.separados[id]=e.tempo
+			c.carga.append(Patio.lugar(e.frota.MODELOS[r.tipo],c,id))
+			e.produtos.mover(id,"Retirada externa",e.tempo)
+			c.t=0
+			if c.carga.size()==r.ids.size():fase(c,"Ir à garagem")
 		"Reservada":
 			if c.t>=0.2:fase(c,c.proxima_fase)
 		"Aproximação":
@@ -279,7 +330,7 @@ static func passo(s,e,c,dt:float):
 		"Estacionado":
 			if c.t>0.45:
 				c.primeira_descarga=true
-				fase(c,"Descarregando" if c.externo else ("Aguardando saída" if c.coleta else "Carregando"))
+				fase(c,"Separando retirada" if c.get("retirando",false) else "Descarregando" if c.externo else ("Aguardando saída" if c.coleta else "Carregando"))
 		"Carregando":
 			if c.get("agrupar",false):Pal.mover(e,c,dt,true)
 			else:manusear(e,c,u,false)
@@ -301,7 +352,8 @@ static func passo(s,e,c,dt:float):
 				Patio.liberar(c)
 				c.km=0.0
 				c.parcial=0.0
-				if c.modo==2 and c.via.size()>1 and c.carga.size()>1:
+				if c.get("paradas62",[]):c.parcial=c.paradas62[0].km
+				elif c.modo==2 and c.via.size()>1 and c.carga.size()>1:
 					c.parcial=e.mapa.distancia(c.via.slice(0,maxi(1,floori(c.via.size()/2.0))))
 					c.sobra=floori(c.carga.size()/2.0)
 				fase(c,"Em rota")
@@ -352,6 +404,23 @@ static func passo(s,e,c,dt:float):
 					var entregue_id:int=c.carga.back().id
 					if entregue_id not in c.partidas[c.etapa].ids or entregue_id in c.recibos or entregue_id not in c.embarcados or entregue_id not in c.conferidos:return
 					if not e.produtos.itens.has(entregue_id) or e.produtos.itens[entregue_id].local!="Em transporte":return
+					if c.get("paradas62",[]):
+						var stop=c.paradas62[c.entregue]
+						if c.posicao.distance_to(e.mapa.nos[stop.no])>0.01:return
+						e.produtos.itens[entregue_id].destino=stop.endereco
+					if c.get("taxa62",0)>0:
+						var evento:=Risco.entrega(e,c,entregue_id)
+						if evento in ["Extravio","Avaria","Acidente","Endereço indisponível"]:
+							c.carga.pop_back()
+							e.produtos.mover(entregue_id,"Extravio definitivo" if evento=="Extravio" else "Devolução por "+evento,e.tempo)
+							c.extravio=int(evento=="Extravio")
+							c.avarias=int(evento in ["Avaria","Acidente"])
+							fechar(s,e,c,evento)
+							return
+						elif evento!="Entregue":
+							c.t=-8.0
+							c.bloqueio=evento+" • reagendado"
+							return
 					var pacote=c.carga.pop_back()
 					if pacote.has("palete"):
 						for p in c.paletes:
@@ -362,7 +431,13 @@ static func passo(s,e,c,dt:float):
 					e.produtos.finalizar(pacote.id,e.tempo)
 					c.entregue+=1
 					e.despachadas+=1
-					if c.parcial>0 and c.carga.size()==c.sobra:
+					if c.get("paradas62",[]):
+						if c.entregue<c.q:
+							c.parcial=c.paradas62[c.entregue].km
+							fase(c,"Em rota")
+							return
+						c.parcial=0.0
+					elif c.parcial>0 and c.carga.size()==c.sobra:
 						c.parcial=0.0
 						fase(c,"Em rota")
 						return
@@ -397,7 +472,10 @@ static func passo(s,e,c,dt:float):
 			if c.t>=e.frota.Manobra.PORTA+e.frota.Manobra.PARTIDA:
 				Patio.liberar(c)
 				if c.externo:
-					if c.entrada<c.q:programar(e,c)
+					if c.get("retirando",false):
+						c.remessa.km=0.0
+						fase(c,"Devolvendo ao cliente")
+					elif c.entrada<c.q:programar(e,c)
 					else:
 						c.externo=false
 						c.guardado=true
@@ -406,7 +484,7 @@ static func passo(s,e,c,dt:float):
 		"Conciliação":
 			if c.t>2:
 				var risco:float=0.015 if c.nivel>=2 and not u.equip[6] else 0.0
-				if risco>0 and e.aleatorio.randf()<risco:
+				if not c.has("min62") and risco>0 and e.aleatorio.randf()<risco:
 					if e.aleatorio.randf()<0.6:c.avarias=1
 					else:c.extravio=1
 				fechar(s,e,c)
@@ -460,6 +538,8 @@ static func fechar(s,e,c,motivo:="")->bool:
 		c.receita=c.valor+ganho
 		c.trib=maxi(0,e.fiscal_br.total(e.fiscal_br.calcular(e.caixa.mes))-provisao)
 		c.xp=mini(int(s.cfg.faixas[c.cat][1]),roundi(c.prev*(1.08 if excelente else 1.0)))
+		if c.get("noturna",false):c.xp+=ceili(c.xp*0.08)
+		if c.has("min62") and c.modo==6:c.xp=0
 		s.xp+=c.xp
 		s.concluidos+=1
 		s.faturamento+=c.receita
@@ -471,6 +551,7 @@ static func fechar(s,e,c,motivo:="")->bool:
 		var nivel:int=s.cfg.niveis.filter(func(v):return s.xp>=v[0]).size()
 		if nivel>s.nivel:
 			s.nivel=nivel
+			c.novo62=s.cfg.niveis[nivel-1][2]
 			s.historico.append(e.caixa.data()+" • "+s.cfg.niveis[nivel-1][1])
 		if antes<40 and a.pontos>=40:
 			var novo:int=(c.cliente+1)%s.clientes.size()
@@ -486,20 +567,20 @@ static func fechar(s,e,c,motivo:="")->bool:
 		for id in c.ids:
 			u.volume.erase(id)
 			if c.outra>=0:e.pat.unidades[c.outra].volume.erase(id)
-			if e.produtos.itens.has(id):e.produtos.mover(id,"Devolução ao cliente",e.tempo)
+			if e.produtos.itens.has(id) and id not in c.get("recibos",{}) and c.get("avaliados",{}).get(id,"") not in ["Extravio","Avaria","Acidente"]:e.produtos.mover(id,"Devolução ao cliente",e.tempo)
 		c.carga.clear()
 	for d in e.fiscal_br.docs:
 		if d.numero in c.docs:d.estado="Encerrado" if ok else "Cancelado"
 	c.delta=a.pontos-antes
 	c.rep=e.pat.reputacao-rep
-	c.resultado=c.receita-c.custo-c.multa-(c.trib if ok else 0)
+	c.resultado=c.receita-c.custo-c.multa-c.get("perda62",0)-(c.trib if ok else 0)
 	e.caixa.contexto={"unidade":e.unidade}
 	if ok and c.veiculo>=0 and c.etapa>0:notificar(s,e,c,true)
 	c.via=[]
 	c.volta=[]
 	a.hist.push_front(c.id)
 	s.historico.append(e.caixa.data()+" • "+c.id+" • "+c.estado+" • "+str(c.xp)+" XP")
-	e.avisar(c.id+" • "+c.estado+" • "+str(c.xp)+" XP")
+	e.avisar(c.id+" • "+c.estado+" • "+str(c.xp)+" XP"+(" • "+c.novo62 if c.has("novo62") else ""))
 	e.saldo=e.caixa.saldo
 	return true
 
@@ -594,6 +675,7 @@ static func completo(e,c)->bool:
 	if c.fase!="Conciliação" or c.entregue!=c.q or c.carga or c.t<2 or c.mao_id>=0 or c.externo or c.pendentes or c.baia>=0:return false
 	if c.get("recibos",{}).size()!=c.q or c.ids.size()!=c.q or not documentos(e,c):return false
 	if c.arm:
+		if c.has("guarda62") and not c.get("retirada_ok",false):return false
 		if not c.guarda_ok or not c.guardado:return false
 	elif c.etapa!=c.viagens or c.partidas.size()!=c.viagens or c.embarcados.size()!=c.q or c.retorno!=c.etapa-1:return false
 	if c.conferidos.size()!=c.q:return false
@@ -651,6 +733,7 @@ static func recepcao(e,c,u,dt):
 				c.entrada+=1
 				c.conferidos[id]=e.tempo
 				e.produtos.mover(id,"Triagem",e.tempo)
+			if c.has("min62"):e.cia.P62.enderecar(e,u)
 			T.conta(e,c.conferente)
 			c.conferente=-1
 			fase(c,"Triagem")
@@ -728,3 +811,12 @@ static func transferir(e,c):
 		c.primeira_descarga=false
 		if not c.carga:fase(c,"Saída da filial")
 
+
+static func retirada(e,c):
+	c.retirando=true
+	c.externo=true
+	programar(e,c)
+	var r=c.remessa
+	r.ids=c.ids.slice(c.entregue,mini(c.q,c.entregue+r.cap))
+	r.saida=e.mapa.viagem(e,r.destino,r.origem,r.tipo)
+	fase(c,"Retirada em trânsito")

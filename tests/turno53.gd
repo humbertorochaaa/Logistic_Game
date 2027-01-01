@@ -13,7 +13,7 @@ func ok(valor,nome):
 func base(t:int)->RefCounted:
 	var e=Empresa.new()
 	var s=e.cia
-	s.iniciar(e,{"fantasia":"Santa Cruz","cor":3,"logo":1,"cidade":"Santos","secundaria":7},700000)
+	s.iniciar_base(e,{"fantasia":"Santa Cruz","cor":3,"logo":1,"cidade":"Santos","secundaria":7},700000)
 	s.automatico=true
 	s.adquirir(e,0,true)
 	for a in [[0,3,5],[1,0,0],[5,7,0],[7,7,1],[16,1,2],[10,0,1],[17,3,4],[6,7,3]]:

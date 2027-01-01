@@ -3,6 +3,7 @@ const Pal=preload("res://src/paletes53.gd")
 const V=preload("res://src/veiculos53.gd")
 const Patio=preload("res://src/patio.gd")
 ## Constrói propostas. As exigências são reavaliadas na unidade selecionada.
+const P62=preload("res://src/progresso62.gd")
 static func rodada(s,e):
 	var dia:int=e.caixa.dia
 	var data=e.caixa.calendario
@@ -34,6 +35,9 @@ static func rodada(s,e):
 		var a=s.clientes[i]
 		if dia%int(cl.periodo)!=0:continue
 		if dia>0 and cl.nivel>1 and e.aleatorio.randf()>0.62+e.pat.reputacao*0.006:continue
+		if P62.ativo(s) and dia>0 and cl.nivel>1:
+			var regiao:int=maxi(0,e.CIDADES.find(cl.cidade))
+			if e.aleatorio.randf()>clampf(0.82+0.002*a.pontos-0.23*(s.perfil.gestao62.regioes[regiao]-1.0)-0.15*int(e.pat.reputacao<45),0.36,1.0):continue
 		var modo:int=cl.modos[a.rodada%cl.modos.size()]
 		a.rodada+=1
 		gerar(s,e,i,modo)
@@ -41,6 +45,8 @@ static func rodada(s,e):
 		if s.demanda>=1.2 or (e.pat.reputacao>=70 and dia%2==0):
 			gerar(s,e,i,cl.modos[a.rodada%cl.modos.size()])
 
+	if P62.ativo(s) and not s.ofertas.values().any(func(c):return c.estado=="Oferta" and c.modo==1 and c.nivel==1):
+		gerar(s,e,9,1,"Guarda local")
 	# Serviço local unitário, disponível em ambas as cidades, inclusive para o baú da moto.
 	for rede in [0,9]:
 		var pequeno=s.ofertas[gerar(s,e,rede,4,"Malote local")]
@@ -49,7 +55,8 @@ static func rodada(s,e):
 		pequeno.m3=0.012
 		pequeno.dim=Vector3(0.24,0.25,0.20)
 		pequeno.valor=235
-		pequeno.prazo=175
+		pequeno.prazo=640 if P62.ativo(s) else 175
+		pequeno.base62=235
 
 static func gerar(s,e,i:int,modo:int,origem:="")->String:
 	var cl=s.cfg.clientes[i]
@@ -74,6 +81,7 @@ static func gerar(s,e,i:int,modo:int,origem:="")->String:
 	var origem_real:String=origem if origem!="" else a.indicacao
 	a.indicacao=""
 	s.ofertas[id]={"id":id,"cliente":i,"modo":modo,"no":a.no,"titulo":s.cfg.tipos[modo],"cat":cat,"q":q,"kg":kg,"m3":0.032,"nivel":n,"conf":conf,"valor":valor,"prazo":prazo,"antecipado":cl.get("antecipado",false) and modo!=1,"pg":int(cl.pg),"expira":e.caixa.dia+4,"estado":"Oferta","rival":rival,"lance":lance,"origem":origem_real,"negociado":false,"renovou":false,"xp":0}
+	if P62.ativo(s):P62.preparar(e,s.ofertas[id])
 	return id
 
 static func negociar(s,e,c):
@@ -126,6 +134,7 @@ static func analisar(s,e,c)->Dictionary:
 	if e.caixa.dividas.any(func(d):return d.fiscal):faltas.append("Tributos em atraso")
 	if i>=0:
 		var u=e.pat.unidades[i]
+		if P62.ativo(s):P62.faltas(e,c,u,faltas)
 		faltas.append_array(Patio.minimo(e,i,arm))
 		var erro:=Patio.Turno.fiscal(e,i)
 		if erro:faltas.append(erro)
@@ -170,6 +179,29 @@ static func analisar(s,e,c)->Dictionary:
 				volta=e.mapa.viagem(e,no,g.no,perfil_tipo,c.get("inflamavel",false) or c.get("explosiva",false))
 				if via.is_empty() or volta.is_empty():faltas.append("Sem trajeto compatível")
 	var tipo:int=e.frota.carros[veiculo].tipo if veiculo>=0 else 0
+	var regiao:int=maxi(0,e.CIDADES.find(cl.cidade))
+	var paradas:Array=[]
+	if i>=0 and c.has("min62") and c.modo==2:
+		if limite<c.q:faltas.append("Reserve capacidade para todas as encomendas")
+		var anterior:int=g.no
+		via=[]
+		var locais=[]
+		for j in range(14+3*regiao,17+3*regiao):
+			if e.mapa.cd[j].no!=g.no:locais.append(e.mapa.cd[j])
+		while locais and paradas.size()<c.q:
+			var ref=e.mapa.nos[anterior]
+			locais.sort_custom(func(a,b):return ref.distance_to(e.mapa.nos[a.no])<ref.distance_to(e.mapa.nos[b.no]))
+			var ponto=locais.pop_front()
+			var trecho=e.mapa.viagem(e,anterior,ponto.no,tipo)
+			if not trecho:continue
+			via.append_array(trecho)
+			paradas.append({"no":ponto.no,"endereco":ponto.endereco+" • ponto "+str(paradas.size()+1),"cidade":cl.cidade,"km":e.mapa.distancia(via)})
+			anterior=ponto.no
+		volta=e.mapa.viagem(e,anterior,g.no,tipo)
+		if paradas.size()!=c.q or not volta:faltas.append("Rota de distribuição incompleta")
+		destino=cl.cidade+" • %d pontos de retirada"%paradas.size()
+	elif c.has("min62") and not arm and not transf and not coleta:
+		destino=cl.segmento+" • "+cl.cidade
 	var agrupar:bool=veiculo>=0 and V.paletizar(tipo,c)
 	if agrupar:
 		var falta:=Pal.disponivel(e,i,tipo)
@@ -198,11 +230,17 @@ static func analisar(s,e,c)->Dictionary:
 	if e.saldo<custo:faltas.append("Capital de giro insuficiente")
 	var base=e.caixa.mes.duplicate(true)
 	var antes:int=e.fiscal_br.total(e.fiscal_br.calcular(base))
-	base.vendas+=c.valor
-	base["inter" if inter else "municipal"]+=c.valor
-	if inter:base.icms+=c.valor
+	var taxa:=0.0
+	var preco:int=c.valor
+	if c.has("min62") and not arm and not coleta and not transf:
+		taxa=P62.Risco.prob(e,c,regiao,km,veiculo,P62.Risco.noite(e))
+		preco+=roundi(c.valor*minf(0.48,3.6*taxa+0.06*int(P62.Risco.noite(e)))+km*0.95)
+	base.vendas+=preco
+	base["inter" if inter else "municipal"]+=preco
+	if inter:base.icms+=preco
 	var trib:=maxi(0,e.fiscal_br.total(e.fiscal_br.calcular(base))-antes)
 	var faixa=s.cfg.faixas[c.cat]
+	if P62.ativo(s):nivel=maxi(nivel,int(c.get("min62",1)))
 	var xp:=roundi(lerpf(faixa[0],faixa[1],clampf(0.26+c.q*0.003+km*0.002+0.035*nivel+0.025*viagens,0.25,0.89)))
 	var fiscal:="CT-e + MDF-e" if inter else "NFS-e"
 	if arm:destino=origem
@@ -210,5 +248,5 @@ static func analisar(s,e,c)->Dictionary:
 		var tmp:=origem
 		origem=cl.nome
 		destino=tmp
-	return {"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":c.valor-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
+	return {"valor":preco,"taxa62":taxa,"regiao62":regiao,"paradas62":paradas,"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":preco-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
 

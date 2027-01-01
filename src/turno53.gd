@@ -82,7 +82,7 @@ static func condicoes(e,c,exigir:bool)->String:
 	if u.get("suspensa",false):return "Expedição suspensa • retome em Automação"
 	var janela:int=u.get("janela",0)
 	if janela>0 and (hora(e)<[0,6,8,18][janela] or hora(e)>=[24,18,17,24][janela]):return "Fora da janela de saída • ajuste em Automação"
-	if c.valor<=0 or c.pg<0 or c.custo<0 or c.get("financeiro_bloqueado",false):return "Revise valor, custos e prazo comercial"
+	if (c.valor<=0 and c.modo!=6) or c.pg<0 or c.custo<0 or c.get("financeiro_bloqueado",false):return "Revise valor, custos e prazo comercial"
 	if c.get("antecipado",false) and c.get("adiantamento",0)<c.valor:return "Aguarde o adiantamento do cliente"
 	if exigir and not manual(e,c.unidade) and tem_financeiro(e,c.unidade) and c.get("financeiro_ok",-1)!=c.etapa:return "Aguarde a validação financeira"
 	if c.get("financeiro_ok",-1)==c.etapa:
@@ -101,7 +101,7 @@ static func fiscal(e,i:int)->String:
 static func alvo(u,k:int,indice:=0)->Vector2:
 	for p in u.planta:
 		if p.k==k:
-			if indice==0:return Planta.centro(k,p.c)
+			if indice==0:return Planta.centro(k,p.c,p.get('r',0))
 			indice-=1
 	return Vector2(45,80)
 
@@ -181,6 +181,8 @@ static func processar(e,c,dt:float,k:=8)->bool:
 			c.bloqueio=a.nome+" • fora do turno"
 			liberar(c)
 			return false
+	if j>=0:
+		e.pat.equipe[j].assento62={"pc":c.pc,"unidade":i,"desde":e.tempo-c.trabalho,"ultimo":e.tempo}
 	c.trabalho+=dt
 	c.bloqueio=("Fiscal" if k==8 else "Financeiro")+" • %d%%"%mini(100,int(100*c.trabalho/c.duracao))
 	if c.trabalho<c.duracao:return false
