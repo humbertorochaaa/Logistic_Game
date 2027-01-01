@@ -45,18 +45,9 @@ def cnuc():
     inspecionar(p)
 
 def zee():
-    url="https://semil.sp.gov.br/sma/gerco/"
-    page=requests.get(url,timeout=40)
-    print("SEMIL",page.status_code)
-    for a in BeautifulSoup(page.content,"html.parser").find_all("a",href=True):
-        href=urljoin(url,a["href"]).replace("http://","https://")
-        title=a.get_text(strip=True)
-        if re.search("shape|kmz|zip|zeec-bs",title+href,re.I):
-            print(title,href,flush=True)
-            if urlparse(href).hostname=="semil.sp.gov.br" and "shapefile" in title.lower() and "bs" in title.lower():
-                p=out/"zee.zip"
-                baixar(href,p)
-                inspecionar(p)
+    p=out/"zee.zip"
+    baixar("https://smastr16.blob.core.windows.net/2001/2023/10/Shapefile_ZEEC_BS_Dec2013_SIRGAS.zip",p)
+    inspecionar(p)
 if __name__=="__main__":
     with ThreadPoolExecutor(4) as ex:
         tasks=[ex.submit(f) for f in (vias,cnuc,zee,raster)]
