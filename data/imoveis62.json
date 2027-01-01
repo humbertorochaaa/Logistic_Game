@@ -1,0 +1,461 @@
+[
+ {
+  "cidade": 0,
+  "via": "Praça dos Expedicionários",
+  "osm": 364974947,
+  "uso": "commercial",
+  "ref": 234474510,
+  "distancia": 27,
+  "ancora": 30,
+  "gps": [
+   -46.331733,
+   -23.959395
+  ],
+  "p": [
+   2877,
+   -67
+  ]
+ },
+ {
+  "cidade": 0,
+  "via": "Rua José Caballero",
+  "osm": 38795379,
+  "uso": "commercial",
+  "ref": 1514813204,
+  "distancia": 15,
+  "ancora": 31,
+  "gps": [
+   -46.330918,
+   -23.965119
+  ],
+  "p": [
+   2960,
+   567
+  ]
+ },
+ {
+  "cidade": 0,
+  "via": "Avenida Anna Costa",
+  "osm": 364569407,
+  "uso": "retail",
+  "ref": 234472628,
+  "distancia": 14,
+  "ancora": 10,
+  "gps": [
+   -46.333089,
+   -23.967647
+  ],
+  "p": [
+   2739,
+   847
+  ]
+ },
+ {
+  "cidade": 1,
+  "via": "Rua Martim Afonso",
+  "osm": 364163631,
+  "uso": "commercial",
+  "ref": 684594721,
+  "distancia": 23,
+  "ancora": 21,
+  "gps": [
+   -46.387373,
+   -23.969651
+  ],
+  "p": [
+   -2786,
+   1069
+  ]
+ },
+ {
+  "cidade": 1,
+  "via": "Rua João Ramalho",
+  "osm": 188969368,
+  "uso": "retail",
+  "ref": 1340585863,
+  "distancia": 33,
+  "ancora": 20,
+  "gps": [
+   -46.384111,
+   -23.965544
+  ],
+  "p": [
+   -2454,
+   614
+  ]
+ },
+ {
+  "cidade": 1,
+  "via": "Rua Quinze de Novembro",
+  "osm": 168284533,
+  "uso": "retail",
+  "ref": 684594722,
+  "distancia": 33,
+  "ancora": 21,
+  "gps": [
+   -46.387638,
+   -23.968523
+  ],
+  "p": [
+   -2813,
+   944
+  ]
+ },
+ {
+  "cidade": 2,
+  "via": "Rua José Bonifácio",
+  "osm": 481500275,
+  "uso": "industrial",
+  "ref": 256976509,
+  "distancia": 42,
+  "ancora": 48,
+  "gps": [
+   -46.426575,
+   -23.87831
+  ],
+  "p": [
+   -6776,
+   -9048
+  ]
+ },
+ {
+  "cidade": 2,
+  "via": "Avenida Nove de Abril",
+  "osm": 168648947,
+  "uso": "industrial",
+  "ref": 463780501,
+  "distancia": 117,
+  "ancora": 48,
+  "gps": [
+   -46.423401,
+   -23.878653
+  ],
+  "p": [
+   -6453,
+   -9010
+  ]
+ },
+ {
+  "cidade": 2,
+  "via": "Rua Epitácio Pessoa",
+  "osm": 481502021,
+  "uso": "industrial",
+  "ref": 256976509,
+  "distancia": 116,
+  "ancora": 48,
+  "gps": [
+   -46.42575,
+   -23.877235
+  ],
+  "p": [
+   -6692,
+   -9167
+  ]
+ },
+ {
+  "cidade": 3,
+  "via": "Avenida Doutor Roberto de Almeida Vinhas",
+  "osm": 334213348,
+  "uso": "commercial",
+  "ref": 1539601955,
+  "distancia": 49,
+  "ancora": 54,
+  "gps": [
+   -46.446481,
+   -24.012013
+  ],
+  "p": [
+   -8802,
+   5761
+  ]
+ },
+ {
+  "cidade": 3,
+  "via": "Avenida Presidente Castelo Branco",
+  "osm": 349913092,
+  "uso": "retail",
+  "ref": 399108127,
+  "distancia": 24,
+  "ancora": 54,
+  "gps": [
+   -46.453859,
+   -24.022369
+  ],
+  "p": [
+   -9553,
+   6908
+  ]
+ },
+ {
+  "cidade": 3,
+  "via": "Rua Estácio de Sá",
+  "osm": 109739676,
+  "uso": "commercial",
+  "ref": 1539601955,
+  "distancia": 86,
+  "ancora": 54,
+  "gps": [
+   -46.447365,
+   -24.012907
+  ],
+  "p": [
+   -8892,
+   5860
+  ]
+ },
+ {
+  "cidade": 4,
+  "via": "Avenida Doutor Adhemar de Barros",
+  "osm": 666385166,
+  "uso": "supermarket",
+  "ref": 475570374,
+  "distancia": 43,
+  "ancora": 78,
+  "gps": [
+   -46.280888,
+   -23.990841
+  ],
+  "p": [
+   8052,
+   3416
+  ]
+ },
+ {
+  "cidade": 4,
+  "via": "Avenida Prefeito Domingos de Souza",
+  "osm": 666385161,
+  "uso": "retail",
+  "ref": 642905856,
+  "distancia": 21,
+  "ancora": 78,
+  "gps": [
+   -46.277489,
+   -23.989433
+  ],
+  "p": [
+   8398,
+   3260
+  ]
+ },
+ {
+  "cidade": 4,
+  "via": "Rua Funchal",
+  "osm": 51832892,
+  "uso": "supermarket",
+  "ref": 475719774,
+  "distancia": 42,
+  "ancora": 78,
+  "gps": [
+   -46.278334,
+   -23.990571
+  ],
+  "p": [
+   8312,
+   3386
+  ]
+ },
+ {
+  "cidade": 5,
+  "via": "Rua Tiê-sangue",
+  "osm": 176044337,
+  "uso": "warehouse",
+  "ref": 1470074589,
+  "distancia": 41,
+  "ancora": 74,
+  "gps": [
+   -46.111533,
+   -23.824121
+  ],
+  "p": [
+   25289,
+   -15050
+  ]
+ },
+ {
+  "cidade": 5,
+  "via": "Rua Marginal A",
+  "osm": 176173714,
+  "uso": "industrial",
+  "ref": 328487396,
+  "distancia": 60,
+  "ancora": 74,
+  "gps": [
+   -46.144201,
+   -23.832842
+  ],
+  "p": [
+   21964,
+   -14084
+  ]
+ },
+ {
+  "cidade": 5,
+  "via": "Rua Silmar Silva de Farias",
+  "osm": 176173713,
+  "uso": "industrial",
+  "ref": 176174030,
+  "distancia": 63,
+  "ancora": 73,
+  "gps": [
+   -46.148898,
+   -23.832192
+  ],
+  "p": [
+   21486,
+   -14156
+  ]
+ },
+ {
+  "cidade": 6,
+  "via": "Avenida São Paulo",
+  "osm": 420354311,
+  "uso": "commercial",
+  "ref": 1354638808,
+  "distancia": 18,
+  "ancora": 57,
+  "gps": [
+   -46.610806,
+   -24.089704
+  ],
+  "p": [
+   -25527,
+   14366
+  ]
+ },
+ {
+  "cidade": 6,
+  "via": "Avenida Dudu Samba",
+  "osm": 48705037,
+  "uso": "retail",
+  "ref": 399776883,
+  "distancia": 16,
+  "ancora": 57,
+  "gps": [
+   -46.619756,
+   -24.095825
+  ],
+  "p": [
+   -26438,
+   15044
+  ]
+ },
+ {
+  "cidade": 6,
+  "via": "Rua Porto Alegre",
+  "osm": 590605779,
+  "uso": "commercial",
+  "ref": 1354638808,
+  "distancia": 111,
+  "ancora": 57,
+  "gps": [
+   -46.610992,
+   -24.088575
+  ],
+  "p": [
+   -25546,
+   14241
+  ]
+ },
+ {
+  "cidade": 7,
+  "via": "Rua José Alves da Silva",
+  "osm": 234059725,
+  "uso": "industrial",
+  "ref": 234196091,
+  "distancia": 45,
+  "ancora": 60,
+  "gps": [
+   -46.800352,
+   -24.15573
+  ],
+  "p": [
+   -44819,
+   21679
+  ]
+ },
+ {
+  "cidade": 7,
+  "via": "Rua Francisco Sanches",
+  "osm": 620188947,
+  "uso": "supermarket",
+  "ref": 234159135,
+  "distancia": 36,
+  "ancora": 60,
+  "gps": [
+   -46.791971,
+   -24.163629
+  ],
+  "p": [
+   -43966,
+   22554
+  ]
+ },
+ {
+  "cidade": 7,
+  "via": "Rua Rita Prado da Silva",
+  "osm": 222644558,
+  "uso": "retail",
+  "ref": 234137422,
+  "distancia": 11,
+  "ancora": 60,
+  "gps": [
+   -46.788149,
+   -24.166094
+  ],
+  "p": [
+   -43577,
+   22827
+  ]
+ },
+ {
+  "cidade": 8,
+  "via": "Avenida Prefeito Doutor Gheorghe Popescu",
+  "osm": 413956878,
+  "uso": "retail",
+  "ref": 233812599,
+  "distancia": 26,
+  "ancora": 63,
+  "gps": [
+   -46.993995,
+   -24.30675
+  ],
+  "p": [
+   -64528,
+   38406
+  ]
+ },
+ {
+  "cidade": 8,
+  "via": "Avenida Dom Pedro II",
+  "osm": 746227304,
+  "uso": "retail",
+  "ref": 233812512,
+  "distancia": 21,
+  "ancora": 63,
+  "gps": [
+   -46.993985,
+   -24.307878
+  ],
+  "p": [
+   -64527,
+   38531
+  ]
+ },
+ {
+  "cidade": 8,
+  "via": "Rua Braz Belmonte",
+  "osm": 154283487,
+  "uso": "retail",
+  "ref": 233583522,
+  "distancia": 24,
+  "ancora": 63,
+  "gps": [
+   -46.984573,
+   -24.309097
+  ],
+  "p": [
+   -63569,
+   38666
+  ]
+ }
+]
