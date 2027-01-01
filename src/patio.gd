@@ -64,8 +64,8 @@ static func compativel(d,t:int)->bool:
 	return t!=10 and d.moto==(t==0) and V.CATEGORIA[t]<=d.maximo
 
 static func ordenar(a,b):
-	var pa:float=a.inicio+a.prazo-(20 if a.fase=="Fila de retorno" else 0)-(12 if a.modo in [4,11] else 0)
-	var pb:float=b.inicio+b.prazo-(20 if b.fase=="Fila de retorno" else 0)-(12 if b.modo in [4,11] else 0)
+	var pa:float=-120*a.get("prioridade",0)+a.inicio+a.prazo-(20 if a.fase=="Fila de retorno" else 0)-(12 if a.modo in [4,11] else 0)
+	var pb:float=-120*b.get("prioridade",0)+b.inicio+b.prazo-(20 if b.fase=="Fila de retorno" else 0)-(12 if b.modo in [4,11] else 0)
 	return pa<pb or (pa==pb and a.id<b.id)
 
 static func despachar(s,e):

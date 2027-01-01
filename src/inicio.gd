@@ -20,7 +20,7 @@ var tempo:=0.0
 
 func _ready():
 	get_window().min_size=Vector2i(960,540)
-	get_window().title="Logistics Empire  •  Carreira "+versao+"  |  Santos & São Vicente"
+	get_window().title="Logistics Empire  •  Carreira "+versao+"  |  Baixada Santista"
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(cartao)
 	cartao.name="Menu"
@@ -36,7 +36,7 @@ func _ready():
 	icone.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	cartao.add_child(icone)
 	legenda("LOGISTICS EMPIRE",111,35,401,47,34,TEXTO)
-	legenda("SANTOS  /  SÃO VICENTE  /  CUBATÃO",113,80,374,27,17,MENTA)
+	legenda("BAIXADA SANTISTA  /  9 MUNICÍPIOS",113,80,374,27,17,MENTA)
 	var tag=legenda("CARREIRA "+versao,38,137,201,38,19,TINTA)
 	tag.name="Versao"
 	tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER

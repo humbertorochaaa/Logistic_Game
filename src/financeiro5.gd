@@ -12,7 +12,7 @@ const ABAS=["Visão geral","Extrato","Rotas","Resultados"]
 const PERIODOS=["Todo o período","Hoje","7 dias","Mês atual"]
 const DIM=["Unidade","Veículo","Contrato"]
 const TIPOS=["Todos","Entradas","Saídas","Tributos"]
-const CAT=["Salários","FGTS","Aluguel","Combustível","Manutenção","Seguros","Financiamento","Multa","Investimentos","Operação","Admissão","Pessoal","Armazenagem","Despacho","Energia","Água","Internet","Recebimentos","Revenda","Provisão","Tributos","Acordo"]
+const CAT=["Salários","FGTS","Aluguel","Combustível","Manutenção","Seguros","Financiamento","Multa","Investimentos","Operação","Admissão","Pessoal","Armazenagem","Despacho","Energia","Água","Internet","Recebimentos","Revenda","Provisão","Tributos","Acordo","Adiantamentos"]
 func valores(e)->Dictionary:
 	var caixa=e.caixa
 	var fiscal=e.fiscal_br

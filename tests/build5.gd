@@ -28,7 +28,8 @@ func unidade(e,i,t:int,n:=1,docas:=1):
 	ok(not e.pat.unidades[i].planta and not e.pat.unidades[i].volume,"vazio")
 	ok(e.instalar(i,1),"porta paletes")
 	s.contratar(e,i,8)
-	for k in [10,16,17,9,5,7]:ok(e.instalar(i,k),"estrutura "+str(k))
+	s.contratar(e,i,13)
+	for k in [10,16,17,5,7]:ok(e.instalar(i,k),"estrutura "+str(k))
 	if not t:ok(e.instalar(i,15),"baia moto")
 	if t>=5:
 		for k in [6,3,12]:ok(e.instalar(i,k),"suporte")
@@ -41,6 +42,7 @@ func unidade(e,i,t:int,n:=1,docas:=1):
 			ok(e.instalar(i,12,Vector2i(l+2,3)),"paleteira")
 			s.contratar(e,i,10)
 			s.contratar(e,i,8)
+			s.contratar(e,i,13)
 	for j in n:
 		s.contratar(e,i,4)
 		s.contratar(e,i,0)

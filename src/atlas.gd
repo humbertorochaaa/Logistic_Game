@@ -45,11 +45,12 @@ func _draw():
 		var x:=fmod(i*199.8,size.x)
 		var y:=fmod(i*221.2,size.y)
 		draw_rect(Rect2(x,y,i%28+7,2),Color("#2b7385"))
-	for pol in m.limites:
-		var contorno:=PackedVector2Array()
-		for v in pol:contorno.append(proj(v))
-		draw_colored_polygon(contorno,Color("#3e6765") if pol==m.limites[0] else Color("#405d66"))
-		draw_polyline(contorno,Color("#79a38c"),2,true)
+	draw_set_transform(centro,0,Vector2.ONE*fator)
+	for pol in m.territorios:
+		if not area.intersects(pol.area) or pol.area.size.length()*fator<2:continue
+		draw_colored_polygon(pol.pontos,Color(["#3a6867","#375762","#456966","#475f60","#305962"][pol.cor]))
+		draw_polyline(pol.pontos,Color("#79a38c"),1.3/fator,true)
+	draw_set_transform(Vector2.ZERO)
 	if fator>0.05:
 		for p in [[-46.353,-23.945,980],[-46.358,-23.956,620],[-46.366,-23.954,650],[-46.332,-23.94,310]]:
 			for j in 4:
@@ -64,6 +65,7 @@ func _draw():
 	semente.seed=m.SEMENTE
 	for b in m.dados.bairros:
 		var pt:=proj(m.xy(b[1],b[2]))
+		if fator<0.045:break
 		for n in 4:
 			var desloc:=Vector2(semente.randf_range(-510,510),semente.randf_range(-570,-245))*fator
 			var a:=pt+desloc
@@ -71,9 +73,12 @@ func _draw():
 			var modelo:=semente.randi_range(0,1)
 			if not Rect2(-30,-30,size.x+60,size.y+60).has_point(a):continue
 			draw_texture_rect(cidade[modelo],Rect2(a,Vector2(tam,tam)),false,Color(0.95,1,0.98,0.68))
-	for i in range(floori(area.position.x/800),floori(area.end.x/800)+1):
-		for j in range(floori(area.position.y/800),floori(area.end.y/800)+1):
-			for n in m.setor(Vector2i(i,j)):ids[n]=true
+	if fator<0.045:
+		for n in m.caminhos.size():ids[n]=true
+	else:
+		for i in range(floori(area.position.x/800),floori(area.end.x/800)+1):
+			for j in range(floori(area.position.y/800),floori(area.end.y/800)+1):
+				for n in m.setor(Vector2i(i,j)):ids[n]=true
 	for n in ids:
 		var e:Array=m.caminhos[n]
 		var a:=proj(m.nos[e[0]])
@@ -119,17 +124,20 @@ func _draw():
 		var e:Array=m.caminhos[n]
 		var a:=proj(m.nos[e[0]])
 		var b:=proj(m.nos[e[1]])
+		if fator<0.045:break
 		var pct:=fmod(n*0.241+(0.0 if op.cia.guia5.get("reduzir",false) else op.trafego.trafego*0.071),1)
 		draw_rect(Rect2(a.lerp(b,pct)-Vector2(3,2),Vector2(7,4)),Color("#f8eed9"))
 		if fator>0.14 and a.distance_to(b)>100:
 			nome(e[2],(a+b)/2+Vector2(-36,-8),Color.WHITE,11)
 	for n in m.cruzamentos:
+		if fator<0.045:break
 		var pt:=proj(m.nos[n])
 		if fator>0.23:draw_texture_rect(cidade[2],Rect2(pt+Vector2(1,-30),Vector2(30,36)),false)
 		draw_circle(pt,4,noite)
 		draw_circle(pt,2.6,Color("#fb7758") if fmod(op.tempo+n,5)<1.4 else verde)
-	nome("Monte Serrat • 157 m",proj(m.xy(-46.332,-23.94))-Vector2(72,0),Color("#e5dbac"),12)
+	if fator>=0.045:nome("Monte Serrat • 157 m",proj(m.xy(-46.332,-23.94))-Vector2(72,0),Color("#e5dbac"),12)
 	for p in m.dados.bairros:
+		if fator<0.045:break
 		nome(p[0],proj(m.xy(p[1],p[2]))-Vector2(23,0),Color("#e8f5e9"))
 	for i in m.cd.size():
 		var g:Dictionary=m.cd[i]
@@ -137,12 +145,18 @@ func _draw():
 		var q:=proj(m.nos[g.no])
 		draw_circle(q,8,noite)
 		draw_rect(Rect2(q-Vector2(4,4),Vector2(8,8)),verde if i in op.pat.unidades else Color("#d5a570"))
-		if i==0 or fator>0.13:nome(g.id,q+Vector2(10,6),verde)
+		if (i==0 and fator>=0.045) or fator>0.13:nome(g.id,q+Vector2(10,6),verde)
+	for u in op.pat.unidades.values():
+		if u.has("frete"):
+			var r=u.frete
+			var kg:float=r.km*clampf((op.tempo-r.inicio)/(r.fim-r.inicio),0,1)
+			draw_circle(proj(m.posicao(r.via,kg)),7,verde)
 	for a in op.pat.envios:
 		var prog:float=clampf((op.tempo-a.inicio)/(a.ate-a.inicio),0,1)
 		draw_circle(proj(m.posicao(a.via,m.distancia(a.via)*(prog if a.origem==0 else 1-prog))),6,verde)
 	if not op.cia.perfil.is_empty():
 		for idx in op.cia.clientes.size():
+			if fator<0.045:break
 			var cli=op.cia.clientes[idx]
 			if cli.no<0:continue
 			var v=proj(m.nos[cli.no])
@@ -157,6 +171,9 @@ func _draw():
 			if pedido.fase in ["Preparação do cliente","Regularização"]:continue
 			var ponto4=proj(pedido.posicao)
 			draw_circle(ponto4,12,noite)
+			if fator<0.045:
+				draw_circle(ponto4,7,cor)
+				continue
 			var identificado:bool=not pedido.externo and op.cia.Patio.V.identificado(op.frota.carros[pedido.veiculo])
 			var tinta:=Color("#c6d0d4") if not identificado else Color(preload("res://src/carroceria53.gd").TINTAS[op.cia.perfil.cor])
 			draw_circle(ponto4,9,tinta)
@@ -174,6 +191,12 @@ func _draw():
 					nome(op.cia.perfil.fantasia.left(2).to_upper(),ponto4+Vector2(-7,3),Color.WHITE if tinta.get_luminance()<0.4 else noite,10)
 			else:draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),noite)
 			nome(op.cia.Patio.placa(op,pedido),ponto4+Vector2(-25,-15),verde if pedido.externo else cor)
+		for i in [0,3,7,8,9,10,11,12,13]:
+			var g=m.cd[i]
+			var rotulo:String=op.CIDADES[g.cidade]
+			var offset:Vector2=[Vector2(-7,36),Vector2(-122,-10),Vector2(-36,-20),Vector2(-107,6),Vector2(36,4),Vector2(8,7),Vector2(-30,-16),Vector2(-46,25),Vector2(8,5)][g.cidade]
+			if fator<0.045 or i>=7:nome(rotulo,proj(m.nos[g.no])+offset,verde,14)
+		if fator<0.045:nome("ESQUEMA REGIONAL   •   traçados aproximados",Vector2(15,26),Color.WHITE,13)
 		if realce52>=0:
 			var im=m.cd[realce52]
 			var p:=proj(m.nos[im.no])
@@ -181,7 +204,7 @@ func _draw():
 			draw_rect(Rect2(p-Vector2(12,12),Vector2(24,24)),cor,false,3)
 			draw_rect(Rect2(p-Vector2(4,4),Vector2(8,8)),verde)
 			nome(im.id+"  •  "+im.bairro,p+Vector2(24,-17),cor,17)
-		nome("IBGE • vias aproximadas • escala regional",Vector2(14,size.y-15),Color("#cee0df"),12)
+		nome("IBGE  /  Luiz Pedone   •   vias aproximadas",Vector2(14,size.y-15),Color("#cee0df"),12)
 		return
 	for i in 2:
 		if i==0 and (f.resumo.get("total",0)==1 or (f.resumo.is_empty() and f.capacidade()==1)):continue

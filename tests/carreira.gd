@@ -18,10 +18,11 @@ func criar(capital:=125000):
 	ok(e.cia.adquirir(e,0,true),"compra")
 	ok(not e.pat.unidades[0].planta and not e.pat.unidades[0].volume,"estrutura vazia")
 	ok(e.instalar(0,11,Vector2i(1,0)),"instalação")
-	for k in [10,16,17,0,9,5,7]:ok(e.instalar(0,k),"estrutura")
+	for k in [10,16,17,0,5,7]:ok(e.instalar(0,k),"estrutura")
 	e.cia.contratar(e,0,0)
 	e.cia.contratar(e,0,4)
 	e.cia.contratar(e,0,8)
+	e.cia.contratar(e,0,13)
 	e.cia.comprar_veiculo(e,0,1)
 	e.cia.automatico=true
 	return e

@@ -56,7 +56,7 @@ func seguir():
 		await atualizar(j)
 		clicar(j,m.position+m.iso(Vector2(18+44*idx,62))*m.scale)
 		assert(j.op.pat.unidades[0].equip[k])
-	for item in [9,5,7]:assert(j.op.instalar(0,item))
+	for item in [5,7]:assert(j.op.instalar(0,item))
 	await abrir("meta5")
 	await abrir("admitir4_0")
 	await abrir("admitir4_4")

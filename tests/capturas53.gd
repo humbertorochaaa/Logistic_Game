@@ -31,9 +31,9 @@ func seguir():
 	h.acao("comprar4")
 	var e=j.op
 	var s=e.cia
-	for item in [[0,3,5],[11,0,0],[9,5,0],[5,7,0],[7,7,1],[16,1,2],[10,0,1],[17,3,4],[12,1,4],[18,6,4],[6,7,3]]:
+	for item in [[0,3,5],[11,0,0],[5,7,0],[7,7,1],[16,1,2],[10,0,1],[17,3,4],[12,1,4],[18,6,4],[6,7,3]]:
 		assert(e.instalar(0,item[0],Vector2i(item[1],item[2])))
-	for k in [0,4,8,10,1,12]:s.contratar(e,0,k)
+	for k in [0,4,8,10,1,12,13]:s.contratar(e,0,k)
 	s.comprar_veiculo(e,0,5)
 	h.acao("loja")
 	h.acao("peca12")
@@ -53,7 +53,7 @@ func seguir():
 	await foto(j,"funcionario")
 	h.acao("galpao4")
 	h.inspecionar53(j.mapa.position+j.mapa.iso(Vector2(40,106),10)*j.mapa.scale)
-	h.abrir53("maquina",8)
+	h.abrir53("maquina",7)
 	await foto(j,"paleteira")
 	h.acao("galpao4")
 	j.mapa.zoom=1.6

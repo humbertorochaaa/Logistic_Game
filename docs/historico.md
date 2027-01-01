@@ -1,3 +1,7 @@
+# 0.6.0 • Rede regional e automação
+
+[Alterações, correções, testes e limitações](Atualizacao_060.md). Versão de testes baseada na revisão e44d2af da 0.5.4.
+
 > **0.5.1** · Consulte [fluxo, animações, requisitos e testes atuais](Correcao_051.md). Os registros abaixo descrevem versões anteriores.
 
 # Build 5 • Carreira 0.5.0

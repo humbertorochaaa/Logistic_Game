@@ -167,7 +167,7 @@
       "nome": "Embala Litoral",
       "segmento": "Embalagens industriais",
       "cidade": "Cubatão",
-      "via": null,
+      "via": 30,
       "nivel": 4,
       "periodo": 3,
       "vol": 36,
@@ -242,7 +242,7 @@
       "nome": "Brava Metalúrgica",
       "segmento": "Indústria metalúrgica",
       "cidade": "Cubatão",
-      "via": null,
+      "via": 30,
       "nivel": 4,
       "periodo": 2,
       "vol": 60,
@@ -260,7 +260,7 @@
       "nome": "SerraMar Industrial",
       "segmento": "Equipamentos industriais",
       "cidade": "Cubatão",
-      "via": null,
+      "via": 30,
       "nivel": 4,
       "periodo": 3,
       "vol": 48,
@@ -338,7 +338,7 @@
       "nome": "Pontal Autopeças",
       "segmento": "Peças automotivas",
       "cidade": "Cubatão",
-      "via": null,
+      "via": 30,
       "nivel": 4,
       "periodo": 2,
       "vol": 31,
@@ -408,6 +408,126 @@
       "porte": "Grande",
       "credito": 150800,
       "pg": 30
+    },
+    {
+      "id": "CL16",
+      "nome": "Orla Materiais",
+      "segmento": "Construção e varejo",
+      "cidade": "Praia Grande",
+      "via": 23,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 10,
+      "modos": [
+        0,
+        2,
+        6
+      ],
+      "cor": "efa85c",
+      "porte": "Regional",
+      "credito": 16000,
+      "pg": 7,
+      "antecipado": false
+    },
+    {
+      "id": "CL17",
+      "nome": "Doca das Garças",
+      "segmento": "Operação portuária",
+      "cidade": "Guarujá",
+      "via": 28,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 24,
+      "modos": [
+        0,
+        8,
+        6
+      ],
+      "cor": "af92ed",
+      "porte": "Regional",
+      "credito": 16000,
+      "pg": 30,
+      "antecipado": false
+    },
+    {
+      "id": "CL18",
+      "nome": "Enseada Pousadas",
+      "segmento": "Hotelaria",
+      "cidade": "Bertioga",
+      "via": 29,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 8,
+      "modos": [
+        0,
+        2,
+        1
+      ],
+      "cor": "67c6ee",
+      "porte": "Regional",
+      "credito": 16000,
+      "pg": 0,
+      "antecipado": true
+    },
+    {
+      "id": "CL19",
+      "nome": "Feira da Serra",
+      "segmento": "Varejo",
+      "cidade": "Mongaguá",
+      "via": 24,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 5,
+      "modos": [
+        0,
+        3,
+        4
+      ],
+      "cor": "8ecd76",
+      "porte": "Regional",
+      "credito": 16000,
+      "pg": 0,
+      "antecipado": false
+    },
+    {
+      "id": "CL20",
+      "nome": "Rio Claro Atacado",
+      "segmento": "Distribuição regional",
+      "cidade": "Itanhaém",
+      "via": 25,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 14,
+      "modos": [
+        0,
+        6,
+        2
+      ],
+      "cor": "f79192",
+      "porte": "Regional",
+      "credito": 16000,
+      "pg": 7,
+      "antecipado": false
+    },
+    {
+      "id": "CL21",
+      "nome": "Pôr do Sol Hotelaria",
+      "segmento": "Turismo",
+      "cidade": "Peruíbe",
+      "via": 26,
+      "nivel": 1,
+      "periodo": 1,
+      "vol": 6,
+      "modos": [
+        0,
+        1,
+        4
+      ],
+      "cor": "f3d87f",
+      "porte": "Regional",
+      "credito": 16000,
+      "pg": 0,
+      "antecipado": false
     }
   ],
   "concorrentes": [
@@ -465,12 +585,12 @@
       -1
     ],
     [
-      "Computador",
+      "Computador com estação completa",
       600,
       1,
       42,
       9,
-      9
+      -1
     ],
     [
       "Segurança",
@@ -481,7 +601,7 @@
       -1
     ],
     [
-      "Sistema fiscal",
+      "Sistema fiscal avançado",
       1500,
       1,
       8,
@@ -497,7 +617,7 @@
       -1
     ],
     [
-      "Mesa e cadeira",
+      "Mobiliário legado",
       350,
       1,
       0,

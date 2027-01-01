@@ -2,24 +2,28 @@
   <img src="art/icone.png" width="72" alt="Caixa dourada, símbolo de Logistics Empire">
 </p>
 <h1 align="center">Logistics Empire</h1>
-<p align="center"><strong>Santos &amp; São Vicente</strong><br>Simulação e estratégia em pixel art isométrica na Baixada Santista</p>
-<p align="center"><strong>0.5.4 em teste</strong> · Windows 10 e 11 x64 · Português do Brasil · Offline</p>
+<p align="center"><strong>Baixada Santista</strong><br>Simulação e estratégia em pixel art isométrica na Baixada Santista</p>
+<p align="center"><strong>0.6.0 em teste</strong> · Windows 10 e 11 x64 · Português do Brasil · Offline</p>
 
 Você começa com dinheiro em caixa e uma decisão. Vale comprar um galpão no Macuco ou alugar uma unidade na Náutica e investir a diferença em veículos? Monte a equipe, receba os pedidos dos clientes e acompanhe cada caixa da doca até a entrega.
 
 ## Baixar para Windows 10 e 11 • 64 bits
 
-**[Instalador 0.5.4 · 137 MB](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.5.4-teste.1/LogisticsEmpire_Setup_0.5.4.exe)** · **[Portátil 0.5.4 · 102 MB](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.5.4-teste.1/LogisticsEmpire_0.5.4.exe)**
+**[Instalador 0.6.0](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.0-teste.1/LogisticsEmpire_Setup_0.6.0.exe)** · **[Portátil 0.6.0](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.0-teste.1/LogisticsEmpire_0.6.0.exe)**
 
-Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.5.4** no menu inicial. Os executáveis são de teste e não têm assinatura digital.
+Escolha um arquivo. O instalador inclui o jogo e o manual. O portátil abre direto. Confira **CARREIRA 0.6.0** no menu inicial. Os executáveis são de teste e não têm assinatura digital.
 
-Se preferir, abra a [página da versão 0.5.4](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.4-teste.1) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
+Se preferir, abra a [página da versão 0.6.0](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.6.0-teste.1) e expanda **Assets**. A opção **Code → Download ZIP** baixa o projeto para desenvolvimento.
 
-## Carreira 0.5.4 • branch teste
+## Carreira 0.6.0 • branch teste
 
-[Resultados dos testes da 0.5.4](docs/registros/054/validacao.txt)
+[Guia da 0.6.0, testes e limitações](docs/Atualizacao_060.md) · [Compilar para Windows](docs/desenvolvimento.md) · [Hashes dos downloads](https://github.com/humbertorochaaa/Logistic_Game/releases/download/v0.6.0-teste.1/SHA256SUMS-0.6.0.txt)
 
-[Guia da operação por palete](docs/Atualizacao_054.md) · [Compilar para Windows](docs/desenvolvimento.md) · [Conferir os executáveis da 0.5.4](docs/SHA256SUMS-0.5.4.txt)
+Com fiscal, financeiro e computador, a equipe libera a saída assim que a carga, os documentos e as condições comerciais estiverem em ordem. Em **Automação e obras**, configure a unidade, construa um mezanino ou centralize os departamentos. Em **M → Toda a região**, explore os nove municípios em uma malha simplificada.
+
+| Galpão administrativo | Rede regional |
+| --- | --- |
+| [![Escritório](docs/previas60/escritorio.png)](docs/previas60/escritorio.png) | [![Mapa](docs/previas60/regiao.png)](docs/previas60/regiao.png) |
 
 Acesse **Gestão → Operação → Paletes** para conferir a carga, do primeiro volume até a descarga na filial. A aba **Fiscal** identifica quem autorizou o serviço e separa a nota do cliente dos documentos da transportadora. O mapa mantém as cores da frota própria. No Macuco, o cargueiro segue pelo canal externo.
 
@@ -34,10 +38,10 @@ Para testar no editor, abra o projeto desta branch com Godot 4.8 e pressione F5.
 <img align="right" src="art/caminhao.png" width="220" alt="Caminhão da Costa Express em pixel art">
 
 1. **Escolha o endereço.** Com R$ 65 mil, alugue o ST-01 no Macuco para reservar capital de giro.
-2. **Monte o galpão.** Abra a loja com **L**. Instale prateleira, área de triagem, bancada de conferência, área de expedição e uma doca na última fileira. Deixe a doca em uso misto. Instale mesa, computador e sistema fiscal.
-3. **Contrate e compre.** Em **G**, contrate um auxiliar, um motorista e um assistente fiscal. Compre um utilitário e confira a prontidão da unidade.
+2. **Monte o galpão.** Abra a loja com **L**. Instale prateleira, área de triagem, bancada de conferência, área de expedição e uma doca na última fileira. Deixe a doca em uso misto. Instale um computador. A estação já inclui os móveis.
+3. **Contrate e compre.** Em **G**, contrate um auxiliar, um motorista, um assistente fiscal e um analista financeiro. Compre um utilitário e confira a prontidão da unidade.
 4. **Receba a carga.** Em **C**, aceite um transporte local. Abra **Recebimentos** e acompanhe o veículo do cliente pela placa **EX**. A equipe descarrega e confere os volumes.
-5. **Despache e confira o resultado.** Emita os documentos, espere o veículo próprio carregar e autorize a saída. Acompanhe a rota com **M**. Depois do retorno, abra **Contratos → Concluídos** e clique no saldo para consultar o resultado.
+5. **Despache e confira o resultado.** Observe o carregamento e a liberação automática. Sem analista financeiro, autorize a saída manualmente. Acompanhe a rota com **M**. Depois do retorno, abra **Contratos → Concluídos** e clique no saldo para consultar o resultado.
 
 Se o pedido parar, clique no indicador de prontidão do galpão e abra **Gestão → Docas e fila**. Uma baia ocupada, um funcionário indisponível ou um documento pendente podem segurar a viagem.
 
@@ -54,7 +58,7 @@ Se o pedido parar, clique no indicador de prontidão do galpão e abra **Gestão
 
 ## Partidas salvas
 
-Os arquivos ficam em `%APPDATA%\LogisticsEmpire`. A 0.5.4 usa `carreira054.sav` e `manual054.sav`. Se não encontrar essa edição nem o backup, procura 053, 052, 051, 05 e 04 nessa ordem. Mantenha uma cópia antes de atualizar. Para retomar o jogo use **Continuar carreira**. Contratos anteriores à 0.5.1 podem entrar em **Regularização**. [Acessar a versão 0.5.1](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.1-teste.1).
+Os arquivos ficam em `%APPDATA%\LogisticsEmpire`. A 0.6.0 usa `carreira060.sav` e `manual060.sav`. Se não encontrar essa edição nem o backup, procura 054, 053, 052, 051, 05 e 04 nessa ordem. Mantenha uma cópia antes de atualizar. Para retomar o jogo use **Continuar carreira**. Contratos anteriores à 0.5.1 podem entrar em **Regularização**. [Voltar à prévia 0.5.4](https://github.com/humbertorochaaa/Logistic_Game/releases/tag/v0.5.4-teste.1).
 
 ## Documentação e desenvolvimento
 

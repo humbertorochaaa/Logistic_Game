@@ -11,6 +11,7 @@ func _initialize():
 		ok(V.contratado(v)==(nome in ["Terceirizado","Alugado"]),"origem do veículo")
 	v.propriedade="Próprio"
 	s.contratar(e,0,8)
+	s.contratar(e,0,13)
 	ok(e.instalar(0,19,Vector2i(1,4)),"elétrica")
 	ok(e.instalar(0,18,Vector2i(6,4)),"plataforma")
 	T.alterar(e,0,"curso",10)

@@ -1,0 +1,44 @@
+{
+  "escala": "Esquema regional. Pontos aproximados, instalações fictícias, sem navegação real.",
+  "municipios": [
+    ["Santos",3548500,"Porto e distribuição urbana"],
+    ["São Vicente",3551009,"Varejo e entregas residenciais"],
+    ["Cubatão",3513504,"Insumos e indústria pesada"],
+    ["Praia Grande",3541000,"Construção e varejo"],
+    ["Guarujá",3518701,"Terminais e hotelaria"],
+    ["Bertioga",3506359,"Turismo e abastecimento"],
+    ["Mongaguá",3531100,"Comércio local"],
+    ["Itanhaém",3522109,"Distribuição regional"],
+    ["Peruíbe",3537602,"Turismo e comércio"]
+  ],
+  "vias": [
+    ["Anchieta • acesso de Santos",[[-46.32584,-23.93759],[-46.35,-23.936],[-46.368,-23.933],[-46.38,-23.917],[-46.397,-23.897],[-46.419,-23.888]]],
+    ["Imigrantes • São Vicente",[[-46.41416,-23.94691],[-46.416,-23.94],[-46.421,-23.923],[-46.431,-23.904]]],
+    ["Padre Manoel da Nóbrega",[[-46.419,-23.888],[-46.431,-23.904],[-46.458,-23.943],[-46.474,-23.964],[-46.457,-24.009]]],
+    ["Padre Manoel da Nóbrega",[[-46.457,-24.009],[-46.484,-24.003],[-46.54,-24.038],[-46.62,-24.078],[-46.675,-24.088]]],
+    ["Padre Manoel da Nóbrega",[[-46.675,-24.088],[-46.732,-24.117],[-46.793,-24.153]]],
+    ["Padre Manoel da Nóbrega",[[-46.793,-24.153],[-46.866,-24.198],[-46.938,-24.252],[-46.991,-24.29]]],
+    ["Cônego Domênico Rangoni",[[-46.419,-23.888],[-46.4,-23.874],[-46.375,-23.871],[-46.338,-23.88],[-46.299,-23.898]]],
+    ["Cônego Domênico Rangoni • Guarujá",[[-46.299,-23.898],[-46.28,-23.917],[-46.266,-23.939],[-46.271,-23.966]]],
+    ["Rio-Santos • Bertioga",[[-46.299,-23.898],[-46.252,-23.887],[-46.191,-23.869],[-46.143,-23.856],[-46.12,-23.837]]],
+    ["Acesso industrial • Cubatão",[[-46.4,-23.874],[-46.39,-23.867]]],
+    ["Acesso portuário • Santos",[[-46.3191,-23.97549],[-46.303,-23.985],[-46.289,-23.988]]],
+    ["Balsa Santos–Guarujá",[[-46.289,-23.988],[-46.281,-23.991]]],
+    ["Acesso à balsa • Guarujá",[[-46.281,-23.991],[-46.27,-23.981],[-46.271,-23.966]]]
+  ],
+  "bases": [
+    ["CB-01","Polo industrial",2,30,950],
+    ["PG-01","Comércio",3,23,480],
+    ["GJ-01","Terminais",4,28,760],
+    ["BT-01","Abastecimento",5,29,330],
+    ["MG-01","Varejo",6,24,310],
+    ["IT-01","Distribuição",7,25,620],
+    ["PE-01","Comércio",8,26,410]
+  ],
+  "fontes": [
+    "https://agem.sp.gov.br/wp-content/uploads/sites/4/2023/01/SINALTUR-Relatorio-Final-RMBS.pdf",
+    "https://www.bertioga.sp.gov.br/wp/wp-content/uploads/2023/03/PLANO-MUNICIPAL-DE-SANEAMENTO.pdf",
+    "https://mongagua.sp.gov.br/wp-content/uploads/2017/09/03.-Diagnostico-1.pdf",
+    "https://semil.sp.gov.br/carta-de-servicos-do-orgao/"
+  ]
+}

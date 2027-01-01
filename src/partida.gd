@@ -1,8 +1,8 @@
 extends RefCounted
 const Empresa=preload("res://src/empresa.gd")
 const MODULOS=["pat","frota","produtos","fiscal_br","caixa","trafego","cia"]
-const AUTO5="user://carreira054.sav"
-const MANUAL5="user://manual054.sav"
+const AUTO5="user://carreira060.sav"
+const MANUAL5="user://manual060.sav"
 const AUTO4="user://carreira04.sav"
 const MANUAL4="user://manual04.sav"
 const AUTO="user://turno02.sav"
@@ -39,6 +39,8 @@ static func gravar(e:Empresa,path:String)->bool:
 
 static func existente(path:String)->String:
 	if FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak"):return path
+	var anterior54:String={AUTO5:"user://carreira054.sav",MANUAL5:"user://manual054.sav"}.get(path,path)
+	if FileAccess.file_exists(anterior54) or FileAccess.file_exists(anterior54+".bak"):return anterior54
 	var anterior53:String={AUTO5:"user://carreira053.sav",MANUAL5:"user://manual053.sav"}.get(path,path)
 	if FileAccess.file_exists(anterior53) or FileAccess.file_exists(anterior53+".bak"):return anterior53
 	var anterior:String={AUTO5:"user://carreira052.sav",MANUAL5:"user://manual052.sav"}.get(path,path)
@@ -71,7 +73,7 @@ static func carregar(path:String)->Empresa:
 			for p in campos(alvo):
 				if not estado[k].has(p):
 					# Partidas da série 0.2.0 não têm uma fila de pedidos da doca.
-					if k=="cia" and p in ["boletins","guia5"]:continue
+					if k=="cia" and p in ["boletins","guia5","regional"]:continue
 					if k=="caixa" and p in ["contexto","relogio"]:continue
 					if k=="modelo" and p in ["pedir_recusa","pedir_emissao","setores_entrega","unidade"]:continue
 					ok=false
@@ -87,8 +89,17 @@ static func carregar(path:String)->Empresa:
 			for i in e.pat.unidades:
 				var u=e.pat.unidades[i]
 				while u.equip.size()<e.cia.cfg.itens.size():u.equip.append(0)
+				e.cia.Estrutura.migrar(u,i)
+			if not estado.cia.has("regional"):e.cia.automatico=true
+			e.cia.regionalizar(e)
 			for id in e.cia.ativos:
 				var c=e.cia.ofertas[id]
+				if not estado.cia.has("regional"):
+					c.legado60=true
+					for id_volume in c.ids:
+						if id_volume in e.produtos.itens:
+							var v=e.produtos.itens[id_volume]
+							v.merge({"unidade":c.outra if v.local=="Transferido" else c.unidade,"andar":0})
 				if c.has("recibos"):continue
 				# Não há como certificar o percurso antigo. Reprogramar uma única vez sem novo débito.
 				for numero in c.docs:

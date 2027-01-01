@@ -108,7 +108,7 @@ func cabecalho() -> void:
 	moldura(22,20,272,68)
 	draw_texture_rect(LOGO,Rect2(35,27,54,54),false)
 	txt("LOGISTICS EMPIRE",98,51,20)
-	txt("SANTOS & SÃO VICENTE",99,71,13,MENTA)
+	txt("BAIXADA SANTISTA",99,71,13,MENTA)
 	var x := largura-573
 	moldura(x,20,172,68)
 	draw_circle(Vector2(x+32,55),15,Color("#b76626"))
@@ -220,7 +220,7 @@ func gaveta() -> void:
 		for i in itens.size():
 			txt(itens[i][0],x+22,y+190+i*32,15,MENTA)
 			txt(itens[i][1],x+177,y+190+i*32,15,CLARO,false)
-		txt("Salvamento automático   •   v0.5.4",x+22,y+476,14,NEVE)
+		txt("Salvamento automático   •   v0.6.0",x+22,y+476,14,NEVE)
 		botao("licenca",Rect2(x+267,y+451,107,38),"Licenças",false,14)
 
 func _draw() -> void:

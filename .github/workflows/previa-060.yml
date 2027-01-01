@@ -1,0 +1,103 @@
+name: Prévia Windows 0.6.0
+on:
+  push:
+    branches: [teste]
+    paths: [.github/workflows/previa-060.yml]
+
+permissions:
+  contents: read
+concurrency: previa-060
+jobs:
+  pacote:
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preparar o editor e o modelo oficial para Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable
+          curl -fsSL --retry 3 "${base}_linux.x86_64.zip" -o editor.zip
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  editor.zip" | sha256sum -c -
+          unzip -q editor.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          chmod +x godot
+          echo "$PWD" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 "${base}_export_templates.tpz" -o modelos.zip
+          echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  modelos.zip" | sha256sum -c -
+          destino="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$destino"
+          unzip -j modelos.zip templates/windows_release_x86_64.exe -d "$destino"
+      - name: Simular operações e testar os pacotes exportados
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/0.6.0
+          godot --headless --import
+          for suite in rede60 cadeia turno53 operacao54 modalidades; do
+            godot --headless --script tests/$suite.gd --quit-after 900 2>&1 | tee build/$suite.log
+            grep -q 'falhas 0' build/$suite.log
+            if grep -q 'ERROR:' build/$suite.log; then exit 1; fi
+          done
+          out="$PWD/build/0.6.0"
+          godot --headless --export-release Windows "$out/LogisticsEmpire.exe"
+          python3 setup/Godot/empacotar.py "$out/LogisticsEmpire.exe"
+          godot --headless --path setup/Godot --import
+          godot --headless --path setup/Godot --export-release Windows "$out/LogisticsEmpire_Setup_0.6.0.exe"
+          cd "$out"
+          mv LogisticsEmpire.exe LogisticsEmpire_0.6.0.exe
+          for jogo in *.exe; do
+            godot --headless --main-pack "$PWD/$jogo" -- --verificar 2>&1 | tee "../$jogo.log"
+            if grep -q 'ERROR:' "../$jogo.log"; then exit 1; fi
+          done
+          grep 'Instalador OK' ../LogisticsEmpire_Setup_0.6.0.exe.log
+          grep 'CENA Progressao' ../LogisticsEmpire_0.6.0.exe.log
+          sha256sum *.exe > SHA256SUMS-0.6.0.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Windows-060
+          path: build/0.6.0/
+          compression-level: 0
+          retention-days: 3
+  validar:
+    needs: pacote
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Windows-060
+      - name: Validar carreira e dupla extração no Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($nome in "LogisticsEmpire_0.6.0.exe","LogisticsEmpire_Setup_0.6.0.exe") {
+            $log=Join-Path $pwd "$nome.log"
+            $proc=Start-Process -FilePath (Join-Path $pwd $nome) -ArgumentList "--headless --log-file $log -- --verificar" -WindowStyle Hidden -PassThru -Wait
+            Get-Content -LiteralPath $log
+            $texto=if ($nome.Contains("Setup")) {"Instalador OK"} else {"CENA Progressao"}
+            if ($proc.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch $texto) -or (Select-String -LiteralPath $log -Pattern "ERROR:")) {throw "Falha no Windows em $nome"}
+          }
+  publicar:
+    needs: validar
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Windows-060
+      - name: Publicar somente a prévia desta revisão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS-0.6.0.txt
+          test "$(gh api "repos/$GH_REPO/commits/teste" --jq .sha)" = "$GITHUB_SHA"
+          gh release create v0.6.0-teste.1 --prerelease --target "$GITHUB_SHA" --title "Logistics Empire 0.6.0 • Baixada Santista" --notes "Windows x64 • teste sem assinatura digital. Automação de expedições, estações completas, pavimentos e corredores regionais simplificados. Consulte o [guia e as limitações](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/Atualizacao_060.md). Escolha o Setup para instalar ou o portátil para jogar diretamente." LogisticsEmpire_0.6.0.exe LogisticsEmpire_Setup_0.6.0.exe SHA256SUMS-0.6.0.txt

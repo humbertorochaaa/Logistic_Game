@@ -148,7 +148,9 @@ func fundacao():
 			exibir="…"+exibir
 		txt(caber52(exibir+(" |" if campo==n else ""),265),r.position.x+12,r.position.y+29,16,CLARO,true,270)
 	txt("Município de origem",x+435,y+299,14,NEVE)
-	for n in 2:b("cidade"+str(n),op.CIDADES[n],435+310*n,312,292,n==municipio)
+	b("origem60","‹",435,312,72)
+	b("cidade"+str(municipio),op.CIDADES[municipio],518,312,435,true)
+	b("origemmais60","›",966,312,72)
 	txt("Capital inicial",x+435,y+377,14,NEVE)
 	for n in s.cfg.capital.size():b("capital"+str(n),moedas(s.cfg.capital[n]),435+153*n,389,144,n==capital)
 	txt("Cor da frota",x+435,y+457,14,NEVE)
@@ -218,6 +220,7 @@ func _draw():
 		botao("fechar",Rect2(a+1260,t+10,40,35),"×",false,22)
 		match menu:
 			"Operação":operacao4()
+			"Automação":unidade60()
 			"Imóveis":imoveis4()
 			"Equipe":equipe4()
 			"Frota":frota4()
@@ -246,6 +249,7 @@ func galpao4():
 	if i<0:return
 	var u=op.pat.unidades[i]
 	var c=s.atual(op)
+	seletor60(u)
 	var yy:=altura-168
 	var xx:=roundf(largura*0.5-649)
 	moldura(xx,yy,1298,91)
@@ -260,8 +264,10 @@ func galpao4():
 		botao("avisos52",Rect2(xx+573,yy+22,200,46),"Avisos",false,15)
 	else:
 		for n in 4:botao(["loja","vermapa","sec5","gestao"][n],Rect2(xx+383+n*128,yy+22,121,46),["Loja   L","Mapa   M","Contratos","Gestão   G"][n],false,15)
-	if not c.is_empty() and c.fase in ["Documentação","Aguardando saída"]:
-		botao("agir",Rect2(xx+900,yy+22,246,46),("Fiscal em andamento" if c.get("solicitado",false) else "Solicitar documentos") if c.fase=="Documentação" else "Autorizar saída",true)
+	if not c.is_empty() and c.fase=="Aguardando saída" and rotulo60(c)=="Validação financeira":
+		botao("fila60",Rect2(xx+900,yy+22,246,46),"Validação financeira",false,15)
+	elif not c.is_empty() and c.fase in ["Documentação","Aguardando saída"]:
+		botao("agir",Rect2(xx+900,yy+22,246,46),("Fiscal em andamento" if c.get("solicitado",false) else "Solicitar documentos") if c.fase=="Documentação" else rotulo60(c),true)
 	else:botao("agenda51",Rect2(xx+900,yy+22,246,46),"Recebimentos",false,15)
 	for n in 2:botao(["-","+"][n],Rect2(xx+1160+60*n,yy+22,52,46),["−","+"][n],false,20)
 
@@ -285,7 +291,7 @@ func mapa4():
 		txt("Seu caixa de "+moedas(op.saldo)+" precisa cobrir galpão, equipe e frota. Você começa em "+s.perfil.cidade+".",x,y+66,16,CLARO,true,1032)
 		txt("Primeiro, escolha um imóvel. Alugar preserva dinheiro para equipá-lo. Comprar elimina o aluguel mensal.",x,y+92,16,NEVE,true,1032)
 		txt("Cumpra seu primeiro frete com lucro e reinvista para ligar Santos e São Vicente com suas próprias filiais.",x,y+118,15,MENTA,true,1032)
-	else:txt("Baixada Santista   /   Santos e São Vicente",x,y+34,22)
+	else:txt("Baixada Santista   /   Corredores regionais",x,y+34,22)
 	atlas.desenhar(op,forte,magn,pan,tam,seguir)
 	botoes["mapa_drag"]=Rect2(atlas.position,atlas.size)
 	b("mapamenos","−",w-204,5,48)
@@ -298,10 +304,11 @@ func mapa4():
 	else:
 		b("catalogo","Comparar imóveis",0,495,219,not s.tutorial)
 		b("seguir","Seguir veículo",230,495,166,seguir,op.frota.ativo<0 and not s.atual(op).get("externo",false))
-		txt("Cubatão    •    acesso industrial em validação",x+426,y+520,15,NEVE)
+		b("regional60","Toda a região",412,495,175,magn<0.2)
+		b("municipio60",op.CIDADES[op.mapa.cd[im].cidade]+"   ›",599,495,212)
+		b("local60","Ver município",825,495,220)
 
 func imoveis4():
-	var cb=s.cfg.cubatao
 	txt("Rede de galpões",x,y+36,23)
 	if im<op.mapa.cd.size() and op.mapa.cd[im].no>=0:
 		b("no_mapa52","    Ver no mapa",832,4,218)
@@ -310,22 +317,13 @@ func imoveis4():
 		draw_circle(p,3,AZUL)
 		draw_colored_polygon(PackedVector2Array([p+Vector2(-6,3),p+Vector2(6,3),p+Vector2(0,12)]),MENTA)
 	var total:int=op.mapa.cd.size()
-	for n in total+cb.imoveis.size():
-		var leg:String
-		if n<total:
-			var g=op.mapa.cd[n]
-			leg=g.id+"    "+g.bairro+("   •   em uso" if n in op.pat.unidades else "")
-		else:leg=cb.imoveis[n-total][0]+"   Cubatão • "+cb.imoveis[n-total][2]
-		b("im4_"+str(n),leg,0,62+49*n,310,n==im)
+	var pagina:=floori(im/7.0)
+	for n in range(7*pagina,mini(total,7*pagina+7)):
+		var base=op.mapa.cd[n]
+		var leg:String=base.id+"   "+(base.bairro if n<7 else op.CIDADES[base.cidade])+("  •  em uso" if n in op.pat.unidades else "")
+		b("im4_"+str(n),leg,0,62+49*(n%7),310,n==im)
+	b("im4_"+str(7 if not pagina else 0),"Litoral e Cubatão   ›" if not pagina else "‹   Santos e São Vicente",0,422,310,true)
 	var a:=x+343
-	if im>=total:
-		var gd=cb.imoveis[im-total]
-		txt(gd[1],a,y+95,22)
-		txt("CUBATÃO    /    "+gd[2].to_upper()+"    /    %d m²"%gd[3],a,y+140,16,MENTA)
-		txt(cb.relevo,a,y+207,18)
-		txt("   •   ".join(cb.acessos),a,y+244,15,NEVE)
-		txt("Bloqueado até a validação do acesso viário industrial.",a,y+332,17,OURO)
-		return
 	var g=op.mapa.cd[im]
 	var adquirido:bool=im in op.pat.unidades
 	var impedido:bool=g.bloqueado or g.status=="Ocupado" or g.no<0
@@ -351,17 +349,19 @@ func loja4():
 	txt("Loja do galpão",x+8,y+26,21)
 	b("fechar","×",300,-2,41)
 	var u=op.pat.unidades[op.unidade]
-	var lista=[11,1,9,5,10,12,2,3,0,6,7,4,13,14,8,15,16,17,18,19,20,21]
+	seletor60(u)
+	var lista=[11,1,5,10,12,2,3,0,6,7,4,13,14,8,15,16,17,18,19,20,21]
+	if u.get("vista",0):lista=[5,7,4,13]
 	for n in lista.size():
 		var k:int=lista[n]
 		var r:=Rect2(x+4+170*(n%2),y+39+30*floori(n/2.0),165,28)
-		botao("peca"+str(k),r,["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Sistema fiscal","Ampliação","Mesa e cadeira","Bancada","Prateleira","Paleteira","Arquivo","Automação","Baia de motos","Triagem","Expedição","Niveladora","Paleteira elétrica","Empilh. industrial","Semielétrica"][k],peca==k,13)
+		botao("peca"+str(k),r,["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Fiscal avançado","Ampliação","Legado","Bancada","Prateleira","Paleteira","Arquivo","Automação","Baia de motos","Triagem","Expedição","Niveladora","Paleteira elétrica","Empilh. industrial","Semielétrica"][k],peca==k,13)
 	if mapa.mover>=0:peca=mapa.escolha
 	var item=s.cfg.itens[peca]
 	var d=op.Planta.MEDIDAS[peca]
 	var req:int=item[5]
 	txt(item[0],x+7,y+393,17,MENTA)
-	var detalhe:="Cap. %d"%item[2]
+	var detalhe:="Mesa + PC + cadeira" if peca==5 else "Cap. %d"%item[2]
 	if peca in Pal53.MAQUINAS:detalhe="%d kg  •  %d un/s"%[Pal53.KG[peca],Pal53.VELOCIDADE[peca]]
 	txt(moedas(item[1])+"    /    %d × %d    /    "%[d.x,d.y]+detalhe,x+7,y+426,15)
 	txt("%d kWh/mês    •    Manutenção %s"%[item[3],moedas(item[4])],x+7,y+452,14,NEVE)
@@ -392,7 +392,7 @@ func equipe4():
 		bloco(Rect2(x+px,y+py,510,60),FUNDO)
 		txt(op.pat.CARGOS[j],x+px+16,y+py+23,16)
 		txt("%d na unidade    •    %s / mês"%[s.pessoal(op,op.unidade,j),moedas(op.pat.SALARIOS[j])],x+px+16,y+py+46,14,NEVE)
-		b("admitir4_"+str(j),"Contratar",px+350,py+10,143,j in [0,4,8] and s.pessoal(op,op.unidade,j)==0)
+		b("admitir4_"+str(j),"Contratar",px+350,py+10,143,j in [0,4,8,13] and s.pessoal(op,op.unidade,j)==0)
 	txt("Admissão de 10% do salário    •    Folha da empresa "+moedas(op.pat.folha())+" / mês",x,y+530,16,MENTA)
 
 var segunda53:=1
@@ -464,7 +464,7 @@ func operacao4():
 		txt(c.id+"    •    "+s.cfg.clientes[c.cliente].nome+"    /    "+c.fase,x,y+220,21,OURO)
 		txt("%d de %d volumes confirmados    •    %d s restantes    •    %s"%[c.entregue,c.q,maxi(0,c.inicio+c.prazo-op.tempo),c.fiscal],x,y+258,16)
 		var fiscal_pendente:bool=c.fase=="Documentação" and not c.get("solicitado",false)
-		var acao:="Autorizar saída" if c.fase=="Aguardando saída" else ("Emitir documentos" if fiscal_pendente else "Em andamento")
+		var acao:=rotulo60(c) if c.fase=="Aguardando saída" else ("Emitir documentos" if fiscal_pendente else "Em andamento")
 		b("agir",acao,0,295,226,true,not fiscal_pendente and c.fase!="Aguardando saída")
 		b("cancelar4","Confirmar rescisão" if confirmar==c.id else "Rescindir contrato",240,295,220)
 		b("rota4","Acompanhar no mapa",475,295,252)
@@ -476,12 +476,12 @@ func operacao4():
 				txt(tr.palete+"   •   "+Pal53.ETAPAS[tr.passo],x+375,y+377,15,MENTA)
 				draw_rect(Rect2(x+772,y+367,219,6),BORDA)
 				draw_rect(Rect2(x+772,y+367,219*(tr.passo+minf(1,tr.tempo/tr.tempos[tr.passo]))/9,6),MENTA)
-	b("auto4","Despacho automático   •   "+("Ligado" if s.automatico else "Desligado"),0,448,307,s.automatico)
+	b("painel60","Automação e obras   ›",0,448,307,true)
 	b("galpao4","Ver galpão",320,448,206)
 	b("baias5","Docas e fila",539,448,198,true)
 	b("proxct","Alternar contrato    ›",750,448,242,false,Patio.servicos(s,op.unidade).size()<2)
 	var aviso:String=c.get("bloqueio","")
-	txt(caber52(aviso,1000,15) if aviso else "No automático, o fiscal recebe a solicitação e a saída é autorizada após conferir a carga.",x,y+528,15,OURO if aviso else NEVE)
+	txt(caber52(aviso,1000,15) if aviso else "Com fiscal e financeiro na escala, a equipe confere a carga e libera o veículo.",x,y+528,15,OURO if aviso else NEVE)
 	if s.retiradas.any(func(r):return r.unidade==op.unidade):txt("O cliente retira a carga transferida após um dia.",x,y+411,15,MENTA)
 	elif not c.is_empty() and c.veiculo>=0:
 		var id_caixa:int=c.mao_id if c.mao_id>=0 else (c.carga.back().id if c.carga else -1)
@@ -540,7 +540,7 @@ func central4():
 		if c.estado=="Vencido" and c.no>=0:txt("Concorrente    "+s.rivais[c.rival].nome+"    /    "+moedas(c.lance),a,y+320,16,NEVE)
 	elif c.estado in ["Oferta","Ativo"]:
 		var linhas=[
-			["Receita prevista",moedas(c.valor),"Pagamento","D+%d"%c.pg if c.pg else "Imediato"],
+			["Receita prevista",moedas(c.valor),"Pagamento","Antecipado" if c.get("antecipado",false) else ("D+%d"%c.pg if c.pg else "Na entrega")],
 			["Despesas",moedas(p.custo),"Tributos",moedas(p.trib)],
 			["Margem prevista",moedas(p.lucro),"Experiência","%d XP + bônus"%p.prev],
 			["Armazenar","%d volumes"%c.q,"Carga","%d kg • %.2f m³"%[c.kg*c.q,c.m3*c.q]],
@@ -693,6 +693,7 @@ func acao(k:String)->void:
 		return
 	s=op.cia
 	if k not in ["indicar52","meta5"]:destacar52=""
+	if acao60(k):queue_redraw();return
 	if acao53(k):queue_redraw();return
 	if acao52(k):queue_redraw();return
 	if menu=="Fundação":
@@ -714,7 +715,7 @@ func acao(k:String)->void:
 			s.iniciar(op,p,int(s.cfg.capital[capital]),guia)
 			s.guia5.boas_vindas=guia
 			usuario52=true
-			im=0 if municipio==0 else 3
+			im=[0,3,7,8,9,10,11,12,13][municipio]
 			campo=-1
 			janela4("Mapa")
 			acao_sistema.emit("fundada")
@@ -784,7 +785,7 @@ func acao(k:String)->void:
 				janela4("Contratos")
 				filtro=0 if k=="oportunidades" else (3 if k=="ofertabloq" else 2)
 				cliente_filtro=cl4
-			"auto4":s.automatico=not s.automatico
+			"auto4":op.pat.unidades[i].manual=not Patio.Turno.manual(op,i)
 			"agir":
 				var atual=s.atual(op)
 				if atual.get("fase")=="Documentação":Ordem.emitir(s,op,atual)
@@ -939,7 +940,7 @@ func acao5(k:String)->bool:
 		if not ids:return true
 		u.ativo=ids[(ids.find(u.ativo)+1)%ids.size()] if k=="proxct" else k.substr(6)
 		s.vitrine(op)
-		janela4("Operação")
+		if menu!="Automação":janela4("Operação")
 	elif k=="guia5":
 		aula=mini(17,Guia.nivel(op))
 		janela4("Guia")
@@ -1057,13 +1058,14 @@ func tarefas51():
 	for n in mini(7,lista.size()-pagina51*7):
 		var j=lista[pagina51*7+n]
 		var a=op.pat.equipe[j]
-		var tarefa:String=["Disponível","Aguarda conferência","Aguarda separação","Aguarda palete","Aguarda viagem","Supervisão do turno","Gestão da unidade","Administração","Apuração fiscal","Manutenção preventiva","Aguarda paleteira","Aguarda malote","Aguarda estoque"][a.cargo]
+		var tarefa:String=["Disponível","Aguarda conferência","Aguarda separação","Aguarda palete","Aguarda viagem","Supervisão do turno","Gestão da unidade","Administração","Apuração fiscal","Manutenção preventiva","Aguarda paleteira","Aguarda malote","Aguarda estoque","Validação financeira"][a.cargo]
 		for c in Patio.servicos(s,i):
 			if j in [c.aux,c.motorista,c.operador,c.get("conferente",-1)]:
 				tarefa=c.id+"   /   "+("Aguarda expedição" if j==c.motorista and c.externo else c.fase)
 		var reserva=op.pat.unidades[i].reserva
 		if reserva in s.ativos and s.ofertas[reserva].get("dest_aux",-1)==j:tarefa=reserva+"   /   Receber transferência"
 		if a.afastado:tarefa="Afastado"
+		if a.has("viagem"):tarefa="Em transferência • "+op.mapa.cd[a.viagem.para].id
 		var py:=66+58*n
 		bloco(Rect2(x,y+py,1030,51),FUNDO)
 		b("pessoa53_"+str(j),a.nome+"  ›",8,py+6,181)
@@ -1337,6 +1339,7 @@ func botao(chave:String,r:Rect2,t:String,ativo:bool=false,pt:int=16,travado:bool
 		if chave.begins_with("manut"):dica="Não há acesso viário disponível."
 		if chave.begins_with("alugar") or chave.begins_with("comprar"):dica="Confira o saldo e se o imóvel está disponível para esta operação."
 		dica={"fundar":"Preencha todos os campos. Espaços sozinhos não são válidos.","remover52":"Importe um PNG antes de remover.","visitar4":"Compre ou alugue esta unidade primeiro.","seguir":"Não há veículo selecionado para seguir.","proxct":"É preciso ter dois contratos ativos na unidade.","manual4":"Nenhuma partida manual encontrada.","filial-":"A empresa tem apenas uma unidade.","agir":"Aguarde a etapa de documentação ou de saída.","mais51":"Todos os itens já estão nesta página.","anterior52":"Todas as mensagens já estão nesta página.","maisbaias":"Todas as baias já estão nesta página."}.get(chave,dica)
+		if chave.begins_with("obra60_"):dica=s.Estrutura.requisito(op,op.unidade,int(chave.right(1)))
 		bloqueados52[chave]=[r,dica]
 	return super(chave,r,t,ativo,pt,travado)
 
@@ -1458,11 +1461,11 @@ func inspecao53():
 			var trabalho:=Patio.Turno.ocupado(op,id53)
 			titulo=a.nome+"   /   "+op.pat.CARGOS[a.cargo]
 			var prioridade:int=a.get("prioridade",1)
-			var livre:bool=not trabalho
+			var livre:bool=not trabalho and not a.has("viagem") and not a.has("subida")
 			var dests:Array=op.pat.unidades.keys()
 			var destino=op.mapa.cd[dests[(dests.find(i)+1)%dests.size()]]
 			var habilitado:bool=funcao53 in a.get("qualificacoes",[a.cargo])
-			linhas=[["Salário mensal",moedas(a.salario)],["Tarefas concluídas",str(a.get("tarefas",0))],["Atividade",trabalho.funcao+" • "+trabalho.fase if trabalho else ("Disponível" if a.get("habilitado",true) and not a.afastado else "Fora de escala")],["Equipamento",trabalho.get("equip","") if trabalho.get("equip","") else "Livre"],["Setor",g.bairro],["Curso selecionado",op.pat.CARGOS[funcao53]]]
+			linhas=[["Salário mensal",moedas(a.salario)],["Tarefas concluídas",str(a.get("tarefas",0))],["Atividade",trabalho.funcao+" • "+trabalho.fase if trabalho else ("Disponível" if a.get("habilitado",true) and not a.afastado else "Fora de escala")],["Equipamento",trabalho.get("equip","") if trabalho.get("equip","") else "Livre"],["Setor",("Em transferência" if a.has("viagem") else g.bairro+" • piso "+str(a.get("andar",0)))],["Curso selecionado",op.pat.CARGOS[funcao53]]]
 			b("gest53_prioridade","Prioridade • "+["Baixa","Normal","Alta"][prioridade],0,303,242,false,not livre)
 			b("gest53_escala","Pausar escala" if a.get("habilitado",true) else "Retomar escala",254,303,237,false,not livre or not s.livre(u))
 			b("gest53_promover","Promover   +10%",503,303,245,false,not livre or a.get("promocoes",0)>=4)
@@ -1472,6 +1475,7 @@ func inspecao53():
 			b("gest53_cargo","Assumir cargo",705,363,314,true,not livre or not habilitado or not s.livre(u))
 			txt("A escala escolhe a maior prioridade entre as pessoas habilitadas e livres.",x,y+448,15,NEVE)
 			b("tarefas51","‹  Equipe",0,475,230)
+			if a.cargo in [8,13]:b("turno60","Turno • "+("%02dh + %dh"%[a.turno,a.jornada] if a.has("turno") else "Flexível"),250,475,323,false,not livre)
 		"carro","veiculo":
 			var c=s.ofertas[id53] if categoria53=="veiculo" else {}
 			if not c:
@@ -1522,3 +1526,130 @@ func inspecao53():
 	for n in linhas.size():
 		linha(linhas[n][0],caber52(linhas[n][1],258,15),n/2,n%2)
 
+
+var destino60:=-1
+var ativo60:=0
+func rotulo60(c)->String:
+	if not Patio.Turno.manual(op,c.unidade) and Patio.Turno.tem_financeiro(op,c.unidade):return "Validação financeira"
+	return "Autorizar saída"
+
+func seletor60(u):
+	var a:=Rect2(24,111,248,40)
+	var n:int=u.get("vista",0)
+	botao("piso60",a,("Térreo  •  Logística" if n==0 else "%dº  •  Administração"%n)+"   ›",false,15)
+	botao("painel60",Rect2(24,157,248,36),"Automação e obras",false,14)
+
+func bens60(i:int)->Array:
+	var lista:=[]
+	var u=op.pat.unidades[i]
+	for n in u.planta.size():
+		var p=u.planta[n]
+		if p.k in [3,5,7,12,13,19,20,21] and not p.get("andar",0):
+			lista.append(["item",n,s.cfg.itens[p.k][0]+" • "+p.get("serie",str(n))])
+	for n in op.frota.carros.size():
+		var v=op.frota.carros[n]
+		if v.unidade==i:lista.append(["frota",n,v.placa+" • "+op.frota.MODELOS[v.tipo][0]])
+	return lista
+
+func unidade60():
+	var i:=op.unidade
+	var u=op.pat.unidades[i]
+	var lista:=Patio.servicos(s,i)
+	var f:=Patio.Turno.central(op,i,8)
+	var fin:=Patio.Turno.central(op,i,13)
+	var manual:=Patio.Turno.manual(op,i)
+	var fila:=lista.filter(func(c):return c.fase in ["Validar manifesto","Documentação"])
+	var saida:=lista.filter(func(c):return c.fase=="Aguardando saída")
+	var outras:Array=op.pat.unidades.keys().filter(func(j):return j!=i)
+	if destino60 not in outras:destino60=outras.front() if outras else -1
+	var bens:=bens60(i)
+	ativo60=posmod(ativo60,maxi(1,bens.size()))
+	txt(op.mapa.cd[i].id+"    /    Expedição",x,y+31,22)
+	b("voltar60","‹  Operação",832,0,200)
+	b("auto4","Manual" if manual else "Por equipe",0,51,190,not manual)
+	b("suspender60","Retomar saídas" if u.get("suspensa",false) else "Suspender saídas",202,51,220,u.get("suspensa",false))
+	b("horario60","Saídas   •   "+["24 horas","06h–18h","08h–17h","18h–00h"][u.get("janela",0)],434,51,261)
+	b("central60","Atendimento   •   "+op.mapa.cd[u.get("central",i)].id,707,51,325,false,not outras)
+	txt("Fiscal    %s    /    %d na escala    •    %d na fila"%[op.mapa.cd[f].id,s.pessoal(op,f,8),fila.size()],x,y+124,16,MENTA)
+	txt("Financeiro    %s    /    %d na escala    •    %d aguardando saída"%[op.mapa.cd[fin].id,s.pessoal(op,fin,13),saida.size()],x+473,y+124,16,MENTA)
+	var c=s.atual(op)
+	b("proxct",c.get("id","Sem serviço")+"   ›",0,140,185,false,lista.size()<2)
+	b("prioridade60","Prioridade   •   "+["Normal","Alta"][c.get("prioridade",0)],195,140,225,false,not c)
+	txt(caber52(c.get("bloqueio","") if c.get("bloqueio","") else c.get("fase","Aceite uma proposta para iniciar."),575,15),x+436,y+166,15,OURO)
+	risco(x,y+196,x+1032,y+196,BORDA,1)
+	txt("Estrutura    /    %d pavimento(s)"%(1+u.get("andares",0)),x,y+228,19)
+	var obra=u.get("obra",{})
+	var msg:String="Compre o imóvel para construir." if not u.propria else "Mezanino com escada. Laje a partir de 300 m² e segundo andar a partir de 500 m²."
+	if obra:msg=s.Estrutura.OBRAS[obra.k]+"    •    %d s restantes"%ceili(obra.fim-op.tempo)
+	txt(msg,x,y+253,14,NEVE)
+	for n in 4:
+		var px:=n*261
+		var erro:String=s.Estrutura.requisito(op,i,n)
+		b("obra60_"+str(n),s.Estrutura.OBRAS[n],px,269,249,false,erro!="")
+		txt(moedas(s.Estrutura.CUSTOS[n])+"    •    %d s"%s.Estrutura.PRAZOS[n],x+px+10,y+332,15,MENTA)
+	risco(x,y+349,x+1032,y+349,BORDA,1)
+	txt("Transferências    /    frete de apoio",x,y+382,19)
+	var r=u.get("frete",{})
+	if r:
+		txt("A caminho de "+op.mapa.cd[r.para].id+"    •    %d s restantes"%ceili(r.fim-op.tempo),x,y+433,17,OURO)
+	elif outras and bens:
+		var rota:Dictionary=s.Estrutura.trajeto(op,i,destino60)
+		b("bem60",caber52(bens[ativo60][2],384,15)+"    ›",0,402,436)
+		b("destino60","Destino   •   "+op.mapa.cd[destino60].id+"   ›",448,402,238)
+		b("enviar60","Enviar   •   "+moedas(ceili(45+rota.get("km",0)*3)),698,402,334,true,not rota or not s.livre(u))
+	else:txt("Adquira outra unidade e deixe um equipamento ou veículo livre no térreo.",x,y+430,15,NEVE)
+	txt("Transfira pessoas em Equipe e mercadorias por contrato de transferência.",x,y+468,14,NEVE)
+	b("piso60","Alternar pavimento   ›",0,491,301,false,not u.get("andares",0))
+	b("loja","Instalar equipamento",313,491,295)
+	b("tarefas51","Escalas e funcionários",620,491,412)
+
+func acao60(k:String)->bool:
+	if k in ["origem60","origemmais60"]:
+		municipio=posmod(municipio+(1 if k=="origemmais60" else -1),9)
+		return true
+	if k in ["regional60","municipio60","local60"]:
+		if k=="municipio60":im=[0,3,7,8,9,10,11,12,13][(op.mapa.cd[im].cidade+1)%9]
+		if k=="local60":janela4("Imóveis");return true
+		seguir=false
+		magn=0.076 if k=="regional60" else 1.6
+		var alvo:=Vector2(-20250,11300) if k=="regional60" else Vector2(op.mapa.nos[op.mapa.cd[im].no])
+		pan=-(alvo+Vector2(65,185))*minf(atlas.size.x/12140.0,atlas.size.y/5370.0)*magn
+		return true
+	var i:=op.unidade
+	if i<0 or not s.perfil:return false
+	var u=op.pat.unidades[i]
+	if k.begins_with("obra60_"):s.Estrutura.construir(op,i,int(k.right(1)));return true
+	match k:
+		"voltar60":janela4("Operação")
+		"painel60","fila60":janela4("Automação")
+		"piso60":
+			if not u.get("andares",0):janela4("Automação");return true
+			u.vista=(u.get("vista",0)+1)%(u.andares+1)
+			mapa.limpar()
+			peca=5 if u.vista else 11
+			if menu=="Automação":janela4("")
+			mapa.reiniciar_camera()
+			mapa.queue_redraw()
+		"suspender60":u.suspensa=not u.get("suspensa",false)
+		"horario60":u.janela=(u.get("janela",0)+1)%4
+		"central60":
+			var filiais:Array=op.pat.unidades.keys()
+			if s.livre(u):u.central=filiais[(filiais.find(u.get("central",i))+1)%filiais.size()]
+			else:op.avisar("Conclua as operações antes de mudar a central")
+		"turno60":
+			var a=op.pat.equipe[id53]
+			if not a.has("turno"):a.turno=0
+			elif a.turno==16:a.erase("turno")
+			else:a.turno+=8
+		"prioridade60":
+			var c=s.atual(op)
+			if c:c.prioridade=1-c.get("prioridade",0)
+		"bem60":ativo60+=1
+		"destino60":
+			var outras:Array=op.pat.unidades.keys().filter(func(j):return j!=i)
+			if outras:destino60=outras[(outras.find(destino60)+1)%outras.size()]
+		"enviar60":
+			var bens:=bens60(i)
+			if ativo60<bens.size() and not s.Estrutura.remanejar(op,i,destino60,bens[ativo60][0],bens[ativo60][1]):op.avisar("Confira capacidade, dependências e disponibilidade das unidades")
+		_:return false
+	return true

@@ -47,6 +47,7 @@ static func classificar(nome:String)->String:
 		if nome.begins_with(prefixo):return prefixo
 	if nome.begins_with("Equipe"):return "Pessoal"
 	if nome.begins_with("A receber"):return "Provisão"
+	if nome.begins_with("Adiantamento ") or nome.begins_with("Estorno "):return "Adiantamentos"
 	if nome.begins_with("Frete ") or nome.begins_with("Liquidação"):return "Recebimentos"
 	if nome.begins_with("Revenda"):return "Revenda"
 	return "Investimentos"
@@ -81,7 +82,11 @@ func faturar(id:String,v:int,rota:int,prazo:int)->bool:
 	mes.vendas+=v
 	if rota==1:mes.inter+=v
 	else:mes.municipal+=v
-	if prazo>0:
+	var adiantamento:int=empresa.get_ref().cia.ofertas[id].get("adiantamento",0) if id.begins_with("CT-") else 0
+	if adiantamento:
+		mes.recebido+=v
+		if v>adiantamento:movimentar("Frete "+id,v-adiantamento)
+	elif prazo>0:
 		receber.append([dia+prazo,id,v])
 		logar("A receber "+id,0)
 	else:

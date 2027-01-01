@@ -99,7 +99,7 @@ func _initialize():
 	var guarda=novo()
 	var g=guarda.cia
 	ok(g.adquirir(guarda,0,false),"depósito")
-	for k in [11,16,10,0,9,5,7]:ok(guarda.instalar(0,k),"recepção sem frota")
+	for k in [11,16,10,0,5,7]:ok(guarda.instalar(0,k),"recepção sem frota")
 	g.contratar(guarda,0,0)
 	g.contratar(guarda,0,8)
 	var servico=pedido(guarda,3,1)

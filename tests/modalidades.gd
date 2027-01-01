@@ -16,9 +16,9 @@ func _initialize():
 	s.automatico=true
 	for i in [0,2]:
 		ok(s.adquirir(e,i,true),"imóvel")
-		for item in [[0,2,5],[1,0,0],[1,2,0],[1,4,0],[1,6,0],[6,7,2],[9,5,3],[5,7,3],[7,7,4],[3,0,3],[12,1,3],[10,4,1],[2,6,1],[14,4,2],[16,0,1],[17,3,4]]:
+		for item in [[0,2,5],[1,0,0],[1,2,0],[1,4,0],[1,6,0],[6,7,2],[5,7,3],[7,7,4],[3,0,3],[12,1,3],[10,4,1],[2,6,1],[14,4,2],[16,0,1],[17,3,4]]:
 			ok(e.instalar(i,item[0],Vector2i(item[1],item[2])),"instalar "+str(item[0]))
-		for n in [0,4,3,8]:s.contratar(e,i,n)
+		for n in [0,4,3,8,13]:s.contratar(e,i,n)
 		s.comprar_veiculo(e,i,3)
 		s.comprar_veiculo(e,i,5)
 	# Testa cenários avançados por meio de patamares de laboratório.
@@ -34,7 +34,8 @@ func _initialize():
 		if not s.ativos:break
 		e.passo()
 	ok(s.concluidos==2 and s.nivel==5,"dois fechamentos")
-	ok(not M.analisar(s,e,s.ofertas[M.gerar(s,e,6,7)]).faltas.is_empty(),"bloquear Cubatão")
+	var plano=M.analisar(s,e,s.ofertas[M.gerar(s,e,6,7)])
+	ok(plano.faltas.is_empty() and plano.inter and plano.via and plano.volta,"Acesso industrial de Cubatão")
 	for modo in 12:
 		var cliente:int=[9,13,1,9,9,13,3,12,5,0,14,10][modo]
 		e.visitar(2 if modo in [7,9] else 0)

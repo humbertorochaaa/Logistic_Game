@@ -16,7 +16,7 @@ func base(t:int)->RefCounted:
 	s.iniciar(e,{"fantasia":"Santa Cruz","cor":3,"logo":1,"cidade":"Santos","secundaria":7},700000)
 	s.automatico=true
 	s.adquirir(e,0,true)
-	for a in [[0,3,5],[1,0,0],[9,5,0],[5,7,0],[7,7,1],[16,1,2],[10,0,1],[17,3,4],[6,7,3]]:
+	for a in [[0,3,5],[1,0,0],[5,7,0],[7,7,1],[16,1,2],[10,0,1],[17,3,4],[6,7,3]]:
 		ok(e.instalar(0,a[0],Vector2i(a[1],a[2])),"montagem do galpão")
 	if t==0:e.instalar(0,15,Vector2i(0,5))
 	if V.CATEGORIA[t]>=6 and not s.pesado(e,0):e.instalar(0,8)
@@ -46,6 +46,7 @@ func _initialize():
 		var u=e.pat.unidades[0]
 		ok(not s.Ordem.aceitar(s,e,id),"sem fiscal")
 		s.contratar(e,0,8)
+		s.contratar(e,0,13)
 		if c.q>=6:
 			ok(not s.Ordem.aceitar(s,e,id),"sem paleteira")
 			ok(e.instalar(0,12,Vector2i(1,4)),"paleteira")
@@ -112,6 +113,8 @@ func _initialize():
 	ok(e.pat.equipe[0].cargo==10,"mudança de cargo")
 	e.cia.adquirir(e,3,false)
 	T.alterar(e,0,"transferir",3)
+	ok(e.pat.equipe[0].has("viagem") and e.pat.equipe[0].unidade==0,"deslocamento")
+	for n in 6000:e.passo()
 	ok(e.pat.equipe[0].unidade==3,"transferência")
 	print("Turno 053 | falhas ",erros.size())
 	quit(int(erros.size()>0))

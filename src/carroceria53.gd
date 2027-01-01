@@ -31,7 +31,7 @@ func frente(x:float,y:float,z:float,w:float,h:float,c:Color,b:=false):
 func caixa(x:float,y:float,z:float,w:float,l:float,h:float,c:Color):
 	var x1:=x+w if sinal>0 else x
 	faixa(x1,y,z,l,h,c.darkened(0.13),true)
-	frente(x,y+l,z,w,h,c.darkened(0.29),true)
+	frente(x,y+l if eixo.y>=0 else y,z,w,h,c.darkened(0.29),true)
 	face([ponto(x,y,z+h),ponto(x+w,y,z+h),ponto(x+w,y+l,z+h),ponto(x,y+l,z+h)],c.lightened(0.16))
 func roda(x:float,y:float,r:float,km:float):
 	var p:=ponto(x,y,r-11)
@@ -103,7 +103,7 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 		caixa(-2,7,-1,4,4,9,ACO)
 		caixa(-2,7,8,4,4,4,fita)
 		faixa(q,-2,0,7,2,fita)
-		frente(-1,12,-4,2,2,LUZ)
+		iluminar(t,c,ang)
 		return
 	caixa(-r+1,0,z-5,2*r-2,fim,4,ACO)
 	for n in forma[5]:
@@ -178,8 +178,6 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 				var inicio:=l-2.0 if sinal>0 else 2.0
 				adesivo(perfil,ponto(q,inicio,z+h*0.79),absf(eixo.x)*(l-4)*esc,h*0.52*esc,placa)
 			if t in [3,6,9,11,12]:caixa(-r+1,1,h+z,r*2-2,1.5,1.2,ACO)
-	for j in [-1,1]:
-		caixa(j*(r-2)-1,0,z-3,2,2,2,Color("#ef5736"))
 	# Capô destacado nos leves e no toco. Os cavalos têm cabine alta e defletor.
 	var cap:float=5 if t in [1,2,7,8] else (3 if t in [4,9] else 1)
 	var cabine:=Color("#aabac2") if externo else cor
@@ -204,8 +202,61 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 	frente(-r*0.5,fim,z-1,r,4,BORDA)
 	for n in [0,2]:frente(-r*0.45,fim,z+n,r*0.9,0.65,ACO)
 	for n in [-1,1]:
-		frente(n*(r-2)-1.4,fim,z-0.5,2.8,2.6,LUZ)
 		caixa(n*(r+1)-0.7,fim-cap-2,z+alt*0.5,1.4,1.4,3,BORDA)
+	iluminar(t,c,ang)
 	if not externo and absf(eixo.x)>0.75 and (aberto or t in [1,7,10]):
 		adesivo(perfil,ponto(q,l+(cab-1 if sinal>0 else 1),z+alt*0.44-3),absf(eixo.x)*(cab-2)*esc,alt*0.28*esc,placa)
 
+
+# Recuos transversais, cotas absolutas do chassi e largura da lente por modelo.
+const LENTES=[
+	[1.2,0.7,-3.5,0.5,1.1],[1.8,1.6,-5.2,-7.6,1.8],[2.0,2.3,-4.2,-7.5,2.2],
+	[1.9,2.2,0.2,-2.6,2.3],[2.1,2.0,0.7,-2.8,2.4],[2.4,2.2,0.6,-2.8,2.6],
+	[2.6,2.4,1.1,-2.9,2.8],[1.9,1.9,-4.6,-7.7,2.0],[2.3,2.2,0.5,-2.7,2.6],
+	[2.5,2.3,0.7,-3.0,2.7],[2.3,2.6,1.1,-2.4,2.6],[2.7,2.5,1.2,-2.9,2.9],[2.6,2.4,1.4,-3.1,2.8]]
+static func ancoras(t:int)->Array:
+	var m=V.FORMA[t]
+	var a=LENTES[t]
+	var r:float=m[0]*0.5
+	var pares:=[]
+	for n in [-1,1]:
+		pares.append([Vector3(n*(r-a[0]) if t else n*0.8,m[1]+m[3] if t else 12,a[2]),Vector3(n*(r-a[1]),0 if t else -2,a[3])])
+	return pares
+
+static func sinais(c:Dictionary,ang:float)->Dictionary:
+	var f:String=c.get("fase","")
+	var t:float=c.get("t",0)
+	var entrada:=f in ["Aproximação","Estacionando de volta"]
+	var saida:=f in ["Fechando","Recolhendo"]
+	var marcha:=entrada and t>=2.25 and t<4.95
+	var freio:=entrada and ((t>1.28 and t<=2.25) or t>4.35) or (saida and t<0.9)
+	return {"re":marcha,"freio":freio,"seta":(-1 if entrada else 1) if (entrada or (saida and ang<1.56)) and fmod(t,0.70)<0.36 else 0}
+
+func iluminar(t:int,c:Dictionary,ang:float):
+	var luz:=sinais(c,ang)
+	var pares:=ancoras(t)
+	var w:float=LENTES[t][4]
+	var r:float=V.FORMA[t][0]*0.5
+	var noturno:bool=c.get("noite",false)
+	var frente_visivel:=eixo.y>0.01
+	for n in [-1,1]:
+		var par=pares[0 if n<0 else 1]
+		var farol:Vector3=par[0]
+		var lanterna:Vector3=par[1]
+		var traseira:=Color("#ff2717") if luz.freio else Color("#b32f29")
+		var pisca:=Color("#ffba26") if luz.seta==n else Color("#a9692c")
+		if frente_visivel:
+			if noturno:tela.draw_circle(ponto(farol.x,farol.y,farol.z+0.8),w*1.9*esc,Color(1,0.96,0.67,0.23))
+			frente(farol.x-w/2,farol.y,farol.z,w,1.8,Color.WHITE if noturno else LUZ)
+			frente(farol.x-w/2,farol.y,farol.z+1.8,w,0.8,pisca)
+		elif eixo.y<0:
+			frente(lanterna.x-w/2,lanterna.y,lanterna.z,w,1.6,traseira)
+			frente(lanterna.x-w/2,lanterna.y,lanterna.z-0.9,w,0.9,pisca)
+			if luz.re:frente(lanterna.x-w/2-n*w,lanterna.y,lanterna.z,w,1.3,LUZ)
+		# A lente lateral está embutida no extremo do para-choque visível.
+		if n*lado.y>0.01:
+			var x:float=n*(r-1 if t else r)
+			faixa(x,lanterna.y,lanterna.z,w,1.4,traseira)
+			faixa(x,lanterna.y+w,lanterna.z,1.1,1.4,pisca)
+			if luz.re:faixa(x,lanterna.y+w+1.1,lanterna.z,1.5,1.4,LUZ)
+			faixa(n*r if t else n*2,farol.y-1.6,farol.z,1.6,1.6,LUZ if luz.seta!=n else pisca)

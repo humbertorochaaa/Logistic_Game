@@ -4,7 +4,7 @@ extends RefCounted
 const PASSO := 1.0 / 60.0
 const FIM := 178.0 # 55 + 43 + 80
 const LOTE := 24
-const CIDADES := ["Santos", "São Vicente"]
+const CIDADES := ["Santos","São Vicente","Cubatão","Praia Grande","Guarujá","Bertioga","Mongaguá","Itanhaém","Peruíbe"]
 const PRECO := [15, 20]
 const PRAZO := [95.0, 74.0]
 const BONUS := [90, 160]

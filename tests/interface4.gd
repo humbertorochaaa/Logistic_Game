@@ -58,7 +58,7 @@ func seguir():
 	var pos=m.position+m.iso(Vector2(62,18))*m.scale
 	clicar(j,pos)
 	assert(j.op.pat.unidades[0].planta.size()==1)
-	for k in [10,16,17,0,9,5,7]:assert(j.op.instalar(0,k))
+	for k in [10,16,17,0,5,7]:assert(j.op.instalar(0,k))
 	tecla(j,KEY_G)
 	await atualizar(j)
 	botao(j,"sec3")

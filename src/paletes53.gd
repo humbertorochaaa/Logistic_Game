@@ -242,6 +242,7 @@ static func descarregar(e,c,p,u)->bool:
 	for v in volumes:
 		c.carga.erase(v)
 		u.volume.append(v.id)
+		e.produtos.itens[v.id].unidade=c.outra
 		e.produtos.mover(v.id,"Transferido",e.tempo)
 		c.recibos[v.id]={"hora":e.tempo,"local":c.posicao,"viagem":c.etapa,"baia":c.dest_baia,"auxiliar":c.dest_aux,"operador":c.paleteiro,"maquina":c.maquina,"palete":p.id}
 		c.entregue+=1

@@ -211,7 +211,7 @@ func _input(e: InputEvent) -> void:
 
 # O modo de inspeção é acionado exclusivamente pela linha de comando.
 func verificar() -> void:
-	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.4")
+	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.6.0")
 	await get_tree().process_frame
 	for cena in ["Terminal","Detalhes","Gestao","Mapa","Retorno","Mensal","Curva","Avenida","Vazia","Loja","Filial","Nautica","Centro","Fundacao","Rede","Primeiro","Equipar","Contratos","Carga","Percurso","Resultado","Progressao"]:
 		match cena:
@@ -271,7 +271,6 @@ func verificar() -> void:
 				op.instalar(0,11,Vector2i(2,0))
 				for k in [10,16,17,0]:op.instalar(0,k)
 				op.instalar(0,2,Vector2i(3,3))
-				op.instalar(0,9,Vector2i(0,2))
 				for k in [5,7]:op.instalar(0,k)
 				hud.acao("peca1")
 				mapa.cursor=Vector2i(5,0)
@@ -285,7 +284,7 @@ func verificar() -> void:
 				hud.alvo4="CT-00011"
 			"Carga":
 				hud.acao("aceitar4")
-				hud.acao("auto4")
+				op.cia.contratar(op,0,13)
 				for j in 16000:
 					op.passo()
 					if op.frota.status=="Carregando" and op.frota.carga.size()>=4:break

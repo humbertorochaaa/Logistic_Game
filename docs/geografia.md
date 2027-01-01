@@ -1,4 +1,8 @@
-# Acessos da carreira • 0.4.0
+# Baixada Santista • 0.6.0
+
+A [nota de versão](Atualizacao_060.md) detalha o catálogo regional, as fontes e os limites da simulação. Os contornos municipais seguem o [recorte histórico de Luiz Pedone com dados do IBGE](Licenca_IBGE_Pedone.md). Cubatão agora tem um galpão industrial fictício, clientes e acesso por corredores simplificados. O cadastro de imóveis reais abaixo permanece como referência histórica.
+
+## Acessos da carreira • 0.4.0
 
 Quatro imóveis da malha existente permitem compra ou locação. A carreira abre a estrutura vazia em qualquer um deles. Estabelecimentos fictícios atendem em vértices de vias existentes, com símbolos de atividade. O cálculo da viagem usa apenas as ligações do grafo. A frota respeita as restrições de peso definidas na simulação. A localização de cada firma e o traçado das ruas são aproximados.
 

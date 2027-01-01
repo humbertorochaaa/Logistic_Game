@@ -468,7 +468,7 @@ func partida():
 	b("carregar","Carregar manual",204,192,214)
 	b("nova","Confirmar reinício" if pedir_nova else "Nova empresa",430,192,217,pedir_nova)
 	txt("Ao reiniciar, apenas o salvamento automático é substituído.",x,y+289,15,OURO)
-	txt("Logistics Empire    •    0.5.4    /    Godot 4.8    /    Windows x64",x,y+370,17)
+	txt("Logistics Empire    •    0.6.0    /    Godot 4.8    /    Windows x64",x,y+370,17)
 	txt("Malha municipal simplificada do IBGE via geodata-br. Corredores aproximados.",x,y+413,15,NEVE)
 	b("licenca","Licenças",0,455,160)
 	b("ajuda","Controles",172,455,170)
@@ -546,7 +546,7 @@ func acao(k:String)->void:
 					pan=Vector2.ZERO
 					seguir=false
 					magn=1.0
-			"mapamais","mapamenos":magn=clampf(magn*(1.28 if k=="mapamais" else 0.78125),0.65,9)
+			"mapamais","mapamenos":magn=clampf(magn*(1.28 if k=="mapamais" else 0.78125),0.065,9)
 			"im":im=posmod(im+dir,op.mapa.cd.size())
 			"visitar","lojacd":
 				if op.visitar(im):

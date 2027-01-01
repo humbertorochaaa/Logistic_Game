@@ -1,12 +1,12 @@
 extends RefCounted
 ## O progresso automático depende dos objetos da carreira e das telas visitadas.
 const P=preload("res://src/patio.gd")
-const TITULOS=["Primeiros passos","Escolha do galpão","A unidade vazia","Instale o estoque","Monte uma equipe","Escolha o veículo","Primeiro contrato","Consulte os recebimentos","Acompanhe a chegada","Receba o veículo externo","Confira os volumes","Prepare a expedição","Acompanhe a carga","Autorize a viagem","Entenda o caixa","Confira o contrato","Conheça os tributos","Expanda a empresa"]
+const TITULOS=["Primeiros passos","Escolha do galpão","A unidade vazia","Instale o estoque","Monte uma equipe","Escolha o veículo","Primeiro contrato","Consulte os recebimentos","Acompanhe a chegada","Receba o veículo externo","Confira os volumes","Prepare a expedição","Acompanhe a carga","Acompanhe a viagem","Entenda o caixa","Confira o contrato","Conheça os tributos","Expanda a empresa"]
 const AULAS=[
 ["Sua transportadora começa na Baixada com o capital escolhido. Faça uma entrega local para crescer.","Arraste o mapa ou o galpão. Use a roda para ampliar e Home para centralizar o galpão.","No alto, consulte o caixa e o calendário. Espaço pausa o jogo. Use 1, 2 ou 4 para mudar a velocidade."],
 ["Compare metragem e acesso viário. Macuco fica em Santos. A Náutica fica em São Vicente.","O aluguel preserva capital de giro e exige caução de um mês. Na compra, o imóvel entra no patrimônio.","Reserve dinheiro para um auxiliar, um motorista, uma prateleira e um utilitário."],
 ["A entrega é vazia. Abra a Loja com L. O piso verde aceita o item selecionado.","As duas últimas fileiras ficam perto da rua. Guarde espaço para o acesso da equipe e as docas.","Clique numa peça instalada para movê-la, substituir ou vender. Esc cancela a seleção."],
-["Escolha Prateleira e clique no piso livre. Uma peça comporta 16 volumes. O porta-paletes comporta 64.","Instale docas na borda da rua. Uma baia de moto ocupa uma célula. Use a doca para os demais veículos.","Instale Triagem, Bancada, Expedição, Mesa, Computador e Sistema fiscal. Preserve corredores."],
+["Escolha Prateleira e clique no piso livre. Uma peça comporta 16 volumes. O porta-paletes comporta 64.","Instale docas na borda da rua. Uma baia de moto ocupa uma célula. Use a doca para os demais veículos.","Instale Triagem, Bancada, Expedição, Computador (estação completa). Preserve corredores."],
 ["Contrate auxiliar, motorista e assistente fiscal. Para paletes, inclua um operador habilitado.","A admissão custa 10% do salário. Confira o salário mensal antes de confirmar.","O auxiliar movimenta os volumes. Para outra viagem simultânea, tenha outro veículo e motorista."],
 ["Compre um utilitário de oito volumes ou financie. Financiamento tem entrada de 30% e dez parcelas.","Confira o limite de peso. Uma moto leva uma caixa pequena. Prefira a proposta de malote para começar.","O sistema vincula um motorista livre ao contrato. Na Frota, alterne a preferência de veículo."],
 ["Procure ViaMar Express em Santos ou Maré Boa em São Vicente. Escolha um serviço local de transporte.","Compare o prazo com o número de viagens. A margem já desconta custos diretos e tributos previstos.","Aceitar reserva o veículo e debita os custos da operação. Bloqueados mostra as exigências em falta."],
@@ -14,9 +14,9 @@ const AULAS=[
 ["O veículo parte do cliente com as encomendas. Siga o trajeto pelo mapa.","Na chegada, o veículo entra na fila. Uma doca livre e compatível permite a aproximação.","Na coleta, sua própria equipe busca a carga e retorna à unidade."],
 ["Em Docas e fila, escolha Misto para receber e expedir na mesma baia.","O auxiliar só descarrega depois que o veículo estaciona. Aumente o zoom para ver a transferência.","A carga só entra no estoque após a conferência. Não despache antes de separar os pedidos."],
 ["Acompanhe recebimento, conferência e triagem. Cada volume recebe identificação única.","A equipe separa a carga por contrato. Os volumes aguardam o despacho na unidade.","Em coletas, o veículo parte vazio e traz os volumes do cliente. A guarda dispensa veículo."],
-["Confira a unidade e o veículo em Operação. O manifesto seleciona automaticamente as caixas do contrato.","Emita os documentos quando a conferência terminar. Uma dívida fiscal bloqueia a emissão.","A fila prioriza prazo, retorno e serviços urgentes. Libere uma baia em Operação se necessário."],
+["Confira a unidade e o veículo em Operação. O manifesto seleciona automaticamente as caixas do contrato.","O fiscal assume a emissão. Com um analista financeiro, a saída também é automática. Uma dívida fiscal bloqueia a emissão.","A fila prioriza prazo, retorno e serviços urgentes. Libere uma baia em Operação se necessário."],
 ["Aguarde a manobra de ré. Use a roda do mouse sobre a baia para ver o manuseio detalhado.","A carroceria muda durante a carga. Na moto, a tampa abre e fecha. O contador segue o inventário.","O despacho manual pede autorização antes da saída. O automático também emite os documentos."],
-["Autorize a saída na barra do galpão e pressione M. Ative Seguir veículo para acompanhar a viagem.","Confira o progresso em Operação. Se houver mais de uma viagem, autorize a próxima saída.","No retorno, o veículo volta à unidade. A conciliação verifica prazo, integridade e documentos."],
+["Sem financeiro, autorize a saída na barra. Pressione M. Ative Seguir veículo para acompanhar a viagem.","Confira o progresso em Operação. Um analista financeiro assume a validação de cada viagem.","No retorno, o veículo volta à unidade. A conciliação verifica prazo, integridade e documentos."],
 ["Clique no saldo e abra Rotas. Os custos da viagem foram debitados ao aceitar a proposta.","Faturamento é o valor contratado com bônus. Lucro desconta custos e impostos. Caixa é o saldo disponível.","D+ indica dias até o recebimento. Acompanhe a liquidação no extrato. Cada contrato só fatura uma vez."],
 ["Abra Contratos e veja Concluídos. Compare entregas, margem, bônus e experiência.","Só o ciclo completo concede XP. A entrega de uma caixa ou a volta de um veículo não gera XP.","Confira a reputação em Clientes. Com confiança suficiente, você pode renovar um contrato."],
 ["Abra Fiscal e confira o documento e a provisão do mês. A simulação não emite documentos reais.","Provisão é uma estimativa. O fechamento calcula o tributo e paga o que o caixa permitir.","Em Fechamento, confira o mês anterior. Regularize pendências na Central Financeira."],
@@ -44,7 +44,7 @@ static func nivel(e)->int:
 			_:return 10 if c.externo else 13
 	if not s.capacidade(u):return 3 if g.get("loja",false) else 2
 	if not (u.equip[16] and u.equip[10] and u.equip[17] and (u.equip[0] or u.equip[15])):return 3
-	if not (u.equip[9] and u.equip[5] and u.equip[7]):return 3
+	if not (u.equip[5]):return 3
 	if not s.pessoal(e,i,0) or not (s.pessoal(e,i,4) or s.pessoal(e,i,11)) or not s.pessoal(e,i,8):return 4
 	if not e.frota.carros.any(func(v):return v.unidade==i):return 5
 	return 6
@@ -74,6 +74,7 @@ static func meta(h)->Array:
 		var pre:="Faltam %d s! "%resta if resta<35 else ""
 		if c.fase=="Regularização":return [c.bloqueio if c.bloqueio else "Regularize a unidade para reagendar a carga.","pronto51","Prontidão","pronto51"]
 		if c.bloqueio:
+			if "inanceir" in c.bloqueio or "suspensa" in c.bloqueio or "janela" in c.bloqueio:return [c.bloqueio,"painel60","Automação","painel60"]
 			if "otorista" in c.bloqueio or "uxiliar" in c.bloqueio or "quipe" in c.bloqueio:return [c.bloqueio,"sec3","Equipe","sec3"]
 			if "stoque" in c.bloqueio:return [c.bloqueio,"pronto51","Prontidão","pronto51"]
 			if "perador" in c.bloqueio:return [c.bloqueio,"tarefas51","Ver equipe","tarefas51"]
@@ -90,7 +91,9 @@ static func meta(h)->Array:
 			if c.fase=="Descarregando":return ["A equipe descarrega "+c.remessa.placa+". A conferência vem a seguir.","+","Ver baia","focobaia"]
 		match c.fase:
 			"Documentação":return [pre+"Conferência concluída. Solicite "+c.fiscal+" ao fiscal.","agir","Operação","sec0"]
-			"Aguardando saída":return [pre+"Carga liberada. Autorize a saída e pressione M para seguir.","agir","Operação","sec0"]
+			"Aguardando saída":
+				if not P.Turno.manual(e,i) and P.Turno.tem_financeiro(e,i):return ["Financeiro em análise. A equipe libera a viagem.","painel60","Automação","painel60"]
+				return [pre+"Carga liberada. Autorize a saída e pressione M para seguir.","agir","Operação","sec0"]
 			"Fila","Fila de retorno":
 				var t:int=P.tipo(e,c)
 				var vagas=P.locais(e,i).filter(func(d):return P.permite(d,t,P.uso(c)) and d.estado=="Disponível")
@@ -113,9 +116,9 @@ static func meta(h)->Array:
 			if h.mapa.escolha==11:return ["Clique no piso verde. Reserve a última fileira para as docas.","","Posicionar","guia5"]
 			return ["Selecione Prateleira. A compra ocorre ao posicionar.","peca11","Selecionar","peca11"]
 		return ["A unidade está vazia. Instale uma prateleira na Loja.","loja","Abrir loja","sec2"]
-	for k in [16,10,17,0,9,5,7]:
+	for k in [16,10,17,0,5]:
 		if u.equip[k] or (k==0 and u.equip[15]):continue
-		var nome:String={16:"Triagem",10:"Bancada",17:"Expedição",0:"Doca",9:"Mesa e cadeira",5:"Computador",7:"Sistema fiscal"}[k]
+		var nome:String={16:"Triagem",10:"Bancada",17:"Expedição",0:"Doca",5:"Computador",7:"Sistema fiscal"}[k]
 		if h.menu=="Loja":
 			if h.mapa.escolha==k:return ["Instale "+nome+(" na última fileira." if k==0 else " no piso verde."),"","Posicionar","guia5"]
 			return ["Selecione "+nome+" para estruturar a unidade.","peca"+str(k),"Selecionar","peca"+str(k)]

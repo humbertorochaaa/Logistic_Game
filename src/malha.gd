@@ -2,6 +2,9 @@ extends RefCounted
 ## Corredores vetoriais locais. O grafo usa metros, nunca pixels do monitor.
 const LOCAL = "res://data/baixada.json"
 const SEMENTE = 3548500
+var regiao:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/regiao.json"))
+var trajetos:={}
+var territorios:=[]
 var dados:Dictionary
 var nos := PackedVector2Array()
 var arestas := []
@@ -45,10 +48,22 @@ func _init():
 	dados=JSON.parse_string(FileAccess.get_file_as_string(LOCAL))
 	if FileAccess.file_exists("res://data/osm/indice.json"):
 		for k in JSON.parse_string(FileAccess.get_file_as_string("res://data/osm/indice.json")):extras[k]=true
+	for cidade in JSON.parse_string(FileAccess.get_file_as_string("res://data/limites.json")):
+		for anel in cidade.poligonos:
+			var pontos:=PackedVector2Array()
+			for v in anel:pontos.append(xy(v[0],v[1]))
+			if pontos[0]==pontos[-1]:pontos.resize(pontos.size()-1)
+			var caixa:=Rect2(pontos[0],Vector2.ZERO)
+			for v in pontos:caixa=caixa.expand(v)
+			territorios.append({"pontos":pontos,"area":caixa,"nome":cidade.nome,"cor":int(cidade.codigo)%5})
 	for pol in dados.limites:
 		var v := PackedVector2Array()
 		for c in pol: v.append(ponto(c))
 		limites.append(v)
+	dados.vias.append_array(regiao.vias)
+	for base in regiao.bases:
+		var p=dados.vias[int(base[3])][1][-1]
+		dados.imoveis.append([base[0],regiao.municipios[int(base[2])][0]+" • "+base[1],base[1],base[2],p[0],p[1],base[4],base[4]+180,2,"Disponível",0])
 	for via in dados.vias:
 		var a := -1
 		for c in via[1]:
@@ -56,7 +71,8 @@ func _init():
 			if a>=0:
 				var km := nos[a].distance_to(nos[b])/1000.0
 				var v := 40 if via[0].begins_with("Av.") else 30
-				var faixa := 1 if via[0].contains("Nóbrega") or via[0].contains("Presidente Wilson") else 0
+				var faixa := 1 if via[0].begins_with("Av. Manoel da Nóbrega") or via[0].begins_with("Balsa") or via[0].contains("Presidente Wilson") else 0
+				if via[0].begins_with("Balsa"):v=8
 				for par in [[a,b],[b,a]]:
 					arestas[par[0]].append([par[1],km,via[0],v,faixa])
 				var trecho := [a,b,via[0],v,faixa]
@@ -75,7 +91,7 @@ func _init():
 		var f:Array=dados.imoveis[i]
 		var area := int(f[6])
 		var largura:float=11.5 if i==3 else round(sqrt(area*0.62))
-		cd.append({"id":f[0],"endereco":f[1],"bairro":f[2],"cidade":int(f[3]),"lon":f[4],"lat":f[5],"area":area,"terreno":int(f[7]),"docas":int(f[8]),"status":f[9],"bloqueado":bool(f[10]),"largura":largura,"comprimento":23.5 if i==3 else snappedf(area/maxf(1,largura),0.1),"compra":area*285,"aluguel":area*5,"custo":area*2,"capacidade":area*2,"acesso":"VUC" if i in [1,3,4] else "Médio","confianca":"Insuficiente" if bool(f[10]) else "Endereço • ponto aproximado","expansao":maxi(0,int(f[7])-area),"no":indice.get(xy(f[4],f[5]).round(),-1) if f[4]!=null else -1})
+		cd.append({"id":f[0],"endereco":f[1],"bairro":f[2],"cidade":int(f[3]),"lon":f[4],"lat":f[5],"area":area,"terreno":int(f[7]),"docas":int(f[8]),"status":f[9],"bloqueado":bool(f[10]),"largura":largura,"comprimento":23.5 if i==3 else snappedf(area/maxf(1,largura),0.1),"compra":area*285,"aluguel":area*5,"custo":area*2,"capacidade":area*2,"acesso":"VUC" if i in [1,3,4] else "Médio","confianca":"Insuficiente" if bool(f[10]) else ("Base fictícia • ponto aproximado" if i>=7 else "Endereço • ponto aproximado"),"expansao":maxi(0,int(f[7])-area),"no":indice.get(xy(f[4],f[5]).round(),-1) if f[4]!=null else -1})
 	for fim in [4,8]:
 		var destino:int = indice[ponto(dados.vias[fim][1][-1])]
 		if fim==4: destino=indice[ponto(dados.vias[3][1][-1])]
@@ -93,6 +109,8 @@ func setor(k:Vector2i) -> Array:
 	return cache[k]
 
 func caminho(origem:int,destino:int,pesado:=false) -> Array:
+	var chave:=Vector3i(origem,destino,int(pesado))
+	if trajetos.has(chave):return trajetos[chave].duplicate(true)
 	var custo:={origem:0.0}
 	var pai:={}
 	var fila:=[origem]
@@ -115,6 +133,8 @@ func caminho(origem:int,destino:int,pesado:=false) -> Array:
 		if not pai.has(destino): return []
 		resultado.push_front(pai[destino])
 		destino=pai[destino][0]
+	if trajetos.size()>=256:trajetos.erase(trajetos.keys()[0])
+	trajetos[chave]=resultado.duplicate(true)
 	return resultado
 
 func distancia(via:Array) -> float:

@@ -3,6 +3,7 @@ extends RefCounted
 const Mercado=preload("res://src/mercado.gd")
 const Ordem=preload("res://src/ordem.gd")
 const Patio=preload("res://src/patio.gd")
+const Estrutura=preload("res://src/estrutura.gd")
 var guia5:={}
 var boletins:=[]
 var cfg:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/carreira.json"))
@@ -19,7 +20,8 @@ var historico:=[]
 var evento:="Verão"
 var demanda:=1.1
 var tutorial:=true
-var automatico:=false
+var regional:=true
+var automatico:=true
 var faturamento:=0
 var concluidos:=0
 var falhas:=0
@@ -95,6 +97,8 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 		e.avisar("Unidade reservada para contrato")
 		return false
 	if j>=u.planta.size() or (k<0 and j<0):return false
+	if k==9 or k>=u.equip.size() or (j>=0 and u.planta[j].get("andar",0)!=u.get("vista",0)):return false
+	if Estrutura.reservada(e,i):e.avisar("Aguarde a transferência ou o atendimento da central");return false
 	var eq:Array=u.equip.duplicate()
 	var ganho:=0
 	if j>=0:
@@ -113,7 +117,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 		if k in [0,15] and (c.y!=5 or e.mapa.cd[i].no<0 or e.mapa.arestas[e.mapa.cd[i].no].is_empty()):
 			e.avisar("Use a última fileira, com saída para a rua")
 			return false
-		if not Patio.acesso(u,k,c,j):
+		if not u.get("vista",0) and not Patio.acesso(u,k,c,j):
 			e.avisar("Deixe um corredor livre entre o estoque e a baia")
 			return false
 		if k!=8 and not e.Planta.cabe(u,i,k,c,j):
@@ -141,7 +145,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 		u.valor+=custo
 		if k!=8:
 			u.serial=u.get("serial",0)+1
-			u.planta.append({"k":k,"c":c,"serie":"%d-%03d"%[i,u.serial],"estado":100.0})
+			u.planta.append({"andar":u.get("vista",0),"unidade":i,"k":k,"c":c,"serie":"%d-%03d"%[i,u.serial],"estado":100.0})
 	u.equip=eq
 	if u.has("interditadas"):
 		for chave in u.interditadas.keys():
@@ -157,7 +161,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 	return true
 
 func pessoal(e,i:int,cargo:int)->int:
-	return e.pat.equipe.filter(func(a):return a.unidade==i and a.cargo==cargo and a.vivo and not a.afastado and a.get("habilitado",true)).size()
+	return e.pat.equipe.filter(func(a):return a.unidade==i and a.cargo==cargo and not a.has("viagem") and a.vivo and not a.afastado and a.get("habilitado",true)).size()
 
 func contratar(e,i:int,k:int):
 	e.caixa.contexto={"unidade":i}
@@ -194,6 +198,8 @@ func relacao(n:int)->String:
 func patrimonio(e)->int:
 	var v:int=e.saldo+e.caixa.aberto()-e.caixa.debitos()
 	for i in e.pat.unidades:
+		var u=e.pat.unidades[i]
+		if u.has("frete") and u.frete.tipo=="item":v+=int(cfg.itens[u.frete.item.k][1])
 		v+=e.pat.valor(e.mapa.cd[i],i,e.caixa.dia)
 		if not e.pat.unidades[i].propria:v+=e.mapa.cd[i].aluguel
 	for carro in e.frota.carros:
@@ -252,8 +258,11 @@ func passo(e):
 				u.volume.erase(id)
 				e.produtos.finalizar(id,e.tempo)
 			retiradas.erase(registro)
+	Estrutura.passo(e)
 	Patio.despachar(self,e)
-	for id in ativos.duplicate():Ordem.passo(self,e,ofertas[id],e.PASSO)
+	var fila:=ativos.duplicate()
+	if fila.size()>1:fila.sort_custom(func(a,b):return Patio.ordenar(ofertas[a],ofertas[b]))
+	for id in fila:Ordem.passo(self,e,ofertas[id],e.PASSO)
 	e.saldo=e.caixa.saldo
 	vitrine(e)
 
@@ -290,3 +299,13 @@ func valida(e)->bool:
 			vistos[mao]=true
 	return n==concluidos and total==xp and nivel==cfg.niveis.filter(func(v):return total>=v[0]).size()
 
+
+func regionalizar(e):
+	for n in cfg.clientes.size():
+		var cl=cfg.clientes[n]
+		if cl.via==null:continue
+		var no:int=e.mapa.indice[e.mapa.ponto(e.mapa.dados.vias[int(cl.via)][1][-1])]
+		if n>=clientes.size():clientes.append({"no":no,"pontos":0,"hist":[],"indicacao":"","rodada":0,"ganhos":0})
+		elif clientes[n].no<0:clientes[n].no=no
+	for c in ofertas.values():
+		if c.estado=="Oferta" and c.no<0:c.no=clientes[c.cliente].no

@@ -37,7 +37,7 @@ static func rodada(s,e):
 		var modo:int=cl.modos[a.rodada%cl.modos.size()]
 		a.rodada+=1
 		gerar(s,e,i,modo)
-		if dia==0 and cl.nivel==1:gerar(s,e,i,1)
+		if dia==0 and cl.nivel==1 and i<15:gerar(s,e,i,1)
 		if s.demanda>=1.2 or (e.pat.reputacao>=70 and dia%2==0):
 			gerar(s,e,i,cl.modos[a.rodada%cl.modos.size()])
 
@@ -66,11 +66,14 @@ static func gerar(s,e,i:int,modo:int,origem:="")->String:
 	var conf:int=60 if modo==10 else (20 if modo in [9,8] else 0)
 	var valor:=mini(cl.credito,roundi((260+q*s.cfg.economia.preco*(1+cat*0.10))*s.demanda*(1+a.pontos*0.001)))
 	var prazo:=roundi((115+q*5+74*n)*(0.79 if modo in [4,11] else 1)/sqrt(s.demanda))
+	if cl.via!=null and cl.via>=21:
+		prazo+=1350
+		valor+=420
 	var rival:int=e.aleatorio.randi_range(0,s.rivais.size()-1)
 	var lance:=roundi(valor*e.aleatorio.randf_range(0.92,1.06)*(1.01-0.002*mini(16,s.rivais[rival].veiculos)))
 	var origem_real:String=origem if origem!="" else a.indicacao
 	a.indicacao=""
-	s.ofertas[id]={"id":id,"cliente":i,"modo":modo,"no":a.no,"titulo":s.cfg.tipos[modo],"cat":cat,"q":q,"kg":kg,"m3":0.032,"nivel":n,"conf":conf,"valor":valor,"prazo":prazo,"pg":int(cl.pg),"expira":e.caixa.dia+4,"estado":"Oferta","rival":rival,"lance":lance,"origem":origem_real,"negociado":false,"renovou":false,"xp":0}
+	s.ofertas[id]={"id":id,"cliente":i,"modo":modo,"no":a.no,"titulo":s.cfg.tipos[modo],"cat":cat,"q":q,"kg":kg,"m3":0.032,"nivel":n,"conf":conf,"valor":valor,"prazo":prazo,"antecipado":cl.get("antecipado",false) and modo!=1,"pg":int(cl.pg),"expira":e.caixa.dia+4,"estado":"Oferta","rival":rival,"lance":lance,"origem":origem_real,"negociado":false,"renovou":false,"xp":0}
 	return id
 
 static func negociar(s,e,c):
@@ -114,7 +117,7 @@ static func analisar(s,e,c)->Dictionary:
 				inter=g.cidade!=e.mapa.cd[j].cidade
 				break
 		if outro<0:faltas.append("2ª unidade livre com espaço e auxiliar")
-	if c.no<0:faltas.append("Cubatão • acesso industrial em validação")
+	if c.no<0:faltas.append("Sem acesso validado")
 	if i<0:faltas.append("Adquira uma unidade")
 	var nivel:=maxi(c.nivel,2 if inter else 1)
 	if s.nivel<nivel:faltas.append("Nível %d"%nivel)
@@ -140,7 +143,6 @@ static func analisar(s,e,c)->Dictionary:
 		if c.modo in [7,8,10]:
 			if not u.equip[6] or not u.equip[0]:faltas.append("Segurança e doca")
 			if not (u.equip[3] or u.equip[20] or u.equip[21]) or not e.pat.equipe.any(func(a):return a.unidade==i and Patio.Turno.apto(a,3)):faltas.append("Empilhadeira e operador")
-			if not u.equip[7]:faltas.append("Sistema fiscal")
 		if not arm:
 			if Patio.empregado(e,i,4,"motorista")<0 and Patio.empregado(e,i,11,"motorista")<0:faltas.append("Motorista livre na unidade")
 			var vagas:=Patio.locais(e,i)
@@ -184,7 +186,9 @@ static func analisar(s,e,c)->Dictionary:
 	if tempo>c.prazo and veiculo>=0:faltas.append("Prazo curto • aumente a capacidade")
 	var mao:int=18+c.q*3+viagens*12
 	var est:int=c.q*(8 if arm else 2)
-	var oper:int=25+viagens*14
+	var travessia:bool=via.any(func(t):return t[4]==8)
+	var tarifa:int=viagens*(32 if travessia else (24 if via.any(func(t):return t[3].begins_with("Cônego")) else 0))
+	var oper:int=25+viagens*14+tarifa
 	var custo:int=combustivel+mao+est+oper
 	if e.saldo<custo:faltas.append("Capital de giro insuficiente")
 	var base=e.caixa.mes.duplicate(true)
@@ -201,5 +205,5 @@ static func analisar(s,e,c)->Dictionary:
 		var tmp:=origem
 		origem=cl.nome
 		destino=tmp
-	return {"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":c.valor-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
+	return {"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":c.valor-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
 

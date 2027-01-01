@@ -130,12 +130,13 @@ func instalar(i:int,k:int,cel:=Planta.AUTO)->bool:
 
 func reposicionar(j:int,c:Vector2i)->bool:
 	var u:Dictionary=pat.unidades[unidade]
-	if not cia.perfil.is_empty() and not cia.livre(u):return false
+	if not cia.perfil.is_empty() and (not cia.livre(u) or cia.Estrutura.reservada(self,unidade)):return false
 	if j<0 or j>=u.planta.size():return false
 	if not Planta.cabe(u,unidade,u.planta[j].k,c,j):
 		avisar("Posição indisponível")
 		return false
-	if not cia.perfil.is_empty() and not cia.Patio.acesso(u,u.planta[j].k,c,j):
+	if u.planta[j].get("andar",0)!=u.get("vista",0):return false
+	if not cia.perfil.is_empty() and not u.get("vista",0) and not cia.Patio.acesso(u,u.planta[j].k,c,j):
 		avisar("Acesso bloqueado • preserve o corredor da baia")
 		return false
 	u.planta[j].c=c

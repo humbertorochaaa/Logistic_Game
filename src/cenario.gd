@@ -52,7 +52,7 @@ func ajustar() -> void:
 		vista.x+=painel*0.5/escala
 	elif op and op.unidade>=0 and not op.cia.perfil.is_empty():
 		var c=op.cia.atual(op)
-		if not op.cia.guia5.get("reduzir",false) and not c.is_empty() and c.fase in Patio.MOVIMENTO and c.baia>=0:
+		if not op.pat.unidades[op.unidade].get("vista",0) and not op.cia.guia5.get("reduzir",false) and not c.is_empty() and c.fase in Patio.MOVIMENTO and c.baia>=0:
 			var tipo:int=Patio.tipo(op,c)
 			var pose:=Patio.M.patio(tipo,c.fase,c.t,c.baia)
 			var alvo:=iso(pose.traseira+pose.frente*(12.0 if tipo==0 else 36*Patio.M.escala(tipo)))
@@ -230,9 +230,9 @@ func _draw() -> void:
 	if not op.cia.perfil.is_empty():
 		var i:=op.unidade
 		var porto:=i<=0
-		imagem("porto" if porto else "bairro"+str(i),Vector2(-320,-210))
+		imagem("porto" if porto else "bairro"+str(1+(i-1)%3),Vector2(-320,-210))
 		if porto:mar()
-		imagem("vazio1" if porto else "vazio"+str(i),Vector2(-320,-210))
+		imagem("vazio1" if porto else "vazio"+str(1+(i-1)%3),Vector2(-320,-210))
 		if porto:
 			draw_set_transform_matrix(Transform2D(Vector2(1,-0.5),Vector2.DOWN,iso(Vector2(5,96),62)))
 			draw_rect(Rect2(0,0,107,21),Color("#16475b"))
@@ -240,6 +240,13 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 		imagem("frente",Vector2(-320,-210))
 		if i<0:return
+		var predio=op.pat.unidades[i]
+		if predio.get("vista",0):
+			andar_superior(predio)
+			instalacoes()
+			pessoas4()
+			return
+		if predio.get("andares",0):acesso_vertical(predio)
 		var locais:=Patio.locais(op,i)
 		var servicos:=Patio.servicos(op.cia,i)
 		var reserva=op.pat.unidades[i].reserva
@@ -270,6 +277,8 @@ func _draw() -> void:
 					draw_rect(Rect2(faixa,Vector2(5,19)),cor)
 					draw_string(ThemeDB.fallback_font,faixa+Vector2(9,14),c.remessa.placa,0,95,12,PALHA)
 		for c in servicos:movimento53(c)
+		var hora:=Patio.Turno.hora(op)
+		if hora>=18 or hora<6:draw_rect(Rect2(-320,-210,1600,960),Color(0.035,0.065,0.19,0.27))
 		var firma=op.cia.perfil
 		var letreiro:=iso(Vector2(20,6),51)
 		draw_set_transform_matrix(Transform2D(Vector2(1,0.5),Vector2.DOWN,letreiro))
@@ -453,13 +462,13 @@ func clique_piso(p:Vector2):
 	var u:Dictionary=op.pat.unidades[op.unidade]
 	if escolha==-1:
 		op.cia.substituindo=-1
-		mover=Planta.indice(u,cursor)
+		mover=Planta.indice(u,cursor,-1,u.get("vista",0))
 		# O topo de um objeto alto também é selecionável fora da base.
 		if mover<0:
 			var ponto:Vector2=(p-position)/scale
 			for j in range(u.planta.size()-1,-1,-1):
 				var obj:Dictionary=u.planta[j]
-				if obj.k>=15:continue
+				if obj.k>=15 or obj.get("andar",0)!=u.get("vista",0):continue
 				var tex:Texture2D=atlas["item"+str(obj.k)]
 				var px:=Vector2i(ponto-iso(Planta.centro(obj.k,obj.c))+Vector2(82,112))
 				if Rect2i(Vector2i.ZERO,Vector2i(tex.get_size())).has_point(px) and tex.is_pixel_opaque(px.x,px.y):
@@ -487,11 +496,11 @@ func instalacoes():
 			for i in 8:
 				var c:=Vector2i(i,j)
 				if op.cia.perfil.is_empty() and not Planta.aberta(id,c):continue
-				var usada:=Planta.indice(u,c,mover)!=-1
+				var usada:=Planta.indice(u,c,mover,u.get("vista",0))!=-1
 				var tom:=Color("#eaa958") if usada else Color("#34cdba")
 				if escolha>=0 and not usada and not Planta.cabe(u,id,escolha,c,maxi(mover,op.cia.substituindo)):tom=Color("#405364")
 				losango(c,Vector2i.ONE,Color(tom,0.19),Color(tom.darkened(0.34),0.67))
-	var ordem:Array=u.planta.duplicate()
+	var ordem:Array=u.planta.filter(func(p):return p.get("andar",0)==u.get("vista",0))
 	ordem.sort_custom(func(a,b):return Planta.centro(a.k,a.c).dot(Vector2.ONE)<Planta.centro(b.k,b.c).dot(Vector2.ONE))
 	var caixas:int=u.volume.size()
 	# Um volume agrupado já é exibido na triagem ou na expedição.
@@ -516,7 +525,8 @@ func instalacoes():
 				return ct.get("transporte",{}).get("unidade",ct.unidade)==id and ct.get("maquina","")==Pal.serie(obj)):continue
 			pontos53.append([iso(p,10),"maquina",u.planta.find(obj)])
 		if obj.k==3 and lift:continue
-		if obj.k>=9:modulo(obj.k,p)
+		if obj.k==5 and op.cia.perfil:estacao(p)
+		elif obj.k>=9:modulo(obj.k,p)
 		else:draw_texture(atlas["item"+str(obj.k)],base_item,Color(1,1,1,0.35 if movendo else 1.0))
 		if obj.k==11 and caixas>0:
 			for n in mini(3,caixas):imagem("caixa"+str(n),iso(p+Vector2(n*10-10,0),14)-Vector2(14,15))
@@ -542,13 +552,14 @@ func instalacoes():
 	if not loja or not Planta.PISO.has_point(cursor):return
 	if escolha>=0:
 		var ok:=Planta.cabe(u,id,escolha,cursor,maxi(mover,op.cia.substituindo))
-		if not op.cia.perfil.is_empty() and ok:ok=Patio.acesso(u,escolha,cursor,maxi(mover,op.cia.substituindo))
+		if not op.cia.perfil.is_empty() and not u.get("vista",0) and ok:ok=Patio.acesso(u,escolha,cursor,maxi(mover,op.cia.substituindo))
 		var tom:=VERDE if ok else Color("#ef5949")
 		losango(cursor,Planta.MEDIDAS[escolha],Color(tom,0.53),tom)
-		if escolha>=9:modulo(escolha,Planta.centro(escolha,cursor))
+		if escolha==5 and op.cia.perfil:estacao(Planta.centro(escolha,cursor))
+		elif escolha>=9:modulo(escolha,Planta.centro(escolha,cursor))
 		else:draw_texture(atlas["item"+str(escolha)],iso(Planta.centro(escolha,cursor))-Vector2(82,112),Color(1,1,1,0.82) if ok else Color(1,0.42,0.38,0.65))
 	else:
-		var alvo:=Planta.indice(u,cursor)
+		var alvo:=Planta.indice(u,cursor,-1,u.get("vista",0))
 		if alvo>=0:losango(u.planta[alvo].c,Planta.MEDIDAS[u.planta[alvo].k],Color(1,0.85,0.21,0.3),PALHA)
 
 
@@ -622,19 +633,28 @@ func pessoas4():
 			usados.append(filial.get("paleteiro",-1))
 	for c in Patio.servicos(op.cia,i):
 		if c.get("paleteiro",-1)>=0:usados.append(c.paleteiro)
-		if c.get("fiscal_id",-1)>=0:atividades[c.fiscal_id]=c
 		if c.fase in ["Separação","Conferência","Triagem","Conferir paletes"]:
 			var j:int=c.get("estoquista",-1) if c.fase=="Triagem" else c.get("conferente",-1)
 			atividades[j if j>=0 else c.aux]=c
 		if c.fase in ["Carregando","Descarregando"]:usados.append_array([c.aux,c.operador])
 		if not c.externo and c.veiculo>=0 and c.fase not in ["Recebimento","Conferência","Triagem","Documentação","Fila"]:usados.append(c.motorista)
+	for chave in op.cia.ativos:
+		var ordem=op.cia.ofertas[chave]
+		if ordem.get("posto",ordem.unidade)==i:
+			for campo in ["fiscal_id","financeiro_id"]:
+				if ordem.get(campo,-1)>=0:atividades[ordem[campo]]=ordem
 	var n:=0
 	for id in op.pat.equipe.size():
 		var a=op.pat.equipe[id]
-		if a.unidade!=i or not a.vivo or a.afastado or id in usados:continue
+		if a.has("viagem") or a.get("andar",0)!=u.get("vista",0) or a.unidade!=i or not a.vivo or a.afastado or id in usados:continue
 		var pos:=Vector2(38+26*(n%5),105-22*floori(n/5.0))
 		var acao:=0
-		if id in atividades:
+		if u.get("vista",0):pos=Vector2(44+24*(n%5),60-20*floori(n/5.0))
+		if a.has("subida"):
+			var prog:=smoothstep(a.subida.inicio,a.subida.fim,op.tempo)
+			pos=Vector2(13,46-30*prog)
+			acao=int(op.tempo*8)%6
+		elif id in atividades:
 			var tarefa=atividades[id]
 			var k:int={"Conferência":10,"Triagem":16,"Separação":17,"Conferir paletes":16}.get(tarefa.fase,5)
 			var repouso:=pos
@@ -673,12 +693,16 @@ func veiculo5(c):
 	var base:=iso(pose.traseira)
 	var meio:=iso(pose.traseira+pose.frente*Patio.V.FORMA[t][1]*0.5,10)
 	pontos53.append([meio,"veiculo",c.id])
-	if t!=0:
+	if t>=0:
+		var vista=c.duplicate()
+		var hora:=Patio.Turno.hora(op)
+		vista.noite=hora>=18 or hora<6
 		var neutro:bool=c.externo or not Patio.V.identificado(op.frota.carros[c.veiculo])
-		carro53.pintar(self,base,t,pose.angulo,pose.distancia,op.cia.perfil,Patio.placa(op,c),neutro,c)
-		if c.fase not in ["Descarregando","Carregando"] or (c.get("agrupar",false) and not c.externo):return
+		carro53.pintar(self,base,t,pose.angulo,pose.distancia,op.cia.perfil,Patio.placa(op,c),neutro,vista)
+		if t!=0 and (c.fase not in ["Descarregando","Carregando"] or (c.get("agrupar",false) and not c.externo)):return
 	var lista:=embarque.desenhar(op,c)
 	for inst in lista:
+		if inst[0] in ["moto","moto_bau","curva_moto"]:continue
 		if t!=0 and inst[0] not in ["equipe","carrinho5","lift0","palete0"] and not inst[0].begins_with("volume"):continue
 		if t!=0 and inst[0].begins_with("volume") and (c.mao_id<0 or inst!=lista.back()):continue
 		var tex:Texture2D=atlas[inst[0]]
@@ -686,13 +710,6 @@ func veiculo5(c):
 		draw_texture_rect_region(tex,Rect2(origem+inst[1],area.size*inst[2]),area,Color(1,1,1,inst[4]))
 
 
-	if t==0 and not c.externo and Patio.V.identificado(op.frota.carros[c.veiculo]):
-		var cor:=Color(carro53.TINTAS[op.cia.perfil.cor])
-		draw_rect(Rect2(base-Vector2(9,18),Vector2(17,10)),cor)
-		carro53.tela=self
-		carro53.cor=cor
-		carro53.eixo=Vector2(-2,1)
-		carro53.adesivo(op.cia.perfil,base-Vector2(9,14),17,8,Patio.placa(op,c))
 
 func patio5(locais:Array):
 	for x in range(0,225,18):
@@ -773,3 +790,43 @@ func movimento53(c):
 		var p=grupo
 		var a:=ponto-Vector2(23,21+elev*(3 if tr.k in [12,19] else 10))
 		draw_texture_rect(atlas["palete"+str(mini(6,p.ids.size()))],Rect2(a,Vector2(46,34)),false)
+
+func estacao(p:Vector2):
+	var metal:=Color("#396076")
+	sombra(iso(p),22,7)
+	for a in [-8,6]:
+		caixa_iso(p+Vector2(a,-7),Vector2(2,11),0,10,metal)
+	caixa_iso(p-Vector2(10,8),Vector2(20,13),10,2,Color("#e9b276"))
+	caixa_iso(p+Vector2(5,-6),Vector2(4,6),12,7,metal)
+	caixa_iso(p-Vector2(3,7),Vector2(3,3),12,4,metal)
+	caixa_iso(p-Vector2(8,7),Vector2(12,2),15,9,CARVAO)
+	caixa_iso(p-Vector2(7,5),Vector2(10,0.5),16,7,Color("#39cbb6"))
+	caixa_iso(p-Vector2(7,0),Vector2(9,3),12,1,PALHA)
+	draw_circle(iso(p+Vector2(5,2),13),2,PALHA)
+	caixa_iso(p+Vector2(-1,7),Vector2(3,3),0,5,metal)
+	caixa_iso(p+Vector2(-5,5),Vector2(10,7),5,2,Color("#38848d"))
+	caixa_iso(p+Vector2(-5,11),Vector2(10,2),6,9,Color("#38848d"))
+
+func acesso_vertical(u):
+	if u.get("elevador",false):
+		caixa_iso(Vector2(-13,10),Vector2(18,19),0,39,Color("#48667a"))
+		for j in 2:caixa_iso(Vector2(-12+j*8,29),Vector2(8,1),1,31,Color("#93acb6"))
+		draw_circle(iso(Vector2(-4,30),35),2,VERDE)
+	else:
+		for j in 9:caixa_iso(Vector2(-14,45-4*j),Vector2(18,4),0,3+j*3,Color("#b0c7c1"))
+		draw_line(iso(Vector2(-14,48),12),iso(Vector2(-14,12),39),Color("#ffb53d"),2)
+
+func andar_superior(u):
+	var linhas:=3 if u.vista==1 and u.get("mezanino",false) else 6
+	draw_rect(Rect2(-320,-210,1600,960),Color(0.025,0.09,0.16,0.52))
+	caixa_iso(Planta.ORIGEM,Vector2(176,22*linhas),-9,9,Color("#6f8a94"))
+	for j in linhas:
+		for k in 8:
+			losango(Vector2i(k,j),Vector2i.ONE,Color("#b9c7bd") if (k+j)%2 else Color("#bfcec5"),Color("#a1b5b1"))
+	for k in 8:
+		var p:=Vector2(7+22*k,5)
+		caixa_iso(p,Vector2(22,2),0,38,Color("#d9d8be"))
+		caixa_iso(p+Vector2(2,2),Vector2(18,1),13,21,Color("#43748d"))
+		caixa_iso(p+Vector2(2,3),Vector2(18,1),30,3,Color("#84caca"))
+		caixa_iso(p+Vector2(0,2),Vector2(22,1),4,3,Color("#259f94"))
+	acesso_vertical(u)
