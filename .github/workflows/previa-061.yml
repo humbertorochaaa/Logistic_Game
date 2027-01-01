@@ -44,7 +44,7 @@ jobs:
           grep -q 'Atlas gráfico | falhas 0' build/capturas.log
           if grep -q 'ERROR:' build/capturas.log; then exit 1; fi
           falhou=0
-          for suite in atlas61 rede60 cadeia turno53 operacao54 modalidades; do
+          for suite in atlas61 modalidades rede60 cadeia turno53 operacao54; do
             godot --headless --script tests/$suite.gd --quit-after 900 -- --exigir 2>&1 | tee build/$suite.log || falhou=1
             grep -q 'falhas 0' build/$suite.log || falhou=1
             if grep -q 'ERROR:' build/$suite.log; then falhou=1; fi

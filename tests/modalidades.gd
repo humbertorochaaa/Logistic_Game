@@ -51,7 +51,11 @@ func _initialize():
 			ok(false,"aceitar "+str(modo))
 			continue
 		for r in [c.via,c.volta]:
-			for aresta in r:ok(e.mapa.arestas[aresta[0]].any(func(v):return v[0]==aresta[1]),"fora da malha")
+			if not r:continue
+			if e.mapa.geo.info:
+				validar_atlas(e,r,e.frota.carros[c.veiculo].tipo)
+			else:
+				for aresta in r:ok(e.mapa.arestas[aresta[0]].any(func(v):return v[0]==aresta[1]),"fora da malha")
 		var anterior=s.xp
 		for j in 220000:
 			if not s.ativos:break
@@ -73,3 +77,28 @@ func _initialize():
 	print("Modalidades | falhas ",falhas)
 	quit(1 if falhas else 0)
 
+
+# Compare a trajetória usada no pedido com a geometria dirigida compilada para o perfil.
+func validar_atlas(e,r:Array,tipo:int):
+	var g=e.mapa.geo
+	var modo=g.perfil(tipo,preload("res://src/turno53.gd").hora(e),g.data(e))
+	var a:int=r[0][0]
+	var b:int=r[-1][1]
+	var base:Array=g.dados(modo+str(g.indices[a]))[g.indices[b]]
+	ok(r.size()==base.size(),"quantidade de trechos")
+	var prev:Vector2=e.mapa.nos[a]
+	for j in mini(r.size(),base.size()):
+		var t:Array=r[j]
+		var ref:Array=base[j]
+		ok(t[3]==ref[0] and t[4]==int(ref[1]) and t[6]==int(ref[3]),"via, sentido e velocidade")
+		var pontos:PackedVector2Array=t[5]
+		ok(prev==pontos[0] and pontos.size()==ref[4].size(),"trecho desconectado")
+		var km:=0.0
+		for k in mini(pontos.size(),ref[4].size()):
+			var coord=ref[4][k]
+			var tol:=2.0 if (j==0 and k==0) or (j==r.size()-1 and k==pontos.size()-1) else 0.0
+			ok(pontos[k].distance_squared_to(Vector2(coord[0],coord[1]))<=tol,"fora da malha do atlas")
+			if k>0:km+=pontos[k-1].distance_to(pontos[k])*0.001
+		ok(absf(km-t[2])<0.000001,"distância da polilinha")
+		prev=pontos[-1]
+	ok(prev==e.mapa.nos[b],"destino incorreto")
