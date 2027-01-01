@@ -4,7 +4,7 @@ const PISO:=Rect2i(0,0,8,6)
 const PASSO:=22
 const ORIGEM:=Vector2(7,7)
 const AUTO:=Vector2i(-1,-1)
-const MEDIDAS:=[Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i(2,2),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i.ONE,Vector2i(2,1),Vector2i(2,1)]
+const MEDIDAS:=[Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i(2,2),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE]
 const VAGAS_MACUCO:=[1,9,17,25,33,28,29,36,37,15,23,31,39,46,47]
 
 static func centro(k:int,c:Vector2i)->Vector2:

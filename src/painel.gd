@@ -2,6 +2,7 @@ extends Control
 ## HUD em resolução de tela, independente do zoom do galpão.
 const Op = preload("res://src/empresa.gd")
 const Cena = preload("res://src/cenario.gd")
+const LUZ53:=Color("#fff1ac")
 const AZUL := Color("#102939")
 const FUNDO := Color("#0c2131")
 const BORDA := Color("#466373")
@@ -55,8 +56,8 @@ func ajustar() -> void:
 func bloco(r:Rect2,c:Color,b:Color=Color.TRANSPARENT,raio:int=8) -> void:
 	var caixa := StyleBoxFlat.new()
 	caixa.bg_color = c
-	caixa.set_corner_radius_all(raio)
-	caixa.anti_aliasing = true
+	caixa.set_corner_radius_all(mini(raio,2))
+	caixa.anti_aliasing = false
 	if b.a>0.0:
 		caixa.set_border_width_all(1)
 		caixa.border_color = b
@@ -68,6 +69,8 @@ func moldura(x:float,y:float,w:float,h:float) -> void:
 	bloco(Rect2(x,y+4,w,h),Color(0.02,0.08,0.13,0.42),Color.TRANSPARENT,12)
 	bloco(r,FUNDO,Color("#081c2b"),12)
 	bloco(r.grow(-2),AZUL,BORDA,10)
+	for n in 4:draw_rect(Rect2(x+8+n*8,y+2,5,3),OURO)
+	draw_rect(Rect2(x+w-18,y+2,10,3),MENTA)
 
 func txt(t:String,x:float,y:float,pt:int=16,c:Color=CLARO,negrito:bool=true,w:float=-1,al:HorizontalAlignment=HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	var fonte := forte if negrito else normal
@@ -86,7 +89,10 @@ func botao(chave:String,r:Rect2,t:String,ativo:bool=false,pt:int=16,travado:bool
 	else:
 		c = NEVE
 	var tom := (Color("#ffda75") if sobre==chave else OURO) if ativo else (BORDA if sobre==chave else MEIO)
-	bloco(r,tom,Color.TRANSPARENT,6)
+	bloco(r,tom.darkened(0.28) if travado else tom,Color.TRANSPARENT,2)
+	draw_rect(Rect2(r.position+Vector2(1,r.size.y-3),Vector2(r.size.x-2,3)),Color("#081b27",0.5))
+	if not travado and (ativo or sobre==chave):
+		draw_rect(Rect2(r.position,Vector2(3,r.size.y-2)),LUZ53 if ativo else MENTA)
 	if not t.is_empty(): central(t,r,c,pt)
 	return c
 
@@ -214,7 +220,7 @@ func gaveta() -> void:
 		for i in itens.size():
 			txt(itens[i][0],x+22,y+190+i*32,15,MENTA)
 			txt(itens[i][1],x+177,y+190+i*32,15,CLARO,false)
-		txt("Salvamento automático   •   v0.5.2",x+22,y+476,14,NEVE)
+		txt("Salvamento automático   •   v0.5.3",x+22,y+476,14,NEVE)
 		botao("licenca",Rect2(x+267,y+451,107,38),"Licenças",false,14)
 
 func _draw() -> void:

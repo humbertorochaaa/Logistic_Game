@@ -157,8 +157,11 @@ func _draw():
 			if pedido.fase in ["Preparação do cliente","Regularização"]:continue
 			var ponto4=proj(pedido.posicao)
 			draw_circle(ponto4,12,noite)
-			draw_circle(ponto4,9,Color(op.cia.cfg.clientes[pedido.cliente].cor) if pedido.externo else cor)
-			draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),noite)
+			var tinta:=Color("#c6d0d4") if pedido.externo else Color(preload("res://src/carroceria53.gd").TINTAS[op.cia.perfil.cor])
+			draw_circle(ponto4,9,tinta)
+			draw_circle(ponto4,10,Color.WHITE,false,1)
+			if not pedido.externo:nome(op.cia.perfil.fantasia.left(16),ponto4+Vector2(13,15),Color.WHITE,12)
+			draw_rect(Rect2(ponto4-Vector2(6,3),Vector2(11,6)),Color.WHITE if tinta.get_luminance()<0.4 else noite)
 			nome(op.cia.Patio.placa(op,pedido),ponto4+Vector2(-25,-15),verde if pedido.externo else cor)
 		if realce52>=0:
 			var im=m.cd[realce52]

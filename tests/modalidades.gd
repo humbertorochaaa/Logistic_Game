@@ -16,9 +16,9 @@ func _initialize():
 	s.automatico=true
 	for i in [0,2]:
 		ok(s.adquirir(e,i,true),"imóvel")
-		for k in [0,1,1,1,1,6,9,5,7,3,12,10,2,14,16,17]:
-			ok(e.instalar(i,k),"instalar "+str(k))
-		for n in [0,4,3]:s.contratar(e,i,n)
+		for item in [[0,2,5],[1,0,0],[1,2,0],[1,4,0],[1,6,0],[6,7,2],[9,5,3],[5,7,3],[7,7,4],[3,0,3],[12,1,3],[10,4,1],[2,6,1],[14,4,2],[16,0,1],[17,3,4]]:
+			ok(e.instalar(i,item[0],Vector2i(item[1],item[2])),"instalar "+str(item[0]))
+		for n in [0,4,3,8]:s.contratar(e,i,n)
 		s.comprar_veiculo(e,i,3)
 		s.comprar_veiculo(e,i,5)
 	# Testa cenários avançados por meio de patamares de laboratório.

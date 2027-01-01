@@ -31,6 +31,7 @@ func iniciar(e,p:Dictionary,capital:int,guia:=true):
 	if not perfil.is_empty() or capital<=0:return
 	perfil=p.duplicate(true)
 	perfil.capital=capital
+	perfil.merge({"nome":p.get("fantasia","Transportadora"),"codigo":"FIC-001","fantasia":"Transportadora","secundaria":1})
 	tutorial=guia
 	e.pat.unidades.clear()
 	e.pat.equipe.clear()
@@ -138,7 +139,9 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 	if k>=0:
 		e.despesas(cfg.itens[k][0],custo,false)
 		u.valor+=custo
-		if k!=8:u.planta.append({"k":k,"c":c})
+		if k!=8:
+			u.serial=u.get("serial",0)+1
+			u.planta.append({"k":k,"c":c,"serie":"%d-%03d"%[i,u.serial],"estado":100.0})
 	u.equip=eq
 	if u.has("interditadas"):
 		for chave in u.interditadas.keys():
@@ -154,7 +157,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1)->bool:
 	return true
 
 func pessoal(e,i:int,cargo:int)->int:
-	return e.pat.equipe.filter(func(a):return a.unidade==i and a.cargo==cargo and a.vivo and not a.afastado).size()
+	return e.pat.equipe.filter(func(a):return a.unidade==i and a.cargo==cargo and a.vivo and not a.afastado and a.get("habilitado",true)).size()
 
 func contratar(e,i:int,k:int):
 	e.caixa.contexto={"unidade":i}
@@ -170,7 +173,7 @@ func pesado(e,i:int)->bool:
 func comprar_veiculo(e,i:int,k:int,fin:=false):
 	if not i in e.pat.unidades:return
 	var m=e.frota.MODELOS[k]
-	if (e.mapa.cd[i].acesso=="VUC" and k>3) or (k==6 and not pesado(e,i)):
+	if not Patio.V.acesso(e,i,k):
 		e.avisar("Acesso incompatível com o veículo")
 		return
 	var entrada:int=roundi(m[1]*0.3) if fin else m[1]

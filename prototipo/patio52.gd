@@ -15,6 +15,8 @@ func _ready():
 		op.instalar(0,item[0],Vector2i(item[1],item[2]))
 	s.contratar(op,0,0)
 	s.contratar(op,0,4)
+	s.contratar(op,0,8)
+	for k in [9,5,7]:op.instalar(0,k)
 	s.comprar_veiculo(op,0,1)
 	s.automatico=true
 	s.Ordem.aceitar(s,op,"CT-00011")

@@ -1,0 +1,51 @@
+name: Validar a operação da 0.5.3
+on:
+  push:
+    branches: [teste]
+    paths: [.github/workflows/validar-turno.yml, tests/capturas53.gd]
+permissions:
+  contents: write
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    steps:
+      - uses: actions/checkout@v6
+      - name: Preparar Godot 4.8
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/editor"
+          cd "$RUNNER_TEMP/editor"
+          nome=Godot_v4.8-stable_linux.x86_64
+          curl --retry 2 -fLsS "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$nome.zip" -o godot.zip
+          unzip -oq godot.zip
+          echo "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  $nome" | sha256sum -c -
+          mv "$nome" godot
+          chmod +x godot
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Renderizar as duas interfaces no mesmo instante da simulação
+        run: |
+          set -euo pipefail
+          godot --headless --import
+          export LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a -s "-screen 0 4096x2304x24" godot --windowed --audio-driver Dummy --script tests/capturas53.gd --quit-after 500 2>build/erros.log | tee build/capturas.log
+          cat build/erros.log
+          if grep -q "SCRIPT ERROR:" build/erros.log; then exit 1; fi
+          grep -q 'Vistas 053 | 17 | falhas 0' build/capturas.log
+          test "$(find build/previas53 -name '*.png' | wc -l)" = 17
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Comparacao-053
+          path: build/previas53/*.png
+          retention-days: 14
+      - name: Salvar prévias do guia na branch de teste
+        run: |
+          set -eu
+          mkdir -p docs/previas53
+          cp build/previas53/*.png docs/previas53/
+          git add -- docs/previas53/*.png
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Registra imagens da carreira e da HUD de teste'
+            git push origin HEAD:teste
+          fi

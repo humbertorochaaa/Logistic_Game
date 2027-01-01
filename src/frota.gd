@@ -7,7 +7,14 @@ const MODELOS=[
 	["VUC",20500,750,1.85,2.9,1.55,8.5,265,3,4,2],
 	["Caminhão leve",27900,1300,2.1,3.5,1.8,7.5,350,3,4,2],
 	["Caminhão médio",38900,3600,2.3,4.7,2.15,5.6,530,4,5,3],
-	["Caminhão pesado",67000,8500,2.45,6.2,2.4,3.5,790,4,6,3]]
+	["Caminhão pesado",67000,8500,2.45,6.2,2.4,3.5,790,4,6,3],
+	["Furgão pequeno",12400,335,1.38,1.82,1.24,11.6,180,2,3,2],
+	["Caminhão toco",46200,4900,2.34,5.35,2.28,4.9,610,4,6,3],
+	["Caminhão truck",72800,11800,2.48,7.25,2.52,3.3,890,4,7,3],
+	["Cavalo mecânico",88000,0,0,0,0,4.1,980,0,0,0],
+	["Carreta baú",129000,21600,2.48,12.4,2.68,2.7,1320,4,12,3],
+	["Porta-contêiner",148000,25700,2.36,11.9,2.56,2.4,1480,4,11,3]]
+const Perfil=preload("res://src/veiculos53.gd")
 var carros:=[]
 var ativo:=0
 var carga:Array=[]
@@ -42,7 +49,7 @@ func comprar(k:int,dia:int,parcelas:int):
 	while carros.any(func(v):return v.placa==placa):
 		serial+=1
 		placa="LE-%03d"%serial
-	carros.append({"tipo":k,"km":0.0,"estado":100.0,"compra":dia,"divida":parcelas,"meses":10 if parcelas>0 else 0,"apolice":1.0,"placa":placa,"roubado":false})
+	carros.append({"propriedade":"Próprio","tipo":k,"km":0.0,"estado":100.0,"compra":dia,"divida":parcelas,"meses":10 if parcelas>0 else 0,"apolice":1.0,"placa":placa,"roubado":false})
 
 func carro()->Dictionary:return carros[ativo]
 func modelo()->Array:return MODELOS[carro().tipo]
@@ -65,6 +72,7 @@ func livre()->bool:
 
 func reservar(item:Dictionary)->Dictionary:
 	var m:=modelo()
+	if not m[2]:return {}
 	var d:Vector3=item.dim
 	var nx:int=m[8]
 	var ny:int=m[9]

@@ -73,7 +73,7 @@ static func abrir(h,etapa:int,alvo:int)->Array:
 	if h.pausado:return meta
 	var c=e.cia.atual(e) if e.unidade>=0 else {}
 	if c and c.fase in ["Documentação","Aguardando saída"] and not c.get("bloqueio","") and not e.caixa.dividas.any(func(d):return d.fiscal):
-		if h.botoes.has("agir"):meta[3]="indicar52";meta[2]="Mostrar onde"
+		if h.botoes.has("agir") and meta[1]=="agir":meta[3]="indicar52";meta[2]="Mostrar onde"
 	if e.unidade<0 and meta[1]=="alugar4" and h.botoes.has("alugar4"):
 		meta[3]="indicar52"
 		meta[2]="Mostrar onde"
@@ -83,7 +83,7 @@ static func abrir(h,etapa:int,alvo:int)->Array:
 	if h.menu=="Loja" and h.mapa.escolha>=0 and meta[3]=="guia5":
 		meta[3]="piso52"
 		meta[2]="Mostrar onde"
-	elif meta[1] in ["admitir4_0","admitir4_4","avista1","aceitar4","alugar4"] and h.botoes.has(meta[1]):
+	elif meta[1] in ["admitir4_0","admitir4_4","admitir4_8","avista1","aceitar4","alugar4"] and h.botoes.has(meta[1]):
 		meta[3]="indicar52"
 		meta[2]="Mostrar onde"
 	return meta

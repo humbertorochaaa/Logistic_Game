@@ -36,13 +36,13 @@ func _ready():
 	icone.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	cartao.add_child(icone)
 	legenda("LOGISTICS EMPIRE",111,35,401,47,34,TEXTO)
-	legenda("SANTOS & SÃO VICENTE",113,80,374,27,17,MENTA)
+	legenda("SANTOS  /  SÃO VICENTE  /  CUBATÃO",113,80,374,27,17,MENTA)
 	var tag=legenda("CARREIRA "+versao,38,137,201,38,19,TINTA)
 	tag.name="Versao"
 	tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	tag.add_theme_stylebox_override("normal",estilo(OURO,6))
-	legenda("Sua primeira transportadora",38,197,455,44,27,TEXTO)
-	legenda("Escolha um galpão, monte sua equipe e conquiste\no primeiro contrato na Baixada Santista.",38,247,461,57,17,GELO)
+	legenda("O primeiro frete",38,197,455,44,27,TEXTO)
+	legenda("Do cais à porta do cliente. Escolha uma base, monte a equipe e faça sua primeira entrega.",38,247,461,57,17,GELO)
 	botao("Nova","Nova carreira",322,450,38,true)
 	botao("Continuar","Continuar carreira",385,450,38,false,not existe(SAVE.AUTO5))
 	botao("Manual","Carregar manual   F9",448,245,38,false,not existe(SAVE.MANUAL5))
@@ -82,7 +82,7 @@ func ajustar():
 func estilo(c:Color,raio:int,borda:=Color.TRANSPARENT)->StyleBoxFlat:
 	var estilo4=StyleBoxFlat.new()
 	estilo4.bg_color=c
-	estilo4.set_corner_radius_all(raio)
+	estilo4.set_corner_radius_all(mini(2,raio))
 	if borda.a>0:
 		estilo4.border_color=borda
 		estilo4.set_border_width_all(2)

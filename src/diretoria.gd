@@ -39,6 +39,9 @@ var passo_guia:=0
 
 func zerar():
 	super()
+	pagina53=0
+	modelo53=1
+	segunda53=1
 	ultimo52=""
 	ate52=0
 	marca52=null
@@ -136,12 +139,18 @@ func fundacao():
 	for n in 2:b("cidade"+str(n),op.CIDADES[n],435+310*n,312,292,n==municipio)
 	txt("Capital inicial",x+435,y+377,14,NEVE)
 	for n in s.cfg.capital.size():b("capital"+str(n),moedas(s.cfg.capital[n]),435+153*n,389,144,n==capital)
-	txt("Identidade visual",x+435,y+457,14,NEVE)
+	txt("Cor da frota",x+435,y+457,14,NEVE)
 	for n in CORES.size():
 		var r:=Rect2(x+435+33*n,y+470,30,34)
 		bloco(r,Color(CORES[n]),CLARO if n==cor4 else FUNDO)
 		botoes["tom"+str(n)]=r
 		if n==cor4:central("✓",r,tinta52(Color(CORES[n])),18)
+	txt("Faixa",x+435,y+529,13,NEVE)
+	for n in CORES.size():
+		var af:=Rect2(x+480+n*27,y+511,24,22)
+		botoes["faixa53_"+str(n)]=af
+		bloco(af,Color(CORES[n]),CLARO if segunda53==n else FUNDO)
+		if segunda53==n:central("✓",af,tinta52(Color(CORES[n])),14)
 	for n in 3:b("logo"+str(n),["Selo","Rota","Porto"][n],745+100*n,468,92,n==logo4 and imagem52.is_empty())
 	b("png52","Trocar PNG" if imagem52 else "Importar PNG",741,428,161)
 	b("remover52","Remover",910,428,126,false,imagem52.is_empty())
@@ -207,6 +216,7 @@ func _draw():
 			"Recebimentos":agenda51()
 			"Prontidão":situacao51()
 			"Tarefas":tarefas51()
+			"Inspeção":inspecao53()
 			"Marcos":metas52()
 			"Avisos":avisos52()
 			"Fiscal":fiscal4()
@@ -236,7 +246,7 @@ func galpao4():
 	else:
 		for n in 4:botao(["loja","vermapa","sec5","gestao"][n],Rect2(xx+383+n*128,yy+22,121,46),["Loja   L","Mapa   M","Contratos","Gestão   G"][n],false,15)
 	if not c.is_empty() and c.fase in ["Documentação","Aguardando saída"]:
-		botao("agir",Rect2(xx+900,yy+22,246,46),"Emitir documentos" if c.fase=="Documentação" else "Autorizar saída",true)
+		botao("agir",Rect2(xx+900,yy+22,246,46),("Fiscal em andamento" if c.get("solicitado",false) else "Solicitar documentos") if c.fase=="Documentação" else "Autorizar saída",true)
 	else:botao("agenda51",Rect2(xx+900,yy+22,246,46),"Recebimentos",false,15)
 	for n in 2:botao(["-","+"][n],Rect2(xx+1160+60*n,yy+22,52,46),["−","+"][n],false,20)
 
@@ -326,16 +336,16 @@ func loja4():
 	txt("Loja do galpão",x+8,y+26,21)
 	b("fechar","×",300,-2,41)
 	var u=op.pat.unidades[op.unidade]
-	var lista=[11,1,9,5,10,12,2,3,0,6,7,4,13,14,8,15,16,17]
+	var lista=[11,1,9,5,10,12,2,3,0,6,7,4,13,14,8,15,16,17,18,19,20,21]
 	for n in lista.size():
 		var k:int=lista[n]
-		var r:=Rect2(x+4+170*(n%2),y+45+38*floori(n/2.0),165,34)
-		botao("peca"+str(k),r,["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Sistema fiscal","Ampliação","Mesa e cadeira","Bancada","Prateleira","Paleteira","Arquivo","Automação","Baia de motos","Triagem","Expedição"][k],peca==k,14)
+		var r:=Rect2(x+4+170*(n%2),y+39+30*floori(n/2.0),165,28)
+		botao("peca"+str(k),r,["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Sistema fiscal","Ampliação","Mesa e cadeira","Bancada","Prateleira","Paleteira","Arquivo","Automação","Baia de motos","Triagem","Expedição","Niveladora","Paleteira elétrica","Empilh. industrial","Semielétrica"][k],peca==k,13)
 	if mapa.mover>=0:peca=mapa.escolha
 	var item=s.cfg.itens[peca]
 	var d=op.Planta.MEDIDAS[peca]
 	var req:int=item[5]
-	txt(item[0],x+7,y+399,17,MENTA)
+	txt(item[0],x+7,y+393,17,MENTA)
 	txt(moedas(item[1])+"    /    %d × %d    /    Cap. %d"%[d.x,d.y,item[2]],x+7,y+426)
 	txt("%d kWh/mês    •    Manutenção %s"%[item[3],moedas(item[4])],x+7,y+452,14,NEVE)
 	txt("Exige "+s.cfg.itens[req][0] if req>=0 else "Instalados aqui    •    "+str(u.equip[peca]),x+7,y+478,14,NEVE)
@@ -358,36 +368,59 @@ func equipe4():
 	if op.unidade<0:txt("Escolha um imóvel para começar.",x,y+100);return
 	for j in op.pat.CARGOS.size():
 		var px:float=545*(j%2)
-		var py:float=74+85*floori(j/2.0)
-		bloco(Rect2(x+px,y+py,510,75),FUNDO)
-		txt(op.pat.CARGOS[j],x+px+16,y+py+29,17)
-		txt("%d na unidade    •    %s / mês"%[s.pessoal(op,op.unidade,j),moedas(op.pat.SALARIOS[j])],x+px+16,y+py+55,14,NEVE)
-		b("admitir4_"+str(j),"Contratar",px+350,py+18,143,j in [0,4] and s.pessoal(op,op.unidade,j)==0)
+		var py:float=64+64*floori(j/2.0)
+		bloco(Rect2(x+px,y+py,510,60),FUNDO)
+		txt(op.pat.CARGOS[j],x+px+16,y+py+23,16)
+		txt("%d na unidade    •    %s / mês"%[s.pessoal(op,op.unidade,j),moedas(op.pat.SALARIOS[j])],x+px+16,y+py+46,14,NEVE)
+		b("admitir4_"+str(j),"Contratar",px+350,py+10,143,j in [0,4,8] and s.pessoal(op,op.unidade,j)==0)
 	txt("Admissão de 10% do salário    •    Folha da empresa "+moedas(op.pat.folha())+" / mês",x,y+530,16,MENTA)
 
+var segunda53:=1
+var modelo53:=1
+var pagina53:=0
+var categoria53:=""
+var id53
+var funcao53:=0
+var pre53=preload("res://src/carroceria53.gd").new()
+const Pal53=preload("res://src/paletes53.gd")
+const V53=preload("res://src/veiculos53.gd")
+const ORDEM53=[0,1,7,2,3,4,5,8,6,9,10,11,12]
+
 func frota4():
-	txt("Aquisição de veículos",x,y+39,23)
+	txt("Garagem",x,y+39,23)
 	if op.unidade<0:txt("Escolha um imóvel para começar.",x,y+100);return
 	var f=op.frota
-	var g=op.mapa.cd[op.unidade]
 	var pref:int=op.pat.unidades[op.unidade].get("preferencia",-1)
-	b("pref5","Usar    •    "+(f.carros[pref].placa+"  "+f.MODELOS[f.carros[pref].tipo][0] if pref>=0 else "Melhor disponível")+"    ›",627,10,397)
-	for j in f.MODELOS.size():
+	b("garagem53","Meus veículos",380,10,210,false,not f.carros.any(func(a):return a.unidade==op.unidade))
+	b("pref5","Usar    •    "+(f.carros[pref].placa+"  "+f.MODELOS[f.carros[pref].tipo][0] if pref>=0 else "Melhor disponível")+"    ›",610,10,420)
+	for n in 7:
+		var idx:=pagina53*7+n
+		if idx>=ORDEM53.size():break
+		var j:int=ORDEM53[idx]
 		var m=f.MODELOS[j]
-		var py:int=63+55*j
-		var bloqueio:bool=(g.acesso=="VUC" and j>3) or (j==6 and not s.pesado(op,op.unidade))
-		bloco(Rect2(x,y+py,w,49),FUNDO)
-		txt(m[0],x+14,y+py+30,16)
-		txt("%d kg    /    %d volumes"%[m[2],m[8]*m[9]*m[10]],x+220,y+py+30,15,NEVE)
-		txt(moedas(m[1]),x+450,y+py+30,16,OURO)
-		b("avista"+str(j),"Comprar" if not bloqueio else "Sem acesso",646,py+5,170,j==1 and not bloqueio,bloqueio or op.saldo<m[1])
-		b("fin4_"+str(j),"Financiar",830,py+5,190,false,bloqueio or op.saldo<roundi(m[1]*0.3))
-	var v:=[]
-	for carro in f.carros:
-		if carro.unidade==op.unidade:v.append(carro.placa+" • "+f.MODELOS[carro.tipo][0])
-	txt("Entrada de 30% e 10 parcelas sobre o saldo acrescido de 12%.",x,y+465,15,NEVE)
-	txt("Pesado • acesso médio, segurança, doca e ampliação ou área a partir de 600 m².",x,y+491,14,NEVE)
-	txt("Na unidade    /    "+("   ·   ".join(v) if v else "Nenhum veículo"),x,y+517,16,MENTA,true,w)
+		var py:=67+57*n
+		var off:=not V53.acesso(op,op.unidade,j)
+		b("modelo53_"+str(j),m[0],0,py,180,j==modelo53)
+		txt(moedas(m[1]),x+192,y+py+25,14,OURO)
+		b("avista"+str(j),"Comprar" if not off else "Sem acesso",300,py,119,false,off or op.saldo<m[1])
+		b("fin4_"+str(j),"Financiar",426,py,116,false,off or op.saldo<roundi(m[1]*0.3))
+	b("pag53","Linha pesada   ›" if not pagina53 else "‹   Linha urbana",0,477,205)
+	txt("Entrada de 30% + 10 parcelas com 12% sobre o saldo.",x+218,y+501,12,NEVE)
+	var m=f.MODELOS[modelo53]
+	bloco(Rect2(x+568,y+64,472,452),FUNDO,BORDA)
+	txt(m[0],x+591,y+101,21)
+	var forma=V53.FORMA[modelo53]
+	var tamanho:float=forma[1]+forma[3]
+	var escala53:=minf(2.4,139/(tamanho*1.02+forma[2]))
+	for r in 7:risco(x+598+r*45,y+186,x+695+r*45,y+234,BORDA,1)
+	pre53.pintar(self,Vector2(x+802+tamanho*escala53,y+176-(tamanho-18)*escala53/2),modelo53,0,0,s.perfil,"LE-001",false,{},escala53)
+	var info:=[
+		"%d kg    /    %.1f m³    /    %d paletes"%[m[2],m[3]*m[4]*m[5],V53.PALETES[modelo53]],
+		"%d eixos   •   %.1f km/l    •    %.0f km por tanque"%[forma[5].size(),m[6],V53.autonomia(m,modelo53)],
+		"Manutenção   R$ %.2f/km     •     Seguro %s/mês"%[V53.MANUT[modelo53],moedas(m[7])],
+		("Baia de moto" if not modelo53 else ("Doca • acesso médio + segurança + área" if V53.CATEGORIA[modelo53]==6 else "Doca • "+Patio.METODO[modelo53])),
+		"Engate um implemento em Meus veículos." if modelo53==10 else ("Acesso liberado nesta unidade" if V53.acesso(op,op.unidade,modelo53) else "Consulte o acesso e a área em Imóveis.")]
+	for j in info.size():txt(info[j],x+590,y+307+42*j,15,MENTA if not j else NEVE)
 
 func operacao4():
 	txt("Operação",x,y+44,22)
@@ -417,7 +450,7 @@ func operacao4():
 	b("galpao4","Ver galpão",320,448,206)
 	b("baias5","Docas e fila",539,448,198,true)
 	b("proxct","Alternar contrato    ›",750,448,242,false,Patio.servicos(s,op.unidade).size()<2)
-	txt("O despacho automático emite os documentos e autoriza a saída em todas as unidades.",x,y+528,14,NEVE)
+	txt("No automático, o fiscal recebe a solicitação e a saída é autorizada após conferir a carga.",x,y+528,14,NEVE)
 	if s.retiradas.any(func(r):return r.unidade==op.unidade):txt("O cliente retira a carga transferida após um dia.",x,y+411,15,MENTA)
 	elif not c.is_empty() and c.veiculo>=0:
 		var id_caixa:int=c.mao_id if c.mao_id>=0 else (c.carga.back().id if c.carga else -1)
@@ -625,6 +658,7 @@ func acao(k:String)->void:
 		return
 	s=op.cia
 	if k not in ["indicar52","meta5"]:destacar52=""
+	if acao53(k):queue_redraw();return
 	if acao52(k):queue_redraw();return
 	if menu=="Fundação":
 		if k.begins_with("campo"):campo=int(k.right(1));limpar_campo=true
@@ -641,7 +675,7 @@ func acao(k:String)->void:
 				mensagem4="Confirmar substitui o salvamento automático. O manual será mantido."
 				queue_redraw()
 				return
-			var p={"png":imagem52,"nome":campos4[0],"fantasia":campos4[1],"dono":campos4[2],"codigo":campos4[3],"cor":cor4,"logo":logo4,"cidade":op.CIDADES[municipio]}
+			var p={"secundaria":segunda53,"png":imagem52,"nome":campos4[0],"fantasia":campos4[1],"dono":campos4[2],"codigo":campos4[3],"cor":cor4,"logo":logo4,"cidade":op.CIDADES[municipio]}
 			s.iniciar(op,p,int(s.cfg.capital[capital]),guia)
 			s.guia5.boas_vindas=guia
 			usuario52=true
@@ -664,8 +698,8 @@ func acao(k:String)->void:
 		peca=int(k.substr(4))
 		mapa.mover=-1
 		mapa.escolha=peca if peca!=8 else -1
-	elif k.begins_with("admitir4_"):s.contratar(op,i,int(k.right(1)))
-	elif k.begins_with("avista") or k.begins_with("fin4_"):s.comprar_veiculo(op,i,int(k.right(1)),k.begins_with("fin"))
+	elif k.begins_with("admitir4_"):s.contratar(op,i,int(k.get_slice("_",1)))
+	elif k.begins_with("avista") or k.begins_with("fin4_"):s.comprar_veiculo(op,i,int(k.substr(6) if k.begins_with("avista") else k.substr(5)),k.begins_with("fin"))
 	elif k.begins_with("filtro"):filtro=int(k.right(1));alvo4=""
 	elif k.begins_with("ver_"):alvo4=k.substr(4)
 	elif k.begins_with("reg"):super(k)
@@ -904,7 +938,7 @@ func requisitos51(i:int)->Array:
 	var a=u.equip
 	var entrada:=false
 	var saida:=false
-	for t in 7:
+	for t in op.frota.MODELOS.size():
 		if Patio.tem(op,i,t,"Recebimento"):entrada=true
 		if op.frota.carros.any(func(v):return v.unidade==i and v.tipo==t) and Patio.tem(op,i,t,"Expedição"):saida=true
 	var no:int=op.mapa.cd[i].no
@@ -912,7 +946,7 @@ func requisitos51(i:int)->Array:
 		["Triagem de entrada",a[16]>0,"sec2"],["Bancada de conferência",a[10]>0,"sec2"],
 		["Prateleira ou porta-paletes",a[11]+a[1]>0,"sec2"],["Área de expedição",a[17]>0,"sec2"],
 		["Doca ou baia de motos",a[0]+a[15]>0,"sec2"],["Auxiliar na unidade",s.pessoal(op,i,0)>0,"sec3"],
-		["Motorista na unidade",s.pessoal(op,i,4)>0,"sec3"],["Veículo próprio",op.frota.carros.any(func(v):return v.unidade==i),"sec4"],
+		["Condutor na unidade",s.pessoal(op,i,4)+s.pessoal(op,i,11)>0,"sec3"],["Veículo próprio",op.frota.carros.any(func(v):return v.unidade==i),"sec4"],
 		["Baia de recebimento",entrada,"baias5"],["Expedição compatível com a frota",saida,"baias5"],
 		["Espaço no estoque",s.capacidade(u)>u.volume.size(),"sec2"],["Via e corredor livres",no>=0 and not op.mapa.arestas[no].is_empty() and Patio.acesso(u,-1,Vector2i.ZERO,-1),"galpao4"]]
 
@@ -923,6 +957,7 @@ func estado51(i:int)->String:
 	if not l[11][1] or op.caixa.dividas.any(func(d):return d.fiscal):return "Bloqueado"
 	if not l[4][1] or not l[0][1] or not l[1][1] or not l[2][1]:return "Em estruturação"
 	if not l[8][1] or not l[10][1] or not l[5][1]:return "Comprometido"
+	if Patio.Turno.fiscal(op,i):return "Fiscal pendente"
 	return "Operacional" if l.all(func(a):return a[1]) else "Parcialmente operacional"
 
 func situacao51():
@@ -937,7 +972,8 @@ func situacao51():
 		bloco(Rect2(x+px,y+py,510,54),FUNDO)
 		txt(a[0],x+px+14,y+py+33,16)
 		b("req51_"+str(j),"OK   ›" if a[1] else "Resolver   ›",px+342,py+8,156,not a[1])
-	txt("A guarda dispensa frota e expedição. Confira peso, acesso e requisitos extras na proposta.",x,y+463,15,NEVE)
+	var aviso:=Patio.Turno.fiscal(op,i)
+	txt(aviso if aviso else "Fiscal pronto. Para paletes, confira o equipamento, o operador e o nivelamento da doca.",x,y+463,15,OURO if aviso else MENTA)
 	b("agenda51","Recebimentos",0,485,239,true)
 	b("tarefas51","Tarefas da equipe",253,485,237)
 	b("baias5","Docas e fila",505,485,240)
@@ -986,7 +1022,7 @@ func tarefas51():
 	for n in mini(7,lista.size()-pagina51*7):
 		var j=lista[pagina51*7+n]
 		var a=op.pat.equipe[j]
-		var tarefa:String=["Disponível","Aguarda conferência","Aguarda separação","Aguarda palete","Aguarda viagem","Supervisão do turno","Gestão da unidade","Administração","Apuração fiscal","Manutenção preventiva"][a.cargo]
+		var tarefa:String=["Disponível","Aguarda conferência","Aguarda separação","Aguarda palete","Aguarda viagem","Supervisão do turno","Gestão da unidade","Administração","Apuração fiscal","Manutenção preventiva","Aguarda paleteira","Aguarda malote","Aguarda estoque"][a.cargo]
 		for c in Patio.servicos(s,i):
 			if j in [c.aux,c.motorista,c.operador,c.get("conferente",-1)]:
 				tarefa=c.id+"   /   "+("Aguarda expedição" if j==c.motorista and c.externo else c.fase)
@@ -995,10 +1031,12 @@ func tarefas51():
 		if a.afastado:tarefa="Afastado"
 		var py:=66+58*n
 		bloco(Rect2(x,y+py,1030,51),FUNDO)
-		txt(a.nome,x+14,y+py+31,16)
+		b("pessoa53_"+str(j),a.nome+"  ›",8,py+6,181)
 		txt(op.pat.CARGOS[a.cargo],x+207,y+py+31,15,NEVE)
-		txt(tarefa,x+422,y+py+31,15,MENTA,true,415)
-		txt(moedas(op.pat.SALARIOS[a.cargo])+" / mês",x+850,y+py+31,15,OURO)
+		var trabalho:=Patio.Turno.ocupado(op,j)
+		if trabalho:tarefa=trabalho.id+" • "+trabalho.funcao+" • "+trabalho.fase
+		txt(caber52(tarefa,393,14),x+433,y+py+31,14,MENTA,true,393)
+		txt(moedas(a.salario)+" / mês",x+850,y+py+31,15,OURO)
 	b("sec3","Contratar",0,487,231)
 	b("mais51","Mais pessoas   ›",782,487,238,false,lista.size()<=7)
 
@@ -1288,4 +1326,123 @@ func tooltip52():
 	var pos:=Rect2(xx,yy,l,36)
 	bloco(pos,FUNDO,MENTA,2)
 	central(t,pos,CLARO,14)
+
+
+func inspecionar53(pos:Vector2)->bool:
+	var ponto:Vector2=(pos-mapa.position)/mapa.scale
+	var menor:=32.0
+	var selecionado:=[]
+	for alvo in mapa.pontos53:
+		var dist:float=alvo[0].distance_to(ponto)
+		if dist<menor:menor=dist;selecionado=alvo
+	if not selecionado:return false
+	abrir53(selecionado[1],selecionado[2])
+	return true
+
+func abrir53(tipo:String,indice):
+	categoria53=tipo
+	id53=indice
+	funcao53=0
+	janela4("Inspeção")
+
+func acao53(k:String)->bool:
+	if k.begins_with("faixa53_"):segunda53=int(k.get_slice("_",1));return true
+	if op.unidade<0 or not s.perfil:return false
+	var i:=op.unidade
+	if k.begins_with("modelo53_"):modelo53=int(k.get_slice("_",1));return true
+	if k.begins_with("pessoa53_"):abrir53("pessoa",int(k.get_slice("_",1)));return true
+	if k=="sec4voltar":janela4("Frota");return true
+	if k=="pag53":pagina53=1-pagina53;modelo53=ORDEM53[pagina53*7];return true
+	if k in ["garagem53","proximo53"]:
+		var lista:=[]
+		for j in op.frota.carros.size():
+			if op.frota.carros[j].unidade==i:lista.append(j)
+		if lista:abrir53("carro",lista[0 if k=="garagem53" else (lista.find(id53)+1)%lista.size()])
+		return true
+	if menu!="Inspeção":return false
+	if k=="escolher53":funcao53=(funcao53+1)%op.pat.CARGOS.size();return true
+	if k.begins_with("gest53_") and categoria53=="pessoa":
+		var comando:=k.get_slice("_",1)
+		var alvo:=funcao53
+		if comando=="transferir":
+			var lista:Array=op.pat.unidades.keys()
+			alvo=lista[(lista.find(i)+1)%lista.size()]
+		Patio.Turno.alterar(op,id53,comando,alvo)
+		if op.pat.equipe[id53].unidade!=i:janela4("Equipe")
+		return true
+	if k in ["bau53","container53"]:
+		V53.acoplar(op,id53,11 if k=="bau53" else 12)
+		return true
+	if k=="manut53" and categoria53=="maquina":
+		var obj=op.pat.unidades[i].planta[id53]
+		if s.livre(op.pat.unidades[i]) and op.despesas("Revisão • "+Pal53.serie(obj),120):obj.estado=100.0
+		return true
+	return false
+
+func inspecao53():
+	var i:=op.unidade
+	var u=op.pat.unidades[i]
+	var g=op.mapa.cd[i]
+	var titulo:=""
+	var linhas:=[]
+	match categoria53:
+		"pessoa":
+			var a=op.pat.equipe[id53]
+			var trabalho:=Patio.Turno.ocupado(op,id53)
+			titulo=a.nome+"   /   "+op.pat.CARGOS[a.cargo]
+			var prioridade:int=a.get("prioridade",1)
+			var livre:bool=not trabalho
+			var dests:Array=op.pat.unidades.keys()
+			var destino=op.mapa.cd[dests[(dests.find(i)+1)%dests.size()]]
+			var habilitado:bool=funcao53 in a.get("qualificacoes",[a.cargo])
+			linhas=[["Salário mensal",moedas(a.salario)],["Tarefas concluídas",str(a.get("tarefas",0))],["Atividade",trabalho.funcao+" • "+trabalho.fase if trabalho else ("Disponível" if a.get("habilitado",true) and not a.afastado else "Fora de escala")],["Equipamento",trabalho.get("equip","") if trabalho.get("equip","") else "Livre"],["Setor",g.bairro],["Curso selecionado",op.pat.CARGOS[funcao53]]]
+			b("gest53_prioridade","Prioridade • "+["Baixa","Normal","Alta"][prioridade],0,303,242,false,not livre)
+			b("gest53_escala","Pausar escala" if a.get("habilitado",true) else "Retomar escala",254,303,237,false,not livre or not s.livre(u))
+			b("gest53_promover","Promover   +10%",503,303,245,false,not livre or a.get("promocoes",0)>=4)
+			b("gest53_transferir","Transferir • "+destino.id,760,303,259,false,not livre or not s.livre(u) or dests.size()<2)
+			b("escolher53","Curso    /    "+op.pat.CARGOS[funcao53]+"    ›",0,363,384)
+			b("gest53_curso","Habilitado" if habilitado else "Treinar • R$ 450",396,363,297,false,habilitado or not livre)
+			b("gest53_cargo","Assumir cargo",705,363,314,true,not livre or not habilitado or not s.livre(u))
+			txt("A escala escolhe a maior prioridade entre as pessoas habilitadas e livres.",x,y+448,15,NEVE)
+			b("tarefas51","‹  Equipe",0,475,230)
+		"carro","veiculo":
+			var c=s.ofertas[id53] if categoria53=="veiculo" else {}
+			if not c:
+				for ct in Patio.servicos(s,i):
+					if ct.veiculo==id53:c=ct;break
+			var ext:bool=c and c.externo and categoria53=="veiculo"
+			var v={} if ext else op.frota.carros[c.veiculo if c else id53]
+			var tipo:int=c.remessa.tipo if ext else v.tipo
+			var m=op.frota.MODELOS[tipo]
+			var placa:String=c.remessa.placa if ext else v.placa
+			titulo=m[0]+"  /  "+placa
+			var proprio:bool=c and not c.externo
+			var volumes:int=c.carga.size() if ext or proprio else 0
+			var onde:String=c.fase if ext or proprio else "Garagem • "+g.bairro
+			linhas=[["Proprietário",s.cfg.clientes[c.cliente].nome if ext else s.perfil.fantasia],["Capacidade","%d kg   •   %d paletes"%[m[2],V53.PALETES[tipo]]],["Condutor","Cliente" if ext else (op.pat.equipe[c.motorista].nome if c and c.motorista>=0 else "Sem escala")],["Estado",onde],["Volumes a bordo",str(volumes)],["Combustível reservado","Cliente" if ext else "%.2f L"%c.get("litros",0.0)]]
+			pre53.pintar(self,Vector2(x+575,y+313),tipo,0,0,s.perfil,placa,ext,{},1.25)
+			if categoria53=="carro":
+				b("proximo53","Próximo veículo   ›",780,468,249)
+				if tipo==10:
+					b("bau53","Engatar baú • R$ 41.000",0,397,315)
+					b("container53","Porta-contêiner • R$ 60.000",330,397,327)
+			b("sec4voltar","‹  Frota",0,470,225)
+		"maquina":
+			var m=u.planta[id53]
+			var operador:="Livre"
+			for c in Patio.servicos(s,i):
+				if c.get("maquina","")==Pal53.serie(m):operador=op.pat.equipe[c.paleteiro].nome
+			titulo=s.cfg.itens[m.k][0]+"  /  "+Pal53.serie(m)
+			linhas=[["Operador",operador],["Conservação","%.1f%%"%m.get("estado",100)],["Carga máxima","%d kg"%Pal53.KG[m.k]],["Velocidade","%d un/s"%Pal53.VELOCIDADE[m.k]],["Unidade",g.bairro],["Manutenção",moedas(s.cfg.itens[m.k][4])+" / mês"]]
+			b("manut53","Revisar • R$ 120",0,312,260,false,not s.livre(u) or m.get("estado",100)>=100)
+		"doca":
+			for d in Patio.locais(op,i):
+				if d.x!=id53:continue
+				titulo="Baia "+d.id+"   /   "+g.bairro
+				var fila:=Patio.servicos(s,i).filter(func(c):return c.fase in Patio.FILA and Patio.permite(d,Patio.tipo(op,c),Patio.uso(c)))
+				linhas=[["Operação",d.uso],["Situação",d.estado],["Placa",Patio.placa(op,s.ofertas[d.ct]) if d.ct else "Livre"],["Fila",str(fila.size())],["Contrato",d.ct if d.ct else "Livre"]]
+				b("baias5","Gerenciar docas",0,308,270)
+	txt(titulo,x,y+44,24)
+	for n in linhas.size():
+		linha(linhas[n][0],caber52(linhas[n][1],258,15),n/2,n%2)
 

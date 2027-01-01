@@ -2,10 +2,12 @@ extends RefCounted
 ## A planta é a fonte de verdade. Aberturas na fachada têm uma chave espacial estável.
 const Planta=preload("res://src/planta.gd")
 const M=preload("res://src/manobra.gd")
+const Turno=preload("res://src/turno53.gd")
+const V=preload("res://src/veiculos53.gd")
 const MOVIMENTO=["Aproximação","Estacionando de volta","Fechando","Recolhendo"]
 const FILA=["Fila","Fila de retorno"]
-const DURACAO=[3.6,2.55,2.35,2.18,2.45,2.3,2.55]
-const METODO=["Baú articulado","Tampa basculante","Portas duplas","Ponte niveladora","Plataforma elevatória","Paleteira","Empilhadeira"]
+const DURACAO=[3.6,2.55,2.35,2.18,2.45,2.3,2.55,2.39,2.48,2.58,3.0,2.72,2.82]
+const METODO=["Baú articulado","Tampa basculante","Portas duplas","Ponte niveladora","Plataforma elevatória","Paleteira","Empilhadeira","Porta lateral","Baú rígido","Eixo duplo","Engate","Semirreboque","Contêiner"]
 static func locais(e,i:int)->Array:
 	var u=e.pat.unidades[i]
 	var a:=[]
@@ -56,16 +58,10 @@ static func servicos(s,i:int)->Array:
 	return lista
 
 static func empregado(e,i:int,k:int,campo:String)->int:
-	var ocupados:=[]
-	for c in servicos(e.cia,i):
-		if c.get(campo,-1)>=0:ocupados.append(c[campo])
-	for j in e.pat.equipe.size():
-		var a=e.pat.equipe[j]
-		if a.unidade==i and a.cargo==k and a.vivo and not a.afastado and j not in ocupados:return j
-	return -1
+	return Turno.escolher(e,i,k)
 
 static func compativel(d,t:int)->bool:
-	return d.moto==(t==0) and t<=d.maximo
+	return t!=10 and d.moto==(t==0) and V.CATEGORIA[t]<=d.maximo
 
 static func ordenar(a,b):
 	var pa:float=a.inicio+a.prazo-(20 if a.fase=="Fila de retorno" else 0)-(12 if a.modo in [4,11] else 0)
@@ -92,8 +88,10 @@ static func despachar(s,e):
 			var atendendo=servicos(s,i).filter(func(o):return o.baia>=0)
 			var vagas=locais(e,i).filter(func(d):
 				if not permite(d,t,uso(c)) or d.estado!="Disponível":return false
+				if c.get("agrupar",false) and not c.externo and not e.cia.Ordem.Pal.caminho(u,e.cia.Ordem.Pal.zona(u,17),d.cel):return false
 				for outro in atendendo:
-					var folga:=18 if t==0 and tipo(e,outro)==0 else 32
+					if t in [9,11,12] or tipo(e,outro) in [9,11,12]:return false
+					var folga:=maxi(18,ceili((V.FORMA[t][0]+V.FORMA[tipo(e,outro)][0])*0.5)+10)
 					if absi(outro.baia-d.x)<folga:return false
 				return true)
 			if vagas.is_empty():c.bloqueio="Aguardando baia livre de "+uso(c).to_lower();continue
@@ -107,9 +105,9 @@ static func despachar(s,e):
 				if not volta and not c.externo and not c.coleta and (c.entregue>=c.ids.size() or c.ids[c.entregue] not in u.volume):continue
 				c.aux=ajudante
 				c.operador=-1
-				if (t==6 or (t==5 and not u.equip[12]) or c.modo in [7,8,10]) and u.equip[3] and servicos(s,i).filter(func(v):return v.get("operador",-1)>=0).size()<u.equip[3]:
+				if not c.get("agrupar",false) and (t==6 or (t==5 and not u.equip[12]) or c.modo in [7,8,10]) and u.equip[3] and servicos(s,i).filter(func(v):return v.get("operador",-1)>=0).size()<u.equip[3]:
 					c.operador=empregado(e,i,3,"operador")
-				if c.modo in [7,8,10] and c.operador<0:c.aux=-1;c.bloqueio="Aguarde empilhadeira e operador";continue
+				if c.modo in [7,8,10] and not c.get("agrupar",false) and c.operador<0:c.aux=-1;c.bloqueio="Aguarde empilhadeira e operador";continue
 			c.baia=vagas[j].x
 			c.uso=uso(c)
 			c.estacionado=false
@@ -129,6 +127,7 @@ static func segundos(e,c)->float:
 	return (1.48 if c.externo else DURACAO[tipo(e,c)])/minf(c.ritmo,1.85)
 
 static func cabe(m,c)->int:
+	if not m[2]:return 0
 	var d:Vector3=c.get("dim",Vector3(0.32,0.4,0.25))
 	if minf(d.x,minf(d.y,d.z))<=0 or c.m3<=0 or c.kg<=0:return 0
 	if d.x>m[3] or d.y>m[4] or d.z>m[5]:return 0
@@ -218,7 +217,7 @@ static func presente(e,c,campo:String,cargo:int)->bool:
 	var j:int=c.get(campo,-1)
 	if j<0 or j>=e.pat.equipe.size():return false
 	var a=e.pat.equipe[j]
-	if not a.vivo or a.afastado or a.unidade!=c.unidade or a.cargo!=cargo:return false
+	if not a.vivo or a.afastado or a.unidade!=c.unidade or not Turno.apto(a,cargo):return false
 	for outro in servicos(e.cia,c.unidade):
 		if outro.id!=c.id and outro.get(campo,-1)==j:return false
 	return true

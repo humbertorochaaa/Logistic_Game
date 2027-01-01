@@ -93,6 +93,7 @@ func seguir():
 	await atualizar(j)
 	var s=j.op.cia
 	s.contratar(j.op,0,4)
+	s.contratar(j.op,0,8)
 	s.contratar(j.op,0,0)
 	s.comprar_veiculo(j.op,0,1)
 	verificar(Guia.nivel(j.op)==2,"ordem livre")
@@ -120,7 +121,7 @@ func seguir():
 	await atualizar(j)
 	verificar(not h.botoes.has("meta5"),"painel recolhido")
 	h.acao("recolher52")
-	for k in [11,10,16,17,0]:verificar(j.op.instalar(0,k),"instalar peça")
+	for k in [11,10,16,17,0,9,5,7]:verificar(j.op.instalar(0,k),"instalar peça")
 	verificar(Guia.nivel(j.op)==6,"ações antecipadas reconhecidas")
 	verificar(Save.gravar(j.op,"user://retomar52.sav"),"salvar durante etapa")
 	j.restaurar(Save.carregar("user://retomar52.sav"))

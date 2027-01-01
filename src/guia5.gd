@@ -6,8 +6,8 @@ const AULAS=[
 ["Sua transportadora começa na Baixada com o capital escolhido. Faça uma entrega local para crescer.","Arraste o mapa ou o galpão. Use a roda para ampliar e Home para centralizar o galpão.","No alto, consulte o caixa e o calendário. Espaço pausa o jogo. Use 1, 2 ou 4 para mudar a velocidade."],
 ["Compare metragem e acesso viário. Macuco fica em Santos. A Náutica fica em São Vicente.","O aluguel preserva capital de giro e exige caução de um mês. Na compra, o imóvel entra no patrimônio.","Reserve dinheiro para um auxiliar, um motorista, uma prateleira e um utilitário."],
 ["A entrega é vazia. Abra a Loja com L. O piso verde aceita o item selecionado.","As duas últimas fileiras ficam perto da rua. Guarde espaço para o acesso da equipe e as docas.","Clique numa peça instalada para movê-la, substituir ou vender. Esc cancela a seleção."],
-["Escolha Prateleira e clique no piso livre. Uma peça comporta 16 volumes. O porta-paletes comporta 64.","Instale docas na borda da rua. Uma baia de moto ocupa uma célula. Use a doca para os demais veículos.","Instale Triagem, Bancada e Expedição. Deixe o acesso à doca livre e confira a prontidão."],
-["Em Equipe, contrate um auxiliar e um motorista. A unidade selecionada recebe os novos profissionais.","A admissão custa 10% do salário. Confira o salário mensal antes de confirmar.","O auxiliar movimenta os volumes. Para outra viagem simultânea, tenha outro veículo e motorista."],
+["Escolha Prateleira e clique no piso livre. Uma peça comporta 16 volumes. O porta-paletes comporta 64.","Instale docas na borda da rua. Uma baia de moto ocupa uma célula. Use a doca para os demais veículos.","Instale Triagem, Bancada, Expedição, Mesa, Computador e Sistema fiscal. Preserve corredores."],
+["Contrate auxiliar, motorista e assistente fiscal. Para paletes, inclua um operador habilitado.","A admissão custa 10% do salário. Confira o salário mensal antes de confirmar.","O auxiliar movimenta os volumes. Para outra viagem simultânea, tenha outro veículo e motorista."],
 ["Compre um utilitário de oito volumes ou financie. Financiamento tem entrada de 30% e dez parcelas.","Confira o limite de peso. Uma moto leva uma caixa pequena. Prefira a proposta de malote para começar.","O sistema vincula um motorista livre ao contrato. Na Frota, alterne a preferência de veículo."],
 ["Procure ViaMar Express em Santos ou Maré Boa em São Vicente. Escolha um serviço local de transporte.","Compare o prazo com o número de viagens. A margem já desconta custos diretos e tributos previstos.","Aceitar reserva o veículo e debita os custos da operação. Bloqueados mostra as exigências em falta."],
 ["Em Operação, abra Recebimentos para ver o envio do cliente.","Confira os volumes, o peso e a previsão de chegada. A placa EX identifica o veículo externo.","Clique em Acompanhar para voltar ao galpão e selecionar o contrato."],
@@ -44,7 +44,8 @@ static func nivel(e)->int:
 			_:return 10 if c.externo else 13
 	if not s.capacidade(u):return 3 if g.get("loja",false) else 2
 	if not (u.equip[16] and u.equip[10] and u.equip[17] and (u.equip[0] or u.equip[15])):return 3
-	if not s.pessoal(e,i,0) or not s.pessoal(e,i,4):return 4
+	if not (u.equip[9] and u.equip[5] and u.equip[7]):return 3
+	if not s.pessoal(e,i,0) or not (s.pessoal(e,i,4) or s.pessoal(e,i,11)) or not s.pessoal(e,i,8):return 4
 	if not e.frota.carros.any(func(v):return v.unidade==i):return 5
 	return 6
 
@@ -77,6 +78,8 @@ static func meta(h)->Array:
 			if "stoque" in c.bloqueio:return [c.bloqueio,"pronto51","Prontidão","pronto51"]
 			if "ocument" in c.bloqueio:return [c.bloqueio,"sec10","Fiscal","sec10"]
 			return [c.bloqueio,"baias5","Docas e fila","baias5"]
+		if c.fase=="Documentação" and c.get("solicitado",false):return ["O fiscal prepara "+c.fiscal+". Aguarde a conferência.","tarefas51","Ver equipe","tarefas51"]
+		if c.fase in ["Mover paletes","Validar manifesto","Conferir paletes"]:return [c.fase+" • acompanhe a equipe no galpão.","galpao4","Ver galpão","galpao4"]
 		if c.externo:
 			if c.fase in ["Preparação do cliente","Envio programado"]:
 				if h.menu=="Recebimentos":return ["Confira a previsão e a placa do cliente.","chegada51_"+c.id,"Acompanhar","chegada51_"+c.id]
@@ -84,7 +87,7 @@ static func meta(h)->Array:
 			if c.fase=="A caminho do galpão":return ["Acompanhe "+c.remessa.placa+" a caminho do galpão.","vermapa","Seguir","seguir5"]
 			if c.fase=="Descarregando":return ["A equipe descarrega "+c.remessa.placa+". A conferência vem a seguir.","+","Ver baia","focobaia"]
 		match c.fase:
-			"Documentação":return [pre+"Conferência concluída. Emita "+c.fiscal+" para liberar o pedido.","agir","Operação","sec0"]
+			"Documentação":return [pre+"Conferência concluída. Solicite "+c.fiscal+" ao fiscal.","agir","Operação","sec0"]
 			"Aguardando saída":return [pre+"Carga liberada. Autorize a saída e pressione M para seguir.","agir","Operação","sec0"]
 			"Fila","Fila de retorno":
 				var t:int=P.tipo(e,c)
@@ -108,14 +111,15 @@ static func meta(h)->Array:
 			if h.mapa.escolha==11:return ["Clique no piso verde. Reserve a última fileira para as docas.","","Posicionar","guia5"]
 			return ["Selecione Prateleira. A compra ocorre ao posicionar.","peca11","Selecionar","peca11"]
 		return ["A unidade está vazia. Instale uma prateleira na Loja.","loja","Abrir loja","sec2"]
-	for k in [16,10,17,0]:
+	for k in [16,10,17,0,9,5,7]:
 		if u.equip[k] or (k==0 and u.equip[15]):continue
-		var nome:String={16:"Triagem",10:"Bancada",17:"Expedição",0:"Doca"}[k]
+		var nome:String={16:"Triagem",10:"Bancada",17:"Expedição",0:"Doca",9:"Mesa e cadeira",5:"Computador",7:"Sistema fiscal"}[k]
 		if h.menu=="Loja":
 			if h.mapa.escolha==k:return ["Instale "+nome+(" na última fileira." if k==0 else " no piso verde."),"","Posicionar","guia5"]
 			return ["Selecione "+nome+" para estruturar a unidade.","peca"+str(k),"Selecionar","peca"+str(k)]
 		return ["Instale "+nome+" para operar o galpão.","loja","Loja","sec2"]
-	for k in [0,4]:
+	for k in [0,4,8]:
+		if k==4 and s.pessoal(e,i,11):continue
 		if not s.pessoal(e,i,k):return ["Contrate um "+e.pat.CARGOS[k].to_lower()+" para esta unidade.","admitir4_"+str(k),"Ver equipe","sec3"]
 	if not e.frota.carros.any(func(v):return v.unidade==i):return ["Adquira um veículo. O utilitário leva oito volumes.","avista1","Ver frota","sec4"]
 	if s.capacidade(u)<=u.volume.size():return ["Estoque cheio. Instale uma prateleira ou aguarde a retirada.","loja","Abrir loja","sec2"]

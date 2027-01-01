@@ -27,13 +27,20 @@ func unidade(e,i,t:int,n:=1,docas:=1):
 	ok(s.adquirir(e,i,i!=3),"imóvel "+str(i))
 	ok(not e.pat.unidades[i].planta and not e.pat.unidades[i].volume,"vazio")
 	ok(e.instalar(i,1),"porta paletes")
-	for k in [10,16,17]:ok(e.instalar(i,k),"estrutura "+str(k))
+	s.contratar(e,i,8)
+	for k in [10,16,17,9,5,7]:ok(e.instalar(i,k),"estrutura "+str(k))
 	if not t:ok(e.instalar(i,15),"baia moto")
 	if t>=5:
 		for k in [6,3,12]:ok(e.instalar(i,k),"suporte")
 		s.contratar(e,i,3)
 	for j in docas:ok(e.instalar(i,0,Vector2i(2*j,5)),"doca %d"%j)
 	if t==6 and not s.pesado(e,i):ok(e.instalar(i,8),"ampliação")
+	if n>1:
+		ok(e.instalar(i,18,Vector2i(7,2)),"niveladora")
+		for l in n:
+			ok(e.instalar(i,12,Vector2i(l+2,3)),"paleteira")
+			s.contratar(e,i,10)
+			s.contratar(e,i,8)
 	for j in n:
 		s.contratar(e,i,4)
 		s.contratar(e,i,0)

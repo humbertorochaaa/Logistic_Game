@@ -22,7 +22,7 @@ func equipe(id:int,p:Vector2,col:int,dir:int):
 	sprite("equipe",p,Vector2(24,41),0.91,Rect2(48*col,48*((id%5)*4+dir),48,48))
 func acessorio(t:float):
 	var f:=clampi(roundi(t*16),0,16)
-	sprite("mecanismos5",base,Vector2(80,80),escala,Rect2(f*160,tipo*160,160,160))
+	sprite("mecanismos5",base,Vector2(80,80),escala,Rect2(f*160,P.V.CATEGORIA[tipo]*160,160,160))
 func condutor(p:Vector2,angulo:float):
 	var frente:=Vector2(sin(angulo),cos(angulo))
 	var banco:=p+projetar(frente.x*13,frente.y*13,2)
@@ -87,7 +87,7 @@ func operador(e,c,t:float,descarrega:bool):
 	var quadro:=int(18*t)%6
 	var dir:=2 if (t>0.78)!=descarrega else 0
 	if t<0.1 or (t>0.36 and t<0.55):quadro=12+int(t*15)%2
-	match tipo:
+	match P.V.CATEGORIA[tipo]:
 		0:
 			pos=projetar(6,-32,1).lerp(projetar(9,-2,0),chega-recua)
 			var a:=pos+Vector2(-9,-12)

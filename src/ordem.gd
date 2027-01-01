@@ -1,4 +1,7 @@
 extends RefCounted
+const Pal=preload("res://src/paletes53.gd")
+const T=preload("res://src/turno53.gd")
+const V=preload("res://src/veiculos53.gd")
 const Patio=preload("res://src/patio.gd")
 ## Máquina de estados com um manifesto próprio por unidade.
 const Mercado=preload("res://src/mercado.gd")
@@ -17,7 +20,7 @@ static func aceitar(s,e,id:String)->bool:
 		e.despesas(par[0],plano[par[1]])
 	e.caixa.contexto={"unidade":e.unidade}
 	c.merge(plano,true)
-	c.motorista=-1 if c.arm else Patio.empregado(e,c.unidade,4,"motorista")
+	c.motorista=-1 if c.arm else Patio.empregado(e,c.unidade,V.condutor(e.frota.carros[c.veiculo].tipo),"motorista")
 	c.mao_id=-1
 	c.rodado=0.0
 	Patio.liberar(c)
@@ -26,7 +29,7 @@ static func aceitar(s,e,id:String)->bool:
 	var u=e.pat.unidades[c.unidade]
 	u.ativo=id
 	if c.outra>=0:e.pat.unidades[c.outra].reserva=id
-	c.ritmo=1.0+0.15*u.equip[16]+0.12*u.equip[17]+0.05*u.equip[4]+0.03*u.equip[13]+0.05*u.equip[5]+0.2*u.equip[2]+0.2*u.equip[14]+0.12*u.equip[10]+0.1*s.pessoal(e,c.unidade,1)+0.1*u.equip[12]+(0.25 if u.equip[3] and s.pessoal(e,c.unidade,3) else 0.0)
+	c.ritmo=1.0+0.08*s.pessoal(e,c.unidade,5)+0.06*s.pessoal(e,c.unidade,6)+0.15*u.equip[16]+0.12*u.equip[17]+0.05*u.equip[4]+0.03*u.equip[13]+0.05*u.equip[5]+0.2*u.equip[2]+0.2*u.equip[14]+0.12*u.equip[10]+0.1*s.pessoal(e,c.unidade,1)+(0.25 if u.equip[3] and s.pessoal(e,c.unidade,3) else 0.0)
 	iniciar_fluxo(e,c)
 	s.ativos.append(id)
 	s.vitrine(e)
@@ -42,12 +45,16 @@ static func emitir(s,e,c):
 	if e.caixa.dividas.any(func(d):return d.fiscal):
 		e.avisar("Regularize a dívida tributária")
 		return
+	c.solicitado=true
+
+static func registrar_docs(e,c):
+	if c.docs or not c.has("emissor"):return
 	for tipo in c.fiscal.split(" + "):
 		e.fiscal_br.serie+=1
-		var d={"numero":e.fiscal_br.serie,"contrato":c.id,"tipo":tipo,"data":e.caixa.data(),"estado":"Autorizado","valor":c.valor if tipo!="MDF-e" else 0,"origem":c.origem_txt,"destino":c.destino,"placa":e.frota.carros[c.veiculo].placa if c.veiculo>=0 else "—","quantidade":c.q}
+		var d={"responsavel":e.pat.equipe[c.emissor].nome,"emissor":c.emissor,"numero":e.fiscal_br.serie,"contrato":c.id,"tipo":tipo,"data":e.caixa.data(),"estado":"Autorizado","valor":c.valor if tipo!="MDF-e" else 0,"origem":c.origem_txt,"destino":c.destino,"placa":e.frota.carros[c.veiculo].placa if c.veiculo>=0 else "—","quantidade":c.q}
 		e.fiscal_br.docs.append(d)
 		c.docs.append(d.numero)
-	fase(c,"Guarda" if c.arm else "Expedição")
+	c.fiscal_pronto=true
 
 static func volume(s,e,c)->int:
 	var id:int=e.produtos.novo("Aguardando envio",e.tempo,0)
@@ -60,6 +67,7 @@ static func volume(s,e,c)->int:
 	v.m3=c.m3
 	v.dim=c.get("dim",Vector3(0.32,0.4,0.25))
 	v.contrato=c.id
+	v.fragil=c.get("fragil",false)
 	c.ids.append(id)
 	return id
 
@@ -70,7 +78,7 @@ static func embarcar(e,c,id:int)->bool:
 	if c.estado!="Ativo" or c.id not in e.cia.ativos or c.externo or not frota_ok(e,c) or id not in c.ids or not e.produtos.itens.has(id):return false
 	if c.coleta:
 		if c.fase!="Entrega" or not chegou(e,c) or e.produtos.itens[id].local!="Aguardando coleta":return false
-	elif c.fase!="Carregando" or c.mao_id!=id or id not in c.separados or id not in c.conferidos or not posto(e,c) or not documentos(e,c):return false
+	elif c.get("agrupar",false) or c.fase!="Carregando" or c.mao_id!=id or id not in c.separados or id not in c.conferidos or not posto(e,c) or not c.get("fiscal_pronto",documentos(e,c)):return false
 	if id in e.pat.unidades[c.unidade].volume or id in c.embarcados:return false
 	var m=e.frota.MODELOS[e.frota.carros[c.veiculo].tipo]
 	var v=e.produtos.itens[id]
@@ -91,7 +99,7 @@ static func autorizar(c,e=null)->bool:
 
 static func manusear(e,c,u,retirar:bool):
 	if c.estado!="Ativo" or c.id not in e.cia.ativos or (not c.externo and not frota_ok(e,c)) or not posto(e,c) or c.fase!=("Descarregando" if retirar else "Carregando"):return
-	if not retirar and (c.externo or not documentos(e,c) or c.coleta):return
+	if not retirar and (c.externo or c.get("agrupar",false) or not c.get("fiscal_pronto",documentos(e,c)) or c.coleta):return
 	var r:float=c.t/Patio.segundos(e,c)
 	if not retirar:
 		if r>=0.10 and c.mao_id<0 and not c.get("passou",false):
@@ -126,7 +134,7 @@ static func manusear(e,c,u,retirar:bool):
 		if c.carga.is_empty():
 			c.conferente=Patio.empregado(e,c.unidade,1,"conferente")
 			fase(c,"Conferência")
-	elif c.carga.size()>=tamanho(c):c.carregada=c.etapa;fase(c,"Aguardando saída")
+	elif c.carga.size()>=tamanho(c):c.carregada=c.etapa;fase(c,"Validar manifesto")
 
 static func notificar(s,e,c,final:bool):
 	var num:=maxi(c.etapa,1)
@@ -163,7 +171,7 @@ static func passo(s,e,c,dt:float):
 		fechar(s,e,c,"Prazo excedido")
 		return
 	if c.fase not in Patio.FILA:c.bloqueio=""
-	if c.fase in ["Carregando","Descarregando","Conferência","Triagem","Aguardando saída","Estacionado"]:
+	if c.fase in ["Carregando","Descarregando","Conferência","Triagem","Aguardando saída","Validar manifesto","Estacionado"]:
 		if not posto(e,c):c.bloqueio="Verifique a posição do veículo, equipe e baia";return
 		if not c.externo and not frota_ok(e,c):c.bloqueio="Motorista ou veículo indisponível";return
 	if c.fase=="Fechando":
@@ -187,15 +195,30 @@ static func passo(s,e,c,dt:float):
 				if c.aux<0:c.aux=Patio.empregado(e,c.unidade,0,"aux")
 			if not Patio.presente(e,c,"aux",0) and not Patio.presente(e,c,"aux",2):c.aux=-1;c.t=0;c.bloqueio="Auxiliar ou separador indisponível";return
 			if not c.guardado or c.conferidos.size()!=c.q:return
-			if c.t<(0.12 if e.pat.equipe[c.aux].cargo==2 else 0.25)/c.ritmo:return
+			if c.t<(0.9 if c.get("agrupar",false) else (0.12 if e.pat.equipe[c.aux].cargo==2 else 0.25))/c.ritmo:return
 			var id:int=c.ids[c.separados.size()]
 			if id not in u.volume or id not in c.conferidos:return
 			c.separados[id]=e.tempo
 			e.produtos.mover(id,"Em separação",e.tempo)
 			c.t=0
-			if c.separados.size()==c.q:c.aux=-1;fase(c,"Documentação")
+			if c.get("agrupar",false):Pal.montar(e,c,id)
+			if c.separados.size()==c.q:
+				T.conta(e,c.aux)
+				c.aux=-1
+				fase(c,"Conferir paletes" if c.get("agrupar",false) else "Documentação")
+		"Conferir paletes":
+			if c.conferente<0:c.conferente=T.escolher(e,c.unidade,1)
+			if c.conferente<0:c.t=0;c.bloqueio="Aguarde conferência dos paletes";return
+			if c.t<1.1*c.paletes.size():return
+			for p in c.paletes:
+				p.filme=true
+				p.estado="Conferido"
+			T.conta(e,c.conferente)
+			c.conferente=-1
+			fase(c,"Mover paletes")
+		"Mover paletes":Pal.mover(e,c,dt,false)
 		"Expedição":
-			if not documentos(e,c) or c.t<1:return
+			if not c.get("fiscal_pronto",documentos(e,c)) or c.t<1:return
 			if not c.coleta:
 				if c.separados.size()!=c.q:return
 				for id in c.ids:
@@ -203,7 +226,19 @@ static func passo(s,e,c,dt:float):
 				for id in c.ids:e.produtos.mover(id,"Aguardando expedição",e.tempo)
 			fase(c,"Fila")
 		"Documentação":
-			if s.automatico:emitir(s,e,c)
+			if s.automatico and not c.get("solicitado",false):emitir(s,e,c)
+			if c.get("solicitado",false) and T.processar(e,c,dt):
+				c.fiscal_pronto=true
+				if c.arm or c.coleta:registrar_docs(e,c)
+				fase(c,"Guarda" if c.arm else "Expedição")
+		"Validar manifesto":
+			if c.carregada!=c.etapa or c.carga.size()!=tamanho(c):c.bloqueio="Conferir carga antes de emitir";return
+			if c.get("fiscal_pronto",false) and not c.docs:
+				if not T.processar(e,c,dt):return
+				registrar_docs(e,c)
+			if documentos(e,c):
+				c.get("manifestos",{})[c.etapa]=c.carga.map(func(p):return p.id)
+				fase(c,"Aguardando saída")
 		"Guarda":
 			if c.guardado and documentos(e,c) and c.conferidos.size()==c.q and c.t>minf(c.prazo*0.68,35.0 if c.nivel==1 else 180.0):
 				for id in c.ids:
@@ -225,7 +260,9 @@ static func passo(s,e,c,dt:float):
 			if c.t>0.45:
 				c.primeira_descarga=true
 				fase(c,"Descarregando" if c.externo else ("Aguardando saída" if c.coleta else "Carregando"))
-		"Carregando":manusear(e,c,u,false)
+		"Carregando":
+			if c.get("agrupar",false):Pal.mover(e,c,dt,true)
+			else:manusear(e,c,u,false)
 		"Aguardando saída":
 			if s.automatico and c.t>0.9:autorizar(c,e)
 		"Fechando":
@@ -244,7 +281,7 @@ static func passo(s,e,c,dt:float):
 			if not frota_ok(e,c) or c.etapa not in c.partidas or (indo and not c.coleta and not c.carga):c.bloqueio="Verifique o veículo e o manifesto";return
 			var via=c.via if indo else c.volta
 			var dist:float=c.parcial if indo and c.parcial>0 else e.mapa.distancia(via)
-			var km:float=minf(dt*0.30,dist-c.km)
+			var km:float=minf(dt*V.VELOCIDADE[Patio.tipo(e,c)],dist-c.km)
 			c.litros=maxf(0,c.litros-km/e.frota.MODELOS[Patio.tipo(e,c)][6])
 			c.km+=km
 			c.rodado+=km
@@ -273,6 +310,11 @@ static func passo(s,e,c,dt:float):
 					if entregue_id not in c.partidas[c.etapa].ids or entregue_id in c.recibos or entregue_id not in c.embarcados or entregue_id not in c.conferidos:return
 					if not e.produtos.itens.has(entregue_id) or e.produtos.itens[entregue_id].local!="Em transporte":return
 					var pacote=c.carga.pop_back()
+					if pacote.has("palete"):
+						for p in c.paletes:
+							if p.id==pacote.palete and not c.carga.any(func(l):return l.get("palete","")==p.id):
+								p.estado="Entregue"
+								p.local=p.destino
 					c.recibos[pacote.id]={"hora":e.tempo,"local":c.posicao,"viagem":c.etapa}
 					e.produtos.finalizar(pacote.id,e.tempo)
 					c.entregue+=1
@@ -347,6 +389,8 @@ static func fechar(s,e,c,motivo:="")->bool:
 		if not pago:return false
 	s.encerrados[c.id]=true
 	s.ativos.erase(c.id)
+	if c.has("paletes"):Pal.liberar(c)
+	if c.motorista>=0 and ok:T.conta(e,c.motorista)
 	Patio.liberar(c)
 	c.mao_id=-1
 	u.ativo=""
@@ -415,7 +459,7 @@ static func renovar(s,e,c):
 
 
 static func iniciar_fluxo(e,c):
-	c.merge({"externo":not c.coleta,"preparado":false,"guardado":false,"conferidos":{},"separados":{},"embarcados":{},"recibos":{},"pendentes":[],"partidas":{},"carregada":-1,"autorizada":-1,"retorno":-1,"bloqueio":"","chegada":-1,"guarda_ok":false,"passou":false,"faturando":false,"eixo":-1,"estacionado":false,"litros":0.0,"placa_doca":"","dest_baia":-1,"dest_aux":-1,"conferente":-1,"remessa":{}},true)
+	c.merge({"cliente_ok":true,"fiscal_id":-1,"manifestos":{},"paletes":[],"paleteiro":-1,"transporte":{},"maquina":"","estoquista":-1,"externo":not c.coleta,"preparado":false,"guardado":false,"conferidos":{},"separados":{},"embarcados":{},"recibos":{},"pendentes":[],"partidas":{},"carregada":-1,"autorizada":-1,"retorno":-1,"bloqueio":"","chegada":-1,"guarda_ok":false,"passou":false,"faturando":false,"eixo":-1,"estacionado":false,"litros":0.0,"placa_doca":"","dest_baia":-1,"dest_aux":-1,"conferente":-1,"remessa":{}},true)
 	c.fase="Preparação do cliente"
 	c.alvo_via=c.via.back()[1] if c.via else -1
 	if c.externo:
@@ -443,13 +487,13 @@ static func documentos(e,c)->bool:
 static func posto(e,c)->bool:
 	if not Patio.alinhado(e,c) or not Patio.presente(e,c,"aux",0):return false
 	if c.operador>=0 and (not e.pat.unidades[c.unidade].equip[3] or not Patio.presente(e,c,"operador",3)):return false
-	if c.modo in [7,8,10] and c.operador<0:return false
+	if c.modo in [7,8,10] and not c.get("agrupar",false) and c.operador<0:return false
 	return Patio.minimo(e,c.unidade,c.arm).is_empty()
 
 static func frota_ok(e,c)->bool:
 	if c.veiculo<0 or c.veiculo>=e.frota.carros.size():return false
 	var v=e.frota.carros[c.veiculo]
-	return v.unidade==c.unidade and v.placa==c.placa and v.estado>=20 and not v.roubado and Patio.presente(e,c,"motorista",4)
+	return v.unidade==c.unidade and v.placa==c.placa and v.estado>=20 and not v.roubado and Patio.presente(e,c,"motorista",V.condutor(v.tipo))
 
 static func pendencia(e,c)->String:
 	if c.externo or c.arm or c.id not in e.cia.ativos or c.estado!="Ativo":return "Veículo próprio ainda não designado"
@@ -461,6 +505,7 @@ static func pendencia(e,c)->String:
 	if not c.via or not c.volta or c.via.back()[1]!=c.alvo_via or c.via[0][0]!=e.mapa.cd[c.unidade].no or c.volta[0][0]!=c.via.back()[1] or c.volta.back()[1]!=c.via[0][0]:return "Rota inválida"
 	var m=e.frota.MODELOS[Patio.tipo(e,c)]
 	if c.litros+0.00001<(e.mapa.distancia(c.via)+e.mapa.distancia(c.volta))/m[6]:return "Combustível reservado insuficiente"
+	if c.has("manifestos") and not c.coleta and c.manifestos.get(c.etapa,[])!=c.carga.map(func(p):return p.id):return "Manifesto divergente"
 	if c.coleta:return "" if c.carga.is_empty() and c.preparado and c.ids.size()==c.q and c.entregue<c.q else "Coleta inválida"
 	if not c.carga or c.carga.size()!=tamanho(c) or c.carregada!=c.etapa:return "Espere concluir a carga"
 	var kg:=0.0
@@ -530,6 +575,9 @@ static func recepcao(e,c,u,dt):
 		"Conferência":
 			if not posto(e,c) or c.carga or not c.pendentes:return
 			if c.conferente>=0 and not Patio.presente(e,c,"conferente",1):c.conferente=-1
+			if c.conferente<0:c.conferente=T.escolher(e,c.unidade,1)
+			if c.conferente<0 and T.apto(e.pat.equipe[c.aux],1):c.conferente=c.aux
+			if c.conferente<0:c.bloqueio="Conferente indisponível";c.t=0;return
 			if c.t<(1.15 if c.conferente>=0 else 1.65)/c.ritmo:return
 			if c.externo and (not r.chegou or c.pendentes.size()!=r.ids.size()):return
 			if u.volume.size()+c.pendentes.size()>e.cia.capacidade(u):c.bloqueio="Estoque sem espaço disponível";return
@@ -540,10 +588,16 @@ static func recepcao(e,c,u,dt):
 				c.entrada+=1
 				c.conferidos[id]=e.tempo
 				e.produtos.mover(id,"Triagem",e.tempo)
+			T.conta(e,c.conferente)
 			c.conferente=-1
 			fase(c,"Triagem")
 		"Triagem":
+			if c.get("estoquista",-1)<0:c.estoquista=T.escolher(e,c.unidade,12)
+			if c.estoquista<0 and T.apto(e.pat.equipe[c.aux],12):c.estoquista=c.aux
+			if c.estoquista<0 or not Patio.presente(e,c,"estoquista",12):c.estoquista=-1;c.t=0;c.bloqueio="Aguarde um estoquista";return
 			if not posto(e,c) or c.t<1.5/c.ritmo:return
+			T.conta(e,c.estoquista)
+			c.estoquista=-1
 			for id in c.pendentes:
 				e.produtos.mover(id,"Armazenada",e.tempo)
 				if c.coleta:

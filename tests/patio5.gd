@@ -2,13 +2,15 @@ extends SceneTree
 const M=preload("res://src/manobra.gd")
 func contorno(p,t:int)->PackedVector2Array:
 	var a=p.traseira
-	var b=a+p.frente*(26.0 if t==0 else M.escala(t)*78)
-	var lado=p.frente.orthogonal()*(5.0 if t==0 else M.escala(t)*12)
+	var f=M.V.FORMA[t]
+	var b=a+p.frente*(26.0 if t==0 else (f[1]+f[3]))
+	var lado=p.frente.orthogonal()*(5.0 if t==0 else M.V.FORMA[t][0]*0.5)
 	return PackedVector2Array([a+lado,b+lado,b-lado,a-lado])
 func _initialize():
 	var conflitos:=0
 	var amostras:=0
-	for t in 7:
+	for t in 13:
+		var antes_t=conflitos
 		for x in [29,73,117,161,205]:
 			for fase in ["Aproximação","Fechando"]:
 				var tempo:float=M.VOLTA if fase=="Aproximação" else M.PARTIDA+M.PORTA
@@ -30,5 +32,6 @@ func _initialize():
 						if Geometry2D.intersect_polygons(area,outra).size():
 							if conflitos<3:printerr("Conflito com doca vizinha ",area," ",outra)
 							conflitos+=1
+		if conflitos>antes_t:print("veículo ",t," ",conflitos-antes_t)
 	print("Pátio ",amostras," amostras | falhas ",conflitos)
 	quit(int(conflitos>0))

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Via local em coordenadas de piso. A avenida tem sentido +X na faixa externa.
+const V=preload("res://src/veiculos53.gd")
 const DOCA:=Vector2(53,142)
 const RAIO:=80.0
 const INICIO:=180.0
@@ -14,16 +15,18 @@ const PORTA:=0.9
 const APROXIMACAO:=1.25
 
 static func escala(tipo:int)->float:
-	return [0.31,0.66,0.8][tipo] if tipo<3 else 1.0
+	return V.FORMA[tipo][6]
 
 static func amostra(tipo:int,distancia:float)->Dictionary:
 	var eixo:=17.0*escala(tipo)
-	var d:=distancia-(INICIO-DOCA.y-eixo)
-	var rad:=clampf(d/RAIO,0,PI*0.5)
+	var raio:float=V.RAIO[tipo]
+	var inicio:=260.0-raio
+	var d:=distancia-(inicio-DOCA.y-eixo)
+	var rad:=clampf(d/raio,0,PI*0.5)
 	var frente:=Vector2(sin(rad),cos(rad))
-	var p:=CENTRO+Vector2(-frente.y,frente.x)*RAIO
+	var p:=Vector2(DOCA.x+raio,inicio)+Vector2(-frente.y,frente.x)*raio
 	if d<0:p.y+=d
-	if d>ARCO:p.x+=d-ARCO
+	if d>raio*PI/2:p.x+=d-raio*PI/2
 	return {"traseira":p-frente*eixo,"frente":frente,"angulo":rad,"distancia":distancia}
 
 static func calcular(tipo:int,estado:String,segundos:float)->Dictionary:
@@ -32,7 +35,7 @@ static func calcular(tipo:int,estado:String,segundos:float)->Dictionary:
 		"Fechando":t=clampf((segundos-PORTA)/PARTIDA,0,1)
 		"Estacionando de volta":
 			# Vem pela faixa da avenida. Para à frente da entrada e engata a ré.
-			var ponta:=INICIO-DOCA.y-17.0*escala(tipo)+ARCO
+			var ponta:float=260.0-V.RAIO[tipo]-DOCA.y-17.0*escala(tipo)+V.RAIO[tipo]*PI/2
 			if segundos<CHEGADA:
 				var p:=amostra(tipo,ponta)
 				var resto:=1.0-segundos/CHEGADA

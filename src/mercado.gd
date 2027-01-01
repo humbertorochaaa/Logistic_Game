@@ -1,4 +1,6 @@
 extends RefCounted
+const Pal=preload("res://src/paletes53.gd")
+const V=preload("res://src/veiculos53.gd")
 const Patio=preload("res://src/patio.gd")
 ## Constrói propostas. As exigências são reavaliadas na unidade selecionada.
 static func rodada(s,e):
@@ -122,6 +124,8 @@ static func analisar(s,e,c)->Dictionary:
 	if i>=0:
 		var u=e.pat.unidades[i]
 		faltas.append_array(Patio.minimo(e,i,arm))
+		var erro:=Patio.Turno.fiscal(e,i)
+		if erro:faltas.append(erro)
 		if not coleta and Patio.entrada(e,i,c).is_empty():faltas.append("Baia de recebimento compatível")
 		var fazendo:=Patio.servicos(s,i)
 		if u.reserva!="":faltas.append("Recebimento de transferência reservado")
@@ -138,29 +142,38 @@ static func analisar(s,e,c)->Dictionary:
 			if not u.equip[3] or not s.pessoal(e,i,3):faltas.append("Empilhadeira e operador")
 			if not u.equip[7]:faltas.append("Sistema fiscal")
 		if not arm:
-			if Patio.empregado(e,i,4,"motorista")<0:faltas.append("Motorista livre na unidade")
+			if Patio.empregado(e,i,4,"motorista")<0 and Patio.empregado(e,i,11,"motorista")<0:faltas.append("Motorista livre na unidade")
 			var vagas:=Patio.locais(e,i)
 			for j in e.frota.carros.size():
 				var v=e.frota.carros[j]
 				if u.get("preferencia",-1) not in [-1,j] or fazendo.any(func(a):return a.veiculo==j):continue
 				if not Patio.tem(e,i,v.tipo,"Expedição") or (coleta and not Patio.tem(e,i,v.tipo,"Recebimento")):continue
-				if v.unidade!=i or v.roubado or v.tipo<minimo or v.estado<20:continue
+				if v.unidade!=i or v.roubado or V.CATEGORIA[v.tipo]<minimo or v.estado<20:continue
 				if outro>=0 and not Patio.tem(e,outro,v.tipo,"Recebimento"):continue
-				if outro>=0 and e.mapa.cd[outro].acesso=="VUC" and v.tipo>3:continue
-				if v.tipo==6 and (not s.pesado(e,i) or (outro>=0 and not s.pesado(e,outro))):continue
-				if v.tipo>=5 and no>=0 and no!=g.no and (e.mapa.caminho(g.no,no,true).is_empty() or e.mapa.caminho(no,g.no,true).is_empty()):continue
+				if outro>=0 and e.mapa.cd[outro].acesso=="VUC" and V.CATEGORIA[v.tipo]>3:continue
+				if Patio.empregado(e,i,V.condutor(v.tipo),"motorista")<0:continue
+				if V.CATEGORIA[v.tipo]==6 and (not s.pesado(e,i) or (outro>=0 and not s.pesado(e,outro))):continue
+				if V.CATEGORIA[v.tipo]>=5 and no>=0 and no!=g.no and (e.mapa.caminho(g.no,no,true).is_empty() or e.mapa.caminho(no,g.no,true).is_empty()):continue
 				var m=e.frota.MODELOS[v.tipo]
 				var cap:=Patio.cabe(m,c)
+				if V.paletizar(v.tipo,c):cap=mini(cap,Pal.capacidade(c,m,v.tipo))
+				if c.kg>24 and not V.paletizar(v.tipo,c) and not u.equip[3]:continue
 				if cap>limite:limite=cap;veiculo=j;modelo=m
 			if veiculo<0:faltas.append("Verifique veículo, peso, dimensões e baia livre • mínimo "+e.frota.MODELOS[minimo][0])
 			if no>=0:
 				if no==g.no:no=e.mapa.arestas[no][0][0]
-				via=e.mapa.caminho(g.no,no,veiculo>=0 and e.frota.carros[veiculo].tipo>=5)
-				volta=e.mapa.caminho(no,g.no,veiculo>=0 and e.frota.carros[veiculo].tipo>=5)
+				via=e.mapa.caminho(g.no,no,veiculo>=0 and V.CATEGORIA[e.frota.carros[veiculo].tipo]>=5)
+				volta=e.mapa.caminho(no,g.no,veiculo>=0 and V.CATEGORIA[e.frota.carros[veiculo].tipo]>=5)
 				if via.is_empty() or volta.is_empty():faltas.append("Sem trajeto compatível")
+	var tipo:int=e.frota.carros[veiculo].tipo if veiculo>=0 else 0
+	var agrupar:bool=veiculo>=0 and V.paletizar(tipo,c)
+	if agrupar:
+		var falta:=Pal.disponivel(e,i,tipo)
+		if falta:faltas.append(falta)
 	var viagens:=0 if arm else ceili(c.q/float(maxi(1,limite)))
 	if c.modo==9:viagens=maxi(3,viagens)
 	var km:float=viagens*(e.mapa.distancia(via)+e.mapa.distancia(volta))
+	if veiculo>=0 and km>V.autonomia(modelo,tipo):faltas.append("Autonomia insuficiente para o circuito")
 	var combustivel:=ceili(km*s.cfg.economia.diesel/modelo[6])
 	var manuseio:float=Patio.DURACAO[e.frota.carros[veiculo].tipo] if veiculo>=0 else 1.65
 	var tempo:=roundi(19+c.q*(manuseio+0.66)+viagens*14+km*3.8)
@@ -184,5 +197,5 @@ static func analisar(s,e,c)->Dictionary:
 		var tmp:=origem
 		origem=cl.nome
 		destino=tmp
-	return {"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":c.valor-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
+	return {"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Dispensado" if arm else modelo[0],"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":c.valor-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
 

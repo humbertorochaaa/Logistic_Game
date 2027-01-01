@@ -2,9 +2,9 @@ extends RefCounted
 const ITENS = ["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Sistema fiscal","Ampliação"]
 const CUSTOS = [5300,950,1700,3700,2200,600,1200,1500,4500]
 const ESPACO = [28,6,10,8,12,1,1,0,20]
-const CARGOS = ["Auxiliar","Conferente","Separador","Operador de empilhadeira","Motorista","Supervisor","Gerente","Administrativo","Contador","Manutenção"]
-const SALARIOS = [1750,2080,1900,2450,2740,3150,3900,2050,3200,2460]
-const NOMES = ["Lia","Márcia","Téo","Davi","Caio","Joana","Nina","Bia","Zeca","Luz"]
+const CARGOS = ["Auxiliar","Conferente","Separador","Operador de empilhadeira","Motorista","Supervisor","Gerente","Administrativo","Assistente fiscal","Manutenção","Operador de paleteira","Motociclista","Estoquista"]
+const SALARIOS = [1750,2080,1900,2450,2740,3150,3900,2050,3200,2460,2180,2160,1920]
+const NOMES = ["Lia","Márcia","Téo","Davi","Caio","Joana","Nina","Bia","Zeca","Luz","Raul","Sofia","Gil"]
 const SERVICOS = ["Comércio eletrônico","Correspondência","Pequenas encomendas","Varejo","Carga comercial","Carga industrial","Contrato empresarial","Armazenagem","Transferência"]
 const CLIENTES = ["Vela Boreal","Papel do Estuário","Girassol Azul","Bazar Coralim","Atlante Sul","Aço da Lua","Ribeira Sete","Baía Norte","Cais do Sol"]
 const VALOR = [34,22,29,37,45,59,46,31,38]
@@ -25,7 +25,7 @@ func nova(propria:bool,dia:int)->Dictionary:
 	return {"planta":[],"propria":propria,"inicio":dia,"equip":[0,0,0,0,0,0,0,0,0],"ocupado":0,"volume":[],"producao":0.0,"valor":0,"estado":100,"receita":0}
 
 func contratar(k:int):
-	equipe.append({"nome":NOMES[k]+(" "+str(equipe.size()) if tem(k) else ""),"cargo":k,"salario":SALARIOS[k],"jornada":8,"xp":0.0,"nivel":1,"fadiga":0.0,"satisfacao":88.0,"afastado":0,"vivo":true,"curso":0})
+	equipe.append({"prioridade":1,"habilitado":true,"tarefas":0,"qualificacoes":([0,1,2,12] if k==0 else ([4,11] if k==4 else [k])),"nome":NOMES[k]+(" "+str(equipe.size()) if tem(k) else ""),"cargo":k,"salario":SALARIOS[k],"jornada":8,"xp":0.0,"nivel":1,"fadiga":0.0,"satisfacao":88.0,"afastado":0,"vivo":true,"curso":0})
 
 func tem(k:int)->bool:
 	for e in equipe:

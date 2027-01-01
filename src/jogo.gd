@@ -176,6 +176,7 @@ func _input(e: InputEvent) -> void:
 				if alvo=="" and hud.menu=="Loja" and e.button_index==MOUSE_BUTTON_LEFT:
 					mapa.clique_piso(e.position)
 					hud.queue_redraw()
+				elif alvo=="" and hud.menu=="" and e.button_index==MOUSE_BUTTON_LEFT and op.cia.perfil and hud.inspecionar53(e.position):return
 				elif alvo in ["","mapa_drag"] and hud.menu!="Fundação":
 					arrastando = true
 				elif e.button_index==MOUSE_BUTTON_LEFT:
@@ -210,7 +211,7 @@ func _input(e: InputEvent) -> void:
 
 # O modo de inspeção é acionado exclusivamente pela linha de comando.
 func verificar() -> void:
-	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.2")
+	var pasta := OS.get_executable_path().get_base_dir() if not OS.has_feature("editor") else ProjectSettings.globalize_path("res://build/0.5.3")
 	await get_tree().process_frame
 	for cena in ["Terminal","Detalhes","Gestao","Mapa","Retorno","Mensal","Curva","Avenida","Vazia","Loja","Filial","Nautica","Centro","Fundacao","Rede","Primeiro","Equipar","Contratos","Carga","Percurso","Resultado","Progressao"]:
 		match cena:
@@ -271,13 +272,15 @@ func verificar() -> void:
 				for k in [10,16,17,0]:op.instalar(0,k)
 				op.instalar(0,2,Vector2i(3,3))
 				op.instalar(0,9,Vector2i(0,2))
+				for k in [5,7]:op.instalar(0,k)
 				hud.acao("peca1")
 				mapa.cursor=Vector2i(5,0)
 			"Contratos":
 				hud.acao("sec3")
 				hud.acao("admitir4_0")
 				hud.acao("admitir4_4")
-				hud.acao("avista3")
+				hud.acao("admitir4_8")
+				hud.acao("avista1")
 				hud.acao("sec5")
 				hud.alvo4="CT-00011"
 			"Carga":
