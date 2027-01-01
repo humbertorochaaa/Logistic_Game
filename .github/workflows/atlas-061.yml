@@ -1,0 +1,28 @@
+name: Atlas da Baixada
+on:
+  push:
+    branches: [teste]
+    paths: [tools/fontes61.py, tools/atlas61.py, .github/workflows/atlas-061.yml]
+permissions:
+  contents: read
+concurrency: atlas-061
+jobs:
+  dados:
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v5
+        with:
+          path: build/fontes61
+          key: rmbs-20270101-1
+      - name: Preparar bibliotecas de geoprocessamento
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y osmium-tool
+          python3 -m pip install shapely scipy pyproj pyshp==2.3.1 pillow requests osmium beautifulsoup4
+      - name: Conferir fontes regionais
+        run: python3 -u tools/fontes61.py
