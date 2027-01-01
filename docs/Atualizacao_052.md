@@ -87,6 +87,8 @@ Uma partida gerada pela 0.5.1 durante o carregamento de duas caixas foi retomada
 
 A [execução gráfica](https://github.com/humbertorochaaa/Logistic_Game/actions/runs/53073169153) gerou 17 capturas em Linux com Xvfb, incluindo as duas HUDs nas cinco resoluções. Foram revisados o enquadramento, os botões, o cadastro e o texto da operação mostrada. O teste de interação também conferiu os centros clicáveis. Falta testar escala de exibição do Windows e combinações extremas de texto em todos os menus.
 
+O [teste dos downloads no Windows x64](https://github.com/humbertorochaaa/Logistic_Game/actions/runs/53073837958/job/164347640584) baixou o portátil e o instalador da prévia, conferiu os dois SHA-256 e executou ambos em modo sem janela. O jogo chegou ao resultado de 45 XP. O instalador extraiu 15 arquivos duas vezes e confirmou o mesmo SHA-256 do portátil. A criação do atalho e a instalação interativa em um PC pessoal ainda precisam de validação. [Registros das rotinas locais](registros/052/validacao.txt).
+
 ## Arquivos e responsabilidades
 
 | Área | Arquivos |
