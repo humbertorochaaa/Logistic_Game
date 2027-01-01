@@ -205,8 +205,8 @@ for k,v in tiles.items():save("t"+k,v)
 save("troncos",main)
 save("ruas",sorted([[k[0],*p] for k,p in names.items()]))
 meta.update(setores=sorted(tiles),classes=dict(count),nomes=len(set(k[0] for k in names)),nos=len(coords),arcos=len(edges))
-def graph(heavy):
-    data=[(a,b,t[0]) for (a,b),t in edges.items() if not heavy or not t[3]]
+def graph(heavy,land=False):
+    data=[(a,b,t[0]) for (a,b),t in edges.items() if (not heavy or not t[3]) and not (land and t[6])]
     i,j,v=zip(*data)
     return csr_matrix((v,(i,j)),shape=(len(coords),len(coords)))
 
@@ -220,7 +220,18 @@ def snap(mat,points):
     idx=np.flatnonzero(component==np.bincount(component).argmax())
     distances,indices=cKDTree(loc[idx]).query(points)
     return idx[indices].tolist(),np.round(distances).astype(int).tolist()
-ports,delta=snap(graph(True),[xy(*c) for c in terminals])
+land=graph(True)
+ports,delta=snap(land,[xy(*c) for c in terminals])
+# Se a pista da rampa for de mão única, procurar o acesso rodoviário alcançável da margem correta.
+for i,idx in enumerate([7,8],2):
+    origin=xy(*read("regiao")["vias"][idx][1][-1])
+    base=snap(land,[origin])[0][0]
+    distances=csgraph.dijkstra(land,indices=base)+csgraph.dijkstra(land.transpose().tocsr(),indices=base)
+    gap=np.linalg.norm(loc-np.array(xy(*terminals[i])),axis=1)
+    ok=(gap<1600)&(distances<7500 if i==2 else distances<3500)
+    assert ok.any(),(i,distances[gap<1600].min())
+    ports[i]=int(np.argmin(np.where(ok,gap,np.inf)))
+    delta[i]=int(gap[ports[i]])
 print("Rampas",[(gps(*coords[i]),d) for i,d in zip(ports,delta)])
 assert max(delta)<1600 and len(set(ports))==4
 meta["rampas"]=[coords[i] for i in ports]
@@ -277,14 +288,15 @@ for profile in ("terra","janela","leve"):
     if profile=="leve":
         assert uses[1]
         # Alternativa voluntária ligando os dois galpões via SP-061. As outras rotas continuam otimizadas.
+        dry=graph(False,True)
         gj,bt=[anchors.index(xy(*read("regiao")["vias"][i][1][-1])) for i in (7,8)]
         for i,j,u,v in [(gj,bt,ports[2],ports[3]),(bt,gj,ports[3],ports[2])]:
             a,b=stops[i],stops[j]
-            _,p1=csgraph.dijkstra(mat,indices=a,return_predecessors=True)
-            _,p2=csgraph.dijkstra(mat,indices=v,return_predecessors=True)
+            _,p1=csgraph.dijkstra(dry,indices=a,return_predecessors=True)
+            _,p2=csgraph.dijkstra(dry,indices=v,return_predecessors=True)
             trip=path(a,u,p1,anchors[i],coords[u])+[[edges[u,v][4],8,0,edges[u,v][6],[coords[u],coords[v]]]]+path(v,b,p2,coords[v],anchors[j])
             assert sum(bool(p[3]) for p in trip)==1
-            print("Alternativa de Bertioga",i,j,len(trip))
+            print("Alternativa de Bertioga",i,j,len(trip),round(sum(LineString(t[-1]).length for t in trip)))
             save("balsa"+str(i)+"_"+str(j),trip)
         meta["alternativa"]=[gj,bt]
     if profile=="janela":assert uses[1] and not uses[2]
