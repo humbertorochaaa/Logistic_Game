@@ -1,0 +1,88 @@
+name: Publicar prévia Windows 0.5.1
+on:
+  push:
+    branches: [teste]
+    paths: [.github/workflows/previa-051.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Conferir os binários e publicar como pré-lançamento
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.5.1-teste.1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Esta prévia já foi publicada."
+            exit 0
+          fi
+
+          # Os volumes temporários foram preparados pela exportação de teste.
+          # Mantenha o histórico do código livre de binários de distribuição.
+          baixar() {
+            local ref
+            while read -r ref; do
+              gh api "repos/$GH_REPO/git/blobs/$ref" --jq .content | base64 --decode
+            done
+          }
+          baixar > portatil.zip <<'PORTATIL'
+          e529721a4a2856aefd5a701f0ab11e6d4836d17c
+          0fddac9f96928dbe002067016fce00486b37b7d8
+          2da7261092996fdcd8be3c5e4cd901cc0da3da17
+          dbfcae82d3db7096c9eac07604f24fd34e39585d
+          4b7b18caab675f6c5bb1cf4da2bacc6e27574a77
+          cd92e6f8d21712ce3341e3a3ec03af438fc1e845
+          100b28a07cd2937855c5919ed2ea5486ae387afc
+          4982d08b09a6ee01152e56d4d959e3ec9a08c2e0
+          a301015acf50758c517e64fc3c0ab1fb75eb33e2
+          c9b29857f75420246e1b55ae9f8da789a513a55c
+          7427aea12929558f043d218cb54110a6b8b1c750
+          b29cc274677ad639bd14fdc18a562e9e2df98f4c
+          5418cf52ec9ddba36cb0e1bc5e09bd4d0818951b
+          PORTATIL
+          baixar > instalador.zip <<'SETUP'
+          668eab85d7fadc0a97cf8f65a0fcfcb9ccb7770f
+          a2da6db08c400aae9b73102c3713d5d7fc4d8eda
+          7745b89001d87972d0e8d5144259a1477311d51f
+          d8246573b9da0c3e5389c63426886d02dcf1ea4e
+          47912aa082acdcb9c197451f88e1b4fe7fcd7a52
+          5647d94a999c497928ae626ca3e64020a5b5f92d
+          9d136b59f0b41d95b9927c24bdf9af6aaff03470
+          f7b22bac53efc138989d8a5e816afd2e5850e47d
+          9b14e7ac9beb1230284098be3a70a356ed50da59
+          0df5088637901b0cee7adb629648fa7bb29860bc
+          231fa7352e384f6c4f052c7691414e0bba7641b5
+          eaa02c4fbe3b1f69cd81e4695bf6a01b37b1f3e1
+          772fb643bd9cedce77f0096378084d5628a27d9b
+          7b76d82c3966133582d9c7f462feb4d1a573e826
+          df2edd944e7a3b1ecb74ab80a597aa268850f456
+          770186a465a44712c935d920831057301f2eda74
+          757c93f2dd2c12e9ba0039a9ee50955bd50463b8
+          af05b9c1d94c29ce181f2d7891b292000738cd00
+          9e3ea69814d8ae7c3e24728fc2890d07e25c5363
+          1c20aa5eeb3eb3746213b859e42485755573524f
+          be5b6bfd88b8967483e99c83c150ff04010ad79e
+          b9a96bfb645f60341ed03adf4975fe9cfa091033
+          4460876beb322b825034cc8da9510626d2d2a5d4
+          6bc974d5966d3f990ce86bca7570b4c8c3e08169
+          c0cfda520c5fb34d446dbbabf176c658fb73ef88
+          a677f3e29d0998e221e39323de02a449af128d02
+          SETUP
+          unzip -p portatil.zip LogisticsEmpire_0.5.1.exe > LogisticsEmpire_0.5.1.exe
+          unzip -p instalador.zip LogisticsEmpire_Setup_0.5.1.exe > LogisticsEmpire_Setup_0.5.1.exe
+          gh api "repos/$GH_REPO/contents/docs/SHA256SUMS-0.5.1.txt?ref=$GITHUB_SHA" --jq .content | base64 --decode > SHA256SUMS-0.5.1.txt
+          sha256sum -c SHA256SUMS-0.5.1.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'Logistics Empire 0.5.1 | Teste para Windows x64' \
+            --notes 'Windows 10 e 11 de 64 bits. Escolha somente um dos dois executáveis. O arquivo com Setup instala o jogo e a documentação. O portátil abre sem instalação. Confira CARREIRA 0.5.1 no menu. Binários sem assinatura digital. Validação gráfica nativa no Windows pendente.' \
+            LogisticsEmpire_0.5.1.exe LogisticsEmpire_Setup_0.5.1.exe SHA256SUMS-0.5.1.txt
+          gh release view "$tag" --json url,assets,isPrerelease
