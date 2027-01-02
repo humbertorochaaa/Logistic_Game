@@ -1,5 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Exe,[Parameter(Mandatory=$true)][string]$Log)
 $ErrorActionPreference="Stop"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [Console]::OutputEncoding
 $p=Start-Process -FilePath $Exe -ArgumentList "--headless --log-file `"$Log`" -- --verificar" -WindowStyle Hidden -PassThru
 if (!$p.WaitForExit(100000)) { $p.Kill(); throw "Timeout do executável" }
 Get-Content -LiteralPath $Log
