@@ -18,8 +18,8 @@ func seguir():
 	var e=j.op
 	var s=e.cia
 	assert(e.mapa.cd[e.unidade].id=="BS-22")
-	# Reproduz o cenário da partida com quatro itens, sem estação e já com auxiliar.
-	for a in [[0,1,5,0],[11,0,0,2],[10,2,0,0],[16,5,5,0]]:
+	# Reproduz o cenário da partida com quatro itens, sem paleteira e já com auxiliar.
+	for a in [[0,1,5,0],[22,0,0,0],[17,2,0,0],[16,5,3,0]]:
 		assert(e.instalar(e.unidade,a[0],Vector2i(a[1],a[2]),a[3]))
 	s.contratar(e,e.unidade,0)
 	for dia in 7:h.acao("adiantar62")
@@ -34,7 +34,7 @@ func seguir():
 	assert(h.menu=="Guia")
 	tecla(j,KEY_C)
 	await foto(j,"14-pendencias")
-	assert(h.ids4.is_empty() and Guia.passo(h)[3]=="montar5")
+	assert(h.ids4.is_empty() and Guia.passo(h)[3]=="montar12")
 	botao(j,"bloqueados")
 	await atualizar(j)
 	var recorrente=s.ofertas.values().filter(func(o):return o.modo==9 and o.estado=="Oferta")
@@ -47,14 +47,14 @@ func seguir():
 	botao(j,"buscar62")
 	await atualizar(j)
 	assert(h.so_armazenagem and h.filtro==3 and Mercado.diaria(s.ofertas[h.alvo4]))
-	assert(h.motivos62.size()==1 and "Computador" in h.motivos62[0])
+	assert(h.motivos62.size()==1 and "Paleteira" in h.motivos62[0])
 	botao(j,"passo62")
 	await foto(j,"16-instalacao")
-	assert(h.menu=="Loja" and j.mapa.escolha==5 and j.mapa.sugestao52.x>=0)
+	assert(h.menu=="Loja" and j.mapa.escolha==12 and j.mapa.sugestao52.x>=0)
 	var saldo=e.saldo
 	botao(j,"passo62")
 	await atualizar(j)
-	assert(e.saldo==saldo-600 and e.pat.unidades[e.unidade].equip[5]==1)
+	assert(e.saldo==saldo-s.cfg.itens[12][1] and e.pat.unidades[e.unidade].equip[12]==1)
 	botao(j,"passo62")
 	await foto(j,"17-so-armazenagem")
 	assert(h.menu=="Contratos" and h.so_armazenagem and h.filtro==0)

@@ -2,16 +2,16 @@ extends RefCounted
 ## Orientação derivada do estado da unidade. Reabrir o guia não reinicia a carreira.
 const M=preload("res://src/mercado.gd")
 const P=preload("res://src/planta.gd")
-const ITENS=[0,11,10,16,5]
-const NOMES=["Doca","Prateleira","Bancada","Triagem","Computador","Auxiliar"]
-const POSICOES=[Vector2i(3,5),Vector2i(0,0),Vector2i(0,1),Vector2i(1,2),Vector2i(5,1)]
+const ITENS=[0,16,22,17,12]
+const NOMES=["Doca","Recebimento","Área no chão","Expedição","Paleteira manual","Auxiliar"]
+const POSICOES=[Vector2i(3,5),Vector2i(1,2),Vector2i(0,0),Vector2i(5,3),Vector2i(6,2)]
 
 static func requisitos(e)->Array:
 	var i:int=e.unidade
 	if i<0:return []
 	var u=e.pat.unidades[i]
 	var eq=u.equip
-	return [eq[0]>0,eq[11]+eq[1]>0,eq[10]>0,eq[16]>0,eq[5]>0,e.cia.pessoal(e,i,0)>0]
+	return [eq[0]>0,eq[16]>0,eq[22]+eq[1]>0,eq[17]>0,eq[12]>0 or not e.cia.Dep.maquinas(e,i).is_empty(),e.cia.pessoal(e,i,0)>0]
 
 static func sugerir(h):
 	var m=h.mapa
@@ -81,8 +81,8 @@ static func passo(h)->Array:
 	if not req[5] and h.menu=="Equipe":return [7,"Clique em Contratar na linha Auxiliar","",""]
 	if not req[5]:return [7,"Contrate um auxiliar de logística","Abrir equipe","sec3"]
 	if e.caixa.dividas.any(func(v):return v.fiscal):return [8,"Regularize os tributos pendentes","Ver financeiro","caixa5"]
-	if not M.Patio.tem(e,i,1,"Recebimento") or not M.Patio.acesso(u,-1,Vector2i.ZERO,-1):return [8,"Confira uso e acesso à doca","Ver docas","docas5"]
-	if M.Patio.Turno.fiscal(e,i):return [8,"Confira o computador e o modo manual","Ver automação","painel60"]
+	if not M.Patio.tem(e,i,3,"Recebimento") or not M.Patio.tem(e,i,3,"Expedição") or not M.Patio.acesso(u,-1,Vector2i.ZERO,-1):return [8,"Confira uso e acesso à doca","Ver docas","docas5"]
+	if M.Patio.Turno.fiscal(e,i,true):return [8,"Confira o computador e o modo manual","Ver automação","painel60"]
 	if h.menu=="Contratos" and h.filtro==0 and h.alvo4 in s.ofertas and M.diaria(s.ofertas[h.alvo4]) and h.alvo4 in h.ids4:
 		return [8,"Confira a margem e clique em Aceitar","",""]
 	return [8,"O cliente entrega e retira a carga","Só armazenagem","buscar62"]

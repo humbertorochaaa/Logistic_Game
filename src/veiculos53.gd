@@ -1,7 +1,7 @@
 extends RefCounted
 ## Índices 0 a 6 são estáveis desde a primeira carreira.
 # PBR 1,00 × 1,20 m. Orientação longitudinal nos baús estreitos.
-const PALETES=[0,0,2,2,4,6,12,0,8,14,0,24,18]
+const PALETES=[0,1,2,2,4,6,12,1,8,14,0,24,18]
 const PROPRIEDADES=["Próprio","Alugado","Externo","Terceirizado","Urbano"]
 static func identificado(v:Dictionary)->bool:
 	var dono:String=v.get("propriedade","Próprio")
@@ -38,7 +38,7 @@ static func acesso(e,i:int,t:int)->bool:
 	if e.mapa.cd[i].acesso=="VUC" and CATEGORIA[t]>3:return false
 	return CATEGORIA[t]<6 or e.cia.pesado(e,i)
 static func paletizar(t:int,c)->bool:
-	return PALETES[t]>0 and c.modo not in [1,3,5] and (c.q>=6 or c.kg>24 or c.nivel>=3)
+	return t not in [1,7] and PALETES[t]>0 and c.modo not in [1,3,5] and (c.q>=6 or c.kg>24 or c.nivel>=3)
 static func condutor(t:int)->int:return 11 if t==0 else 4
 static func autonomia(m,t:int)->float:return TANQUE[t]*m[6]
 static func acoplar(e,j:int,t:int):

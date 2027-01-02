@@ -88,7 +88,7 @@ static func despachar(s,e):
 			var atendendo=servicos(s,i).filter(func(o):return o.baia>=0)
 			var vagas=locais(e,i).filter(func(d):
 				if not permite(d,t,uso(c)) or d.estado!="Disponível":return false
-				if c.get("agrupar",false) and not c.externo and not e.cia.Ordem.Pal.caminho(u,e.cia.Ordem.Pal.zona(u,17),d.cel):return false
+				if not c.has("fisico") and c.get("agrupar",false) and not c.externo and not e.cia.Ordem.Pal.caminho(u,e.cia.Ordem.Pal.zona(u,17),d.cel):return false
 				for outro in atendendo:
 					if t in [9,11,12] or tipo(e,outro) in [9,11,12]:return false
 					var folga:=maxi(18,ceili((V.FORMA[t][0]+V.FORMA[tipo(e,outro)][0])*0.5)+10)
@@ -105,7 +105,7 @@ static func despachar(s,e):
 				if not volta and not c.externo and not c.coleta and (c.entregue>=c.ids.size() or c.ids[c.entregue] not in u.volume):continue
 				c.aux=ajudante
 				c.operador=-1
-				if not c.get("agrupar",false) and (t==6 or (t==5 and not u.equip[12]) or c.modo in [7,8,10]) and u.equip[3] and servicos(s,i).filter(func(v):return v.get("operador",-1)>=0).size()<u.equip[3]:
+				if not c.has("fisico") and not c.get("agrupar",false) and (t==6 or (t==5 and not u.equip[12]) or c.modo in [7,8,10]) and u.equip[3] and servicos(s,i).filter(func(v):return v.get("operador",-1)>=0).size()<u.equip[3]:
 					c.operador=empregado(e,i,3,"operador")
 				if c.modo in [7,8,10] and not c.get("agrupar",false) and c.operador<0:c.aux=-1;c.bloqueio="Aguarde empilhadeira e operador";continue
 			c.baia=vagas[j].x
@@ -166,6 +166,7 @@ static func tipo(e,c)->int:
 	return e.frota.carros[c.veiculo].tipo
 
 static func uso(c)->String:
+	if c.get("fisico",false) and c.get("retirando",false):return "Expedição"
 	return "Recebimento" if c.externo or (c.fase=="Fila de retorno" and c.coleta) else "Expedição"
 
 static func permite(d,t:int,finalidade:String)->bool:
@@ -189,9 +190,13 @@ static func minimo(e,i:int,guarda:=false)->Array:
 	var u=e.pat.unidades[i]
 	var eq=u.equip
 	if not eq[16]:faltas.append("Triagem para recebimento")
-	if not eq[10]:faltas.append("Bancada de conferência")
-	if not eq[1] and not eq[11]:faltas.append("Prateleira ou porta-paletes")
-	if not guarda and not eq[17]:faltas.append("Área de expedição")
+	var novo:bool=e.cia.P62.ativo(e.cia) and not servicos(e.cia,i).any(func(c):return not c.has("fisico"))
+	if not eq[10] and not (novo and guarda):faltas.append("Bancada de conferência")
+	if novo:
+		if not eq[1] and not eq[22]:faltas.append("Área no chão ou porta-paletes")
+		if not e.cia.Dep.maquinas(e,i):faltas.append("Paleteira ou empilhadeira com operador")
+	elif not eq[1] and not eq[11]:faltas.append("Prateleira ou porta-paletes")
+	if (novo or not guarda) and not eq[17]:faltas.append("Área de expedição")
 	if not eq[0] and not eq[15]:faltas.append("Doca ou baia de motos")
 	if not e.cia.pessoal(e,i,0):faltas.append("Auxiliar")
 	if not acesso(u,-1,Vector2i.ZERO,-1):faltas.append("Desobstrua o corredor da doca")
@@ -206,6 +211,14 @@ static func entrada(e,i:int,c)->Dictionary:
 	if origem==no:origem=e.mapa.arestas[no][0][0]
 	var via=e.mapa.viagem(e,origem,no,1,c.get('inflamavel',false) or c.get('explosiva',false))
 	if via.is_empty():return {}
+	if c.has("min62") and (c.estado=="Oferta" or c.has("fisico")):
+		# A remessa do cliente usa VUC com plataforma nivelada, um palete por visita.
+		if not tem(e,i,3,"Recebimento") or (c.modo==1 and not tem(e,i,3,"Expedição")):return {}
+		via=e.mapa.viagem(e,origem,no,3,c.get("inflamavel",false) or c.get("explosiva",false))
+		if not via or c.kg<=0:return {}
+		var n:=mini(16,mini(e.cia.Ordem.Pal.limite(c,e.frota.MODELOS[3]),floori((e.frota.MODELOS[3][2]-20.0)/c.kg)))
+		if n<1:return {}
+		return {"propriedade":"Externo","tipo":3,"cap":n,"via":via,"km":0.0,"ordem":0,"origem":origem,"destino":no,"placa":"","eta":0.0,"recebidos":0}
 	for t in ([0,1,2,3] if c.q==1 else [1,2,3,0]):
 		if not tem(e,i,t,"Recebimento"):continue
 		var cap:=cabe(e.frota.MODELOS[t],c)

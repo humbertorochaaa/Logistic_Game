@@ -4,7 +4,7 @@ const PISO:=Rect2i(0,0,8,6)
 const PASSO:=22
 const ORIGEM:=Vector2(7,7)
 const AUTO:=Vector2i(-1,-1)
-const MEDIDAS:=[Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i(2,2),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE]
+const MEDIDAS:=[Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i(2,2),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i(2,1),Vector2i.ONE,Vector2i(2,1),Vector2i(2,1),Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE,Vector2i.ONE]
 const VAGAS_MACUCO:=[1,9,17,25,33,28,29,36,37,15,23,31,39,46,47]
 
 static func dim(k:int,r:=0)->Vector2i:
@@ -42,6 +42,7 @@ static func cabe(u:Dictionary,i:int,k:int,c:Vector2i,movendo:=-1,r:=0)->bool:
 	for dx in dim(k,r).x:
 		for dy in dim(k,r).y:
 			var cel:=c+Vector2i(dx,dy)
+			if k in [1,22] and u.has("escala62") and cel.y>=4:return false
 			if andar and (cel.x==0 or (andar==1 and u.get("mezanino",false) and cel.y>=3)):return false
 			if (not piso(u,cel,andar) if u.has('ativo') else not aberta(i,cel)) or indice(u,cel,movendo,andar)!=-1:return false
 	return true
@@ -79,8 +80,14 @@ static func corredores(u,k:int,c:Vector2i,j:int,r:int)->bool:
 	if k>=0 and k!=8:itens.append({"c":c,"k":k,"r":r})
 	var bloqueio:={}
 	var portas:=[]
+	var manobra:={}
 	for obj in itens:
 		if obj.k in [0,15]:portas.append(obj)
+		if u.has("escala62") and obj.k in [1,22,3,12,19,20,21,18]:
+			for dx in dim(obj.k,obj.get("r",0)).x:
+				for dy in dim(obj.k,obj.get("r",0)).y:
+					manobra[obj.c+Vector2i(dx,dy)]=true
+			if obj.k in [3,12,19,20,21,18]:bloqueio[obj.c]=true
 		if obj.k in [16,17,18,12,19,20,21,3]:continue
 		var d:=dim(obj.k,obj.get("r",0))
 		for x in d.x:
@@ -104,7 +111,11 @@ static func corredores(u,k:int,c:Vector2i,j:int,r:int)->bool:
 		for x in d.x:
 			for y in d.y:
 				var pt:Vector2i=obj.c+Vector2i(x,y)
-				if obj.k in [0,15]:ok=ok or pt+Vector2i.UP in livres
+				if u.has("escala62") and obj.k in [1,22]:
+					var acesso:Vector2i=pt+frente(obj.get("r",0))
+					if acesso not in livres or acesso in manobra:return false
+					ok=true
+				elif obj.k in [0,15]:ok=ok or pt+Vector2i.UP in livres
 				elif obj.k in [16,17]:ok=ok or pt in livres
 				else:
 					for v in [Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP]:

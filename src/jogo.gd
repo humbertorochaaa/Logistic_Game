@@ -199,8 +199,12 @@ func _input(e: InputEvent) -> void:
 		match e.keycode:
 			KEY_SPACE: hud.acao("pausa")
 			KEY_1,KEY_KP_1: hud.acao("1")
-			KEY_2,KEY_KP_2: hud.acao("2")
-			KEY_4,KEY_KP_4: hud.acao("4")
+			KEY_2,KEY_KP_2: hud.acao("5" if op.cia.P62.ativo(op.cia) else "2")
+			KEY_4,KEY_KP_4: hud.acao("10" if op.cia.P62.ativo(op.cia) else "4")
+			KEY_5,KEY_KP_5:
+				if op.cia.P62.ativo(op.cia):hud.acao("5")
+			KEY_0,KEY_KP_0:
+				if op.cia.P62.ativo(op.cia):hud.acao("10")
 			KEY_C:
 				if hud.carreira():hud.acao("sec5")
 			KEY_G: hud.acao("gestao")
@@ -286,7 +290,7 @@ func verificar() -> void:
 			"Primeiro":hud.acao("catalogo");hud.acao("im4_14");hud.acao("alugar4")
 			"Equipar":
 				hud.acao("loja")
-				for a in [[0,3,5],[11,0,0],[10,0,1],[16,1,2],[5,7,0]]:op.instalar(14,a[0],Vector2i(a[1],a[2]))
+				for a in [[0,3,5],[22,0,0],[12,6,2],[16,1,2],[17,5,3]]:op.instalar(14,a[0],Vector2i(a[1],a[2]))
 			"Contratos":
 				hud.acao("sec3")
 				hud.acao("admitir4_0")

@@ -20,7 +20,7 @@ static func capacidade(c,m,t:int)->int:
 	var total:=mini(n*vagas,floori(float(m[2])/c.kg))
 	# As duas descargas não compartilham palete. Conte a tara de cada grupo.
 	while total>0:
-		var metade:=floori(total/2.0) if c.modo==2 else 0
+		var metade:=floori(total/2.0) if c.modo==2 and not c.has("min62") else 0
 		var usados:=ceili(float(metade)/n)+ceili(float(total-metade)/n)
 		if usados<=vagas and total*c.kg+20*usados<=m[2] and total*c.m3+0.16*usados<=m[3]*m[4]*m[5]:break
 		total-=1
@@ -199,14 +199,15 @@ static func carregar(e,c,p)->bool:
 	var m=e.frota.MODELOS[t]
 	var tr:Dictionary=c.get("transporte",{})
 	if not tr or not tr.saida or tr.passo!=6 or tr.palete!=p.id or tr.tempo<tr.tempos[6] or c.maquina!=tr.serie:return false
-	if c.fase!="Carregando" or not e.cia.Ordem.posto(e,c) or p.viagem!=c.etapa or p.estado!="Expedição" or p.contrato!=c.id or not p.filme:return false
+	var mecanico:bool=c.has("fisico") and tr.get("acao","")=="embarcar" and p.local==tr.serie
+	if c.fase!="Carregando" or not e.cia.Ordem.posto(e,c) or p.viagem!=c.etapa or p.estado!=("Em movimento" if mecanico else "Expedição") or p.contrato!=c.id or not p.filme:return false
 	var peso:=20
 	var volume:=0.16
 	var vistos:={}
 	for id in p.ids:
 		if id in vistos or id not in u.volume or id not in c.conferidos or id not in c.separados or id in c.embarcados:return false
 		var v=e.produtos.itens[id]
-		if v.palete!=p.id or v.contrato!=c.id or v.destino!=p.destino or v.local!="Aguardando expedição":return false
+		if v.palete!=p.id or v.contrato!=c.id or not destino_valido(c,p,v) or v.local!=("Em movimento • "+tr.serie if mecanico else "Aguardando expedição"):return false
 		vistos[id]=true
 		peso+=v.kg
 		volume+=v.m3
@@ -267,7 +268,7 @@ static func validar(e,c,t:int)->String:
 		for id in p.ids:
 			if id in vistos or id not in e.produtos.itens:return "Conferir volumes no palete"
 			var v=e.produtos.itens[id]
-			if v.get("palete","")!=p.id or v.destino!=p.destino:return "Destino ou palete divergente"
+			if v.get("palete","")!=p.id or not destino_valido(c,p,v):return "Destino ou palete divergente"
 			vistos[id]=p.id
 			kg+=v.kg
 			m3+=v.m3
@@ -279,3 +280,8 @@ static func validar(e,c,t:int)->String:
 	var m=e.frota.MODELOS[t]
 	if vistos.size()!=c.carga.size() or peso>m[2] or volume>m[3]*m[4]*m[5]:return "Verifique a carga com a tara dos paletes"
 	return ""
+
+static func destino_valido(c,p,v)->bool:
+	if not c.get("paradas62",[]):return v.destino==p.destino
+	var n:int=c.ids.find(v.id)
+	return n>=0 and v.destino==c.paradas62[c.q-1-n].endereco

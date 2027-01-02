@@ -1,6 +1,13 @@
 # Relatório de validação • 0.6.2
 
-## Ambiente local
+## Teste 3 • Godot 4.8 em Linux
+
+- `tests/armazenagem.gd` cobre reserva no aceite, colisão, corredor, coleta com garfos, impedimento de venda e conversão, recarga durante a movimentação e retirada em nível elevado. Com uma CH e um porta-paletes, sete posições físicas oferecem três posições operacionais no piso. A empilhadeira com operador libera as quatro elevadas. Inclui testes da pausa e das teclas de velocidade.
+- `tests/lotes.gd` exercita 21 volumes divididos em dois paletes nos fluxos de guarda, transferência com retirada local, coleta e frete. A semente fixa na entrega isola os sinistros aleatórios.
+- O ensaio econômico de 35 dias com capital inicial de R$ 10.500 concluiu oito contratos, nível 7, dívida zero. O saldo ao fim do período foi R$ 8.392.
+- As simulações usam salvamentos de teste. O fluxo de prévia valida as capturas e os pacotes Windows antes da publicação.
+
+## Histórico do teste 2
 
 Godot 4.8 stable em Windows, perfil isolado, com malha de reserva. O editor gráfico registrou OpenGL em uma RTX 3070. A base binária completa do atlas está na branch remota. A verificação com essa base é uma etapa separada da compilação.
 

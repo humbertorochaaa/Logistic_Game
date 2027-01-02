@@ -1,5 +1,6 @@
 extends RefCounted
 ## A carteira é serializada junto com os módulos de Empresa. Nenhum nó gráfico.
+const Dep=preload("res://src/armazenagem.gd")
 const P62=preload("res://src/progresso62.gd")
 const Mercado=preload("res://src/mercado.gd")
 const Ordem=preload("res://src/ordem.gd")
@@ -106,14 +107,23 @@ func adquirir(e,i:int,compra:bool)->bool:
 func capacidade(u)->int:
 	return int(u.equip[1]*cfg.itens[1][2]+u.equip[11]*cfg.itens[11][2])
 func livre(u)->bool:return u.ativo=="" and u.reserva==""
+func editar_estoque(e,i:int,k:int,j:int)->bool:
+	var u=e.pat.unidades[i]
+	if not P62.ativo(self) or u.reserva or k not in [-1,1,22]:return false
+	if j>=0 and (j>=u.planta.size() or u.planta[j].k not in [1,22] or Dep.protegido(u.planta[j])):return false
+	return Patio.servicos(self,i).all(func(c):return c.has("fisico") and c.fase=="Guarda" and not c.has("mudanca"))
+
 func comercial(e,i:int,k:int,c:Vector2i,j:=-1,r:=0)->bool:
 	var u=e.pat.unidades[i]
 	e.caixa.contexto={"unidade":i}
-	if not livre(u) and (j>=0 or k<0 or u.reserva!="" or Patio.servicos(self,i).any(func(ct):return ct.fase!="Regularização")):
+	if j>=0 and j<u.planta.size() and Dep.protegido(u.planta[j]):
+		e.avisar("Retire os paletes e aguarde a liberação das reservas")
+		return false
+	if not editar_estoque(e,i,k,j) and not livre(u) and (j>=0 or k<0 or u.reserva!="" or Patio.servicos(self,i).any(func(ct):return ct.fase!="Regularização")):
 		e.avisar("Unidade reservada para contrato")
 		return false
 	if j>=u.planta.size() or (k<0 and j<0):return false
-	if k==9 or k>=u.equip.size() or (j>=0 and u.planta[j].get("andar",0)!=u.get("vista",0)):return false
+	if (k==11 and P62.ativo(self)) or k==9 or k>=u.equip.size() or (j>=0 and u.planta[j].get("andar",0)!=u.get("vista",0)):return false
 	if Estrutura.reservada(e,i):e.avisar("Aguarde a transferência ou o atendimento da central");return false
 	var eq:Array=u.equip.duplicate()
 	var ganho:=0
@@ -149,7 +159,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1,r:=0)->bool:
 		if eq[n] and req62>=0 and eq[req62]==0:
 			e.avisar(cfg.itens[n][0]+" exige "+cfg.itens[req62][0])
 			return false
-	if capacidade({"equip":eq})<u.volume.size():
+	if not P62.ativo(self) and capacidade({"equip":eq})<u.volume.size():
 		e.avisar("O estoque ainda ocupa esse espaço")
 		return false
 	if e.saldo+ganho<custo:
@@ -165,6 +175,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1,r:=0)->bool:
 		if k!=8:
 			u.serial=u.get("serial",0)+1
 			u.planta.append({"r":r,"andar":u.get("vista",0),"unidade":i,"k":k,"c":c,"serie":"%d-%03d"%[i,u.serial],"estado":100.0})
+			if P62.ativo(self):Dep.instalar(u,u.planta.back())
 	if k==8:
 		u.anexos=eq[8]-1
 		u.ampliando=e.tempo+6.0
@@ -290,6 +301,9 @@ func passo(e):
 	if not retiradas.is_empty():
 		for registro in retiradas.duplicate():
 			if e.tempo<registro.ate:continue
+			if registro.has("ct"):
+				if Dep.retirar_filial(e,registro,e.PASSO):retiradas.erase(registro)
+				continue
 			var u=e.pat.unidades[registro.unidade]
 			for id in registro.ids:
 				u.volume.erase(id)
@@ -307,7 +321,7 @@ func passo(e):
 	if fila.size()>1:fila.sort_custom(func(a,b):return Patio.ordenar(ofertas[a],ofertas[b]))
 	for id in fila:
 		var c=ofertas[id]
-		if P62.aberto(e,c.unidade) or c.fase in ["Guarda","Em rota","Retorno","Entrega","A caminho do galpão","Conciliação","Retirada em trânsito","Devolvendo ao cliente"] or not c.has("min62"):
+		if P62.aberto(e,c.unidade) or (c.fase=="Guarda" and not c.has("mudanca")) or c.fase in ["Em rota","Retorno","Entrega","A caminho do galpão","Conciliação","Retirada em trânsito","Devolvendo ao cliente"] or not c.has("min62"):
 			Ordem.passo(self,e,c,e.PASSO)
 		else:
 			c.prazo+=e.PASSO

@@ -126,7 +126,7 @@ func pintar(no:CanvasItem,base:Vector2,t:int,ang:float,dist:float,perfil:Diction
 					var pos:=V.vaga(t,n)
 					caixa(pos.x-4,pos.y-fundo/2,z+0.6,8,fundo,0.3,Color("#64858a"))
 			for p in paletes:
-				if tr.get("filial",false) and tr.palete==p.id and tr.passo in [4,5,6]:continue
+				if tr.get("descarga",tr.get("filial",false)) and tr.palete==p.id and tr.passo in [4,5,6]:continue
 				var pos:=V.vaga(t,p.vaga)
 				var tx:=pos.x-4
 				var ty:=pos.y-fundo/2

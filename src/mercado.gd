@@ -136,7 +136,7 @@ static func analisar(s,e,c)->Dictionary:
 	if transf:
 		for j in e.pat.unidades:
 			var uj=e.pat.unidades[j]
-			if j!=i and Patio.minimo(e,j,true).is_empty() and s.livre(uj) and s.capacidade(uj)>=uj.volume.size()+c.q and s.pessoal(e,j,0)>0:
+			if j!=i and Patio.minimo(e,j,true).is_empty() and s.livre(uj) and (s.Dep.capacidade(e,j).disponivel>=ceili(c.q/16.0) if c.has("min62") else s.capacidade(uj)>=uj.volume.size()+c.q) and s.pessoal(e,j,0)>0:
 				outro=j
 				no=e.mapa.cd[j].no
 				destino=e.mapa.cd[j].id
@@ -155,7 +155,7 @@ static func analisar(s,e,c)->Dictionary:
 		var u=e.pat.unidades[i]
 		if P62.ativo(s):P62.faltas(e,c,u,faltas)
 		faltas.append_array(Patio.minimo(e,i,arm))
-		var erro:=Patio.Turno.fiscal(e,i)
+		var erro:=Patio.Turno.fiscal(e,i,arm and c.has("min62"))
 		if erro:faltas.append(erro)
 		if not coleta:
 			var entrada:=Patio.entrada(e,i,c)
@@ -168,9 +168,9 @@ static func analisar(s,e,c)->Dictionary:
 		for ativo in fazendo:
 			if not ativo.coleta:reservado+=ativo.q-ativo.entrada
 		if arm and fazendo and fazendo.size()>=s.pessoal(e,i,0):faltas.append("Auxiliar em serviço")
-		if s.capacidade(u)-u.volume.size()-reservado<c.q:faltas.append("Estante com %d vagas"%c.q)
+		if not c.has("min62") and s.capacidade(u)-u.volume.size()-reservado<c.q:faltas.append("Estante com %d vagas"%c.q)
 		if coleta and not u.equip[17]:faltas.append("Expedição de coleta")
-		if c.nivel>=3 and not u.equip[1]:faltas.append("Porta-paletes")
+		if not c.has("min62") and c.nivel>=3 and not u.equip[1]:faltas.append("Porta-paletes")
 		if c.nivel>=3 and not Pal.MAQUINAS.any(func(k):return u.equip[k]>0):faltas.append("Paleteira ou empilhadeira com operador")
 		if c.modo in [7,8,10]:
 			if not u.equip[6] or not u.equip[0]:faltas.append("Segurança e doca")
@@ -191,7 +191,12 @@ static func analisar(s,e,c)->Dictionary:
 				if V.CATEGORIA[v.tipo]>=5 and no>=0 and no!=g.no and (e.mapa.caminho(g.no,no,true).is_empty() or e.mapa.caminho(no,g.no,true).is_empty()):continue
 				var m=e.frota.MODELOS[v.tipo]
 				var cap:=Patio.cabe(m,c)
-				if V.paletizar(v.tipo,c):cap=mini(cap,Pal.capacidade(c,m,v.tipo))
+				if c.has("min62"):
+					if not V.PALETES[v.tipo]:continue
+					if outro>=0 and v.tipo not in [1,2,3,4,7] and not e.pat.unidades[outro].equip[18] and not s.Dep.maquinas(e,outro).any(func(eq):return eq.k in [3,20,21]):continue
+					if v.tipo not in [1,2,3,4,7] and not u.equip[18] and not s.Dep.maquinas(e,i).any(func(eq):return eq.k in [3,20,21]):continue
+					cap=mini(cap,mini(Pal.capacidade(c,m,v.tipo),V.PALETES[v.tipo]*mini(16,Pal.limite(c,m))))
+				elif V.paletizar(v.tipo,c):cap=mini(cap,Pal.capacidade(c,m,v.tipo))
 				if c.kg>24 and not V.paletizar(v.tipo,c) and not u.equip[3]:continue
 				if cap>limite:limite=cap;veiculo=j;modelo=m
 			if veiculo<0:faltas.append("Verifique veículo, peso, dimensões e baia livre • mínimo "+e.frota.MODELOS[minimo][0])
@@ -226,7 +231,7 @@ static func analisar(s,e,c)->Dictionary:
 	elif c.has("min62") and not arm and not transf and not coleta:
 		destino=cl.segmento+" • "+cl.cidade
 	var agrupar:bool=veiculo>=0 and V.paletizar(tipo,c)
-	if agrupar:
+	if agrupar and not c.has("min62"):
 		var falta:=Pal.disponivel(e,i,tipo)
 		if falta:faltas.append(falta)
 		if outro>=0:
@@ -234,6 +239,18 @@ static func analisar(s,e,c)->Dictionary:
 			if destino_erro:faltas.append("Filial • "+destino_erro)
 	var viagens:=0 if arm or veiculo<0 else ceili(c.q/float(maxi(1,limite)))
 	if c.modo==9 and veiculo>=0:viagens=maxi(mini(3,c.q),viagens)
+	var grupos:=[]
+	if i>=0 and c.has("min62"):
+		agrupar=not arm and not coleta
+		grupos=s.Dep.lotes(e,c,tipo if veiculo>=0 else -1,limite,viagens)
+		if not grupos:faltas.append("Carga incompatível com o palete")
+		else:
+			for unidade in [i,outro]:
+				if unidade<0:continue
+				var d=s.Dep.capacidade(e,unidade,20+grupos[0].q*c.kg)
+				if d.disponivel<grupos.size() and not (d.fisica>=grupos.size() and not s.Dep.maquinas(e,unidade)):faltas.append(("Filial • " if unidade!=i else "")+"%d posições necessárias • %d livres"%[grupos.size(),d.disponivel])
+			if Patio.servicos(s,i).any(func(v):return not v.has("fisico")):faltas.append("Aguarde o contrato anterior")
+			if e.pat.unidades[i].volume.any(func(id):return id not in e.produtos.itens or not e.produtos.itens[id].has("palete")):faltas.append("Aguarde a saída do estoque anterior")
 	var km:float=viagens*(e.mapa.distancia(via)+e.mapa.distancia(volta))
 	if veiculo>=0 and km>V.autonomia(modelo,tipo):faltas.append("Autonomia insuficiente para o circuito")
 	var combustivel:=ceili(km*s.cfg.economia.diesel/modelo[6])
@@ -270,5 +287,5 @@ static func analisar(s,e,c)->Dictionary:
 		var tmp:=origem
 		origem=cl.nome
 		destino=tmp
-	return {"valor":preco,"taxa62":taxa,"regiao62":regiao,"paradas62":paradas,"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Do cliente" if arm else ("A definir" if veiculo<0 else modelo[0]),"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":preco-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
+	return {"grupos":grupos,"valor":preco,"taxa62":taxa,"regiao62":regiao,"paradas62":paradas,"tarifa":tarifa,"agrupar":agrupar,"origem_txt":origem,"destino":destino,"outra":outro,"unidade":i,"exige":nivel,"coleta":coleta,"arm":arm,"inter":inter,"veiculo":veiculo if not arm else -1,"modelo":"Do cliente" if arm else ("A definir" if veiculo<0 else modelo[0]),"via":via,"volta":volta,"dist":km,"viagens":viagens,"cap":limite,"faltas":faltas,"comb":combustivel,"mao":mao,"est":est,"oper":oper,"custo":custo,"trib":trib,"lucro":preco-custo-trib,"prev":xp,"fiscal":fiscal,"tempo":tempo}
 

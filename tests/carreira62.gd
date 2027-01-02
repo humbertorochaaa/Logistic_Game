@@ -12,13 +12,13 @@ func _initialize():
 	s.iniciar(e,{"fantasia":"Maré Sul","cor":3,"logo":1,"cidade":"Santos","secundaria":7},10500)
 	ok(e.mapa.cd.size()==41 and not e.frota.carros and not e.pat.unidades and s.nivel==1,"fundação")
 	ok(s.adquirir(e,14,false),"aluguel compacto")
-	for a in [[0,3,5],[11,0,0],[10,0,1],[16,1,2],[5,7,0]]:
+	for a in [[0,3,5],[22,0,0],[12,6,2],[16,1,2],[17,5,3]]:
 		ok(e.instalar(14,a[0],Vector2i(a[1],a[2])),"instalar "+str(a))
 	s.contratar(e,14,0)
 	s.contratar(e,14,8)
 	s.comprar_veiculo(e,14,6)
 	ok(e.pat.equipe.size()==1 and not e.frota.carros and not s.xp,"bloqueio de especialidades e pesados")
-	for v in [1,2,4]:ok(is_equal_approx(s.P62.ritmo(s,v)*7200.0/v,e.caixa.DIA),"relógio "+str(v))
+	for v in [1,5,10]:ok(is_equal_approx(s.P62.ritmo(s,v)*7200.0/v,e.caixa.DIA),"relógio "+str(v))
 	var caixa=e.saldo
 	var c=s.ofertas.values().filter(func(o):return o.modo==1 and o.nivel==1)[0]
 	print("Inicial ",caixa," ",c.id," ",s.Mercado.analisar(s,e,c).faltas)
@@ -52,7 +52,7 @@ func estrutura(e):
 	var u=e.pat.unidades[14]
 	var p=Vector2i(8,0)
 	ok(e.reposicionar(1,Vector2i(5,0),1),"rotação 90 graus")
-	ok(not e.instalar(14,5,Vector2i(5,1)) and not e.reposicionar(1,Vector2i(7,0),2),"colisão e limites")
+	ok(not e.instalar(14,5,Vector2i(5,0)) and not e.reposicionar(1,Vector2i(8,0),2),"colisão e limites")
 	ok(not e.Planta.piso(u,p) and not e.instalar(14,8),"expansão bloqueada")
 	s.nivel=6
 	ok(e.instalar(14,8) and not e.Planta.piso(u,p) and not e.instalar(14,8),"obra e intertravamento")
@@ -110,7 +110,7 @@ func distribuir():
 	s.nivel=26
 	s.adquirir(e,14,false)
 	var u=e.pat.unidades[14]
-	for a in [[0,3,5],[11,0,0],[10,0,1],[16,3,2],[5,7,0],[5,7,2],[17,3,4]]:
+	for a in [[0,3,5],[22,0,0],[10,2,0],[16,3,2],[5,7,0],[5,7,2],[17,3,4],[12,6,1]]:
 		ok(e.instalar(14,a[0],Vector2i(a[1],a[2])),"estrutura B2C "+str(a))
 	for k in [0,4,8,13]:s.contratar(e,14,k)
 	u.manual=false
@@ -118,7 +118,7 @@ func distribuir():
 	var c=s.ofertas[s.Mercado.gerar(s,e,1,2)]
 	ok(not s.Ordem.aceitar(s,e,c.id),"sem esteira")
 	ok(e.instalar(14,2,Vector2i(1,2)) and u.linha62==1,"conexão de esteira")
-	ok(e.reposicionar(7,Vector2i(1,2),2) and not u.linha62 and e.reposicionar(7,Vector2i(1,2),0) and u.linha62==1,"reconectar saída")
+	ok(e.reposicionar(8,Vector2i(1,2),2) and not u.linha62 and e.reposicionar(8,Vector2i(1,2),0) and u.linha62==1,"reconectar saída")
 	print("B2C ",s.Mercado.analisar(s,e,c).faltas)
 	ok(s.Ordem.aceitar(s,e,c.id),"aceite B2C")
 	if not s.ativos:return

@@ -8,6 +8,8 @@ static func apto(a,k:int)->bool:
 	if k in [8,13]:return false
 	return k in a.get("qualificacoes",[0,1,2,12] if a.cargo==0 else ([4,11] if a.cargo==4 else [a.cargo]))
 static func ocupado(e,j:int)->Dictionary:
+	for r in e.cia.retiradas:
+		if r.has("servico") and r.servico.paleteiro==j:return {"id":r.ct,"funcao":"Movimentação","fase":"Retirada local","equip":r.servico.maquina}
 	for chave in e.cia.ativos:
 		var c=e.cia.ofertas[chave]
 		if c.get("paleteiro",-1)==j:
@@ -90,10 +92,12 @@ static func condicoes(e,c,exigir:bool)->String:
 		if r.valor!=c.valor or r.prazo!=c.pg or r.custo!=c.custo:return "Divergência comercial • confira o contrato"
 	return ""
 
-static func fiscal(e,i:int)->String:
+static func pessoal_fiscal(e,i)->bool:return e.cia.pessoal(e,central(e,i,8),8)>0
+
+static func fiscal(e,i:int,papel:=false)->String:
 	var j:=central(e,i,8)
 	var u=e.pat.unidades[j]
-	if not u.equip[5] or not u.planta.any(func(p):return p.k==5 and p.get("estado",100)>0):return "Computador indisponível • instale uma estação"
+	if not (papel and manual(e,i) and not pessoal_fiscal(e,i)) and (not u.equip[5] or not u.planta.any(func(p):return p.k==5 and p.get("estado",100)>0)):return "Computador indisponível • instale uma estação"
 	if not e.cia.pessoal(e,j,8) and not manual(e,i) and not tem_financeiro(e,i):return "Contrate um assistente fiscal ou selecione o modo manual"
 	if not e.cia.perfil.get("nome","").strip_edges() or not e.cia.perfil.get("codigo","").strip_edges():return "Complete o cadastro da empresa"
 	return ""
@@ -131,7 +135,7 @@ static func processar(e,c,dt:float,k:=8)->bool:
 	var i:=central(e,c.unidade,k)
 	var u=e.pat.unidades[i]
 	var campo:="fiscal_id" if k==8 else "financeiro_id"
-	var erro:=fiscal(e,c.unidade) if k==8 else condicoes(e,c,false)
+	var erro:=fiscal(e,c.unidade,c.get("fisico",false) and c.arm) if k==8 else condicoes(e,c,false)
 	if not c.get("cliente_ok",true):erro="Documentação do cliente pendente"
 	if e.caixa.dividas.any(func(d):return d.fiscal):erro="Regularize a dívida tributária"
 	if c.has("nota_cliente") and (c.nota_cliente.get("volumes",-1)!=c.q or not c.nota_cliente.get("numero","")):erro="Nota do cliente divergente"
@@ -152,7 +156,7 @@ static func processar(e,c,dt:float,k:=8)->bool:
 		if j<0 and not dono:
 			c.bloqueio="Fiscal ocupado • "+c.fiscal+" na fila" if k==8 else "Financeiro ocupado ou fora da escala"
 			return false
-		var livre:=-1
+		var livre:=0 if dono and c.get("fisico",false) and c.arm and not pcs else -1
 		for n in mini(u.equip[5],pcs.size()):
 			if pcs[n].get("estado",100)<=0:continue
 			if not e.cia.ativos.any(func(id):

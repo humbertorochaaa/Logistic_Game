@@ -54,7 +54,7 @@ jobs:
           grep -q 'Tutorial 062 | falhas 0' build/primeira.log
           if grep -q 'ERROR:' build/primeira.log; then exit 1; fi
           falhou=0
-          for suite in inicio legado62 carreira62 economia62 atlas61 modalidades rede60 cadeia turno53 operacao54; do
+          for suite in inicio armazenagem lotes legado62 carreira62 economia62 atlas61 modalidades rede60 cadeia turno53 operacao54; do
             godot --headless --script tests/$suite.gd --quit-after 900 -- --exigir 2>&1 | tee build/$suite.log || falhou=1
             grep -q 'falhas 0' build/$suite.log || falhou=1
             if grep -q 'ERROR:' build/$suite.log; then falhou=1; fi
@@ -131,4 +131,4 @@ jobs:
             echo "::error::A branch teste avançou para $atual durante a validação de $GITHUB_SHA. Valide a revisão atual antes de publicar."
             exit 1
           fi
-          gh release create v0.6.2-teste.2 --prerelease --target "$GITHUB_SHA" --title "Logistics Empire 0.6.2 • Tutorial e contratos de armazenagem" --notes "Windows x64 • teste sem assinatura digital. O instalador usa uma pasta separada e mantém as partidas. Selecione Continuar carreira. F1 abre o tutorial. Confira os itens pendentes em Contratos → Disponíveis → Só armazenagem. O cliente entrega e retira a carga, sem exigir veículo nem motorista próprios. A estação de computador custa R$ 600. Use F6 e solicite os documentos. Inclui correções de prateleiras, distâncias e requisitos. Vias © OpenStreetMap contributors (ODbL), via Geofabrik. Consulte o [guia e as limitações](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/Carreira_062.md). Escolha o Setup para instalar ou o portátil para jogar diretamente." LogisticsEmpire_0.6.2.exe LogisticsEmpire_Setup_0.6.2.exe cena-*.png SHA256SUMS-0.6.2.txt
+          gh release create v0.6.2-teste.3 --prerelease --target "$GITHUB_SHA" --title "Logistics Empire 0.6.2 • Teste 3 • Armazenagem e velocidades" --notes "Windows x64 • prévia sem assinatura digital. Instale a doca, a triagem, uma área no chão, a expedição e uma paleteira manual. Contrate um auxiliar. Use Operação → Armazenagem para ver os endereços e mover paletes. Os níveis elevados exigem equipamento e operador. Teclas 1, 5 e 0 para 1×, 5× e 10×. F6 avança até uma decisão ou um dia. Confira o [guia](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/Carreira_062.md). Vias © OpenStreetMap contributors (ODbL), via Geofabrik." LogisticsEmpire_0.6.2.exe LogisticsEmpire_Setup_0.6.2.exe cena-*.png SHA256SUMS-0.6.2.txt

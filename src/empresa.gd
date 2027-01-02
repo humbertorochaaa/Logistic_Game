@@ -130,8 +130,10 @@ func instalar(i:int,k:int,cel:=Planta.AUTO,r:=0)->bool:
 
 func reposicionar(j:int,c:Vector2i,r:=-1)->bool:
 	var u:Dictionary=pat.unidades[unidade]
-	if not cia.perfil.is_empty() and (not cia.livre(u) or cia.Estrutura.reservada(self,unidade)):return false
 	if j<0 or j>=u.planta.size():return false
+	if cia.perfil and (cia.Dep.protegido(u.planta[j]) or cia.Estrutura.reservada(self,unidade) or (not cia.livre(u) and not cia.editar_estoque(self,unidade,u.planta[j].k,j))):
+		avisar("Posição ocupada ou reservada • retire a carga primeiro")
+		return false
 	if r<0:r=u.planta[j].get("r",0)
 	if not Planta.cabe(u,unidade,u.planta[j].k,c,j,r) or (cia.perfil and not Planta.corredores(u,u.planta[j].k,c,j,r)):
 		avisar("Posição indisponível")
@@ -142,6 +144,7 @@ func reposicionar(j:int,c:Vector2i,r:=-1)->bool:
 		return false
 	u.planta[j].c=c
 	u.planta[j].r=r
+	cia.Dep.alinhar(u.planta[j])
 	u.linha62=Planta.linha(u)
 	avisar("Item reposicionado")
 	return true

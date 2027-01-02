@@ -5,7 +5,7 @@ func _initialize():
 	var s=e.cia
 	s.iniciar(e,{"cidade":"Santos"},10500)
 	s.adquirir(e,14,false)
-	for a in [[0,3,5],[11,0,0],[10,0,1],[16,1,2],[5,7,0]]:e.instalar(14,a[0],Vector2i(a[1],a[2]))
+	for a in [[0,3,5],[22,0,0],[12,6,2],[16,1,2],[17,5,3]]:e.instalar(14,a[0],Vector2i(a[1],a[2]))
 	s.contratar(e,14,0)
 	var inicial=e.saldo
 	var u=e.pat.unidades[14]

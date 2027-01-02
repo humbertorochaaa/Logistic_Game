@@ -133,7 +133,7 @@ func cabecalho() -> void:
 	else:
 		for k in [166,174]: draw_rect(Rect2(x+k,46,4,16),c)
 	for i in 3:
-		var n := 1<<i
+		var n:int=[1,5,10][i] if op.cia.P62.ativo(op.cia) else 1<<i
 		botao(str(n),Rect2(x+199+52*i,34,46,40),str(n)+"×",velocidade==n and not pausado,17)
 
 func rodape() -> void:
@@ -242,7 +242,7 @@ func detectar(p:Vector2) -> String:
 func acao(chave:String) -> void:
 	match chave:
 		"pausa": pausado = not pausado
-		"1","2","4":
+		"1","2","4","5","10":
 			velocidade = int(chave)
 			pausado = false
 		"-","+": mapa.ampliar(1.25 if chave=="+" else 0.8,mapa.tamanho/2)

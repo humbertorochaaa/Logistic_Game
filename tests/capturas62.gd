@@ -22,7 +22,7 @@ func seguir():
 	var e=j.op
 	var s=e.cia
 	if e.unidade!=14:quit(1);return
-	for a in [[0,3,5],[11,0,0],[10,0,1],[16,1,2],[5,7,0]]:
+	for a in [[0,3,5],[22,0,0],[12,6,2],[16,1,2],[17,5,3]]:
 		if not e.instalar(14,a[0],Vector2i(a[1],a[2])):quit(1);return
 	h.acao("sec3")
 	h.acao("admitir4_0")

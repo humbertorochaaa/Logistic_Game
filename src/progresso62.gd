@@ -1,10 +1,10 @@
 extends RefCounted
 ## O saldo, os ativos e o livro de XP continuam pertencendo à carreira.
-const ITENS=[1,9,21,22,11,1,10,17,6,999,1,1,3,11,27,6,1,6,12,19,35,16]
+const ITENS=[1,9,21,22,11,1,10,17,6,999,1,1,1,11,27,6,1,1,12,19,35,16,1]
 const CARGOS=[1,5,7,22,7,18,31,12,13,17,4,6,6,15]
 const VEICULOS=[6,7,11,14,18,21,31,9,24,32,41,43,46]
 const MODOS=[7,1,23,9,6,12,31,41,36,16,45,11]
-const DESBLOQUEIOS=["Armazenagem diária","Segundo auxiliar","Paleteira manual","Operador de paleteira","Conferente e armazenagem semanal","Ampliação, motocicleta e expedição","Utilitário e frete B2B","Segunda prateleira","Porta-paletes, coleta e furgão","Segurança e compra de imóveis","Van e financiamento","Niveladora e logística reversa","Assistente fiscal","VUC e mezanino","Analista financeiro","Armazenagem mensal e frete recorrente","Sistema fiscal avançado","Caminhão leve e supervisão","Paleteira elétrica","Mais auxiliares","Esteiras e caminhão médio","Empilhadeira e operador","Distribuição de encomendas","Caminhão toco","Turno noturno","Inspeção de encomendas","Automação logística","Armazenagem de longa duração","Apólice ampliada","Operação em três turnos","Filiais e caminhão pesado","Caminhão truck","Centro de distribuição","Segundo pavimento","Empilhadeira industrial","Serviço portuário","Rede com três unidades","Mais auxiliares","Nova faixa de armazenagem","Centro de grande porte","Cavalo mecânico e indústria","Quarta unidade","Carreta baú","Seguro empresarial","Concorrência exclusiva","Porta-contêiner","Quinta unidade","Armazenagem em escala","Sexta unidade","Rede logística completa"]
+const DESBLOQUEIOS=["Chão, paleteira manual e expedição","Segundo auxiliar","Operação de armazenagem","Operador de paleteira","Conferente e armazenagem semanal","Ampliação, motocicleta e expedição","Utilitário e frete B2B","Expansão operacional","Porta-paletes, coleta e furgão","Segurança e compra de imóveis","Van e financiamento","Niveladora e logística reversa","Assistente fiscal","VUC e mezanino","Analista financeiro","Armazenagem mensal e frete recorrente","Sistema fiscal avançado","Caminhão leve e supervisão","Paleteira elétrica","Mais auxiliares","Esteiras e caminhão médio","Empilhadeira e operador","Distribuição de encomendas","Caminhão toco","Turno noturno","Inspeção de encomendas","Automação logística","Armazenagem de longa duração","Apólice ampliada","Operação em três turnos","Filiais e caminhão pesado","Caminhão truck","Centro de distribuição","Segundo pavimento","Empilhadeira industrial","Serviço portuário","Rede com três unidades","Mais auxiliares","Nova faixa de armazenagem","Centro de grande porte","Cavalo mecânico e indústria","Quarta unidade","Carreta baú","Seguro empresarial","Concorrência exclusiva","Porta-contêiner","Quinta unidade","Armazenagem em escala","Sexta unidade","Rede logística completa"]
 const ESCALAS=["Comercial • 8–16h","Primeiro • 6–14h","Segundo • 14–22h","Noturno • 22–6h","24h • três equipes"]
 const INICIO=[8,6,14,22,0]
 const DURACAO=[1,7,30,60]
@@ -20,6 +20,10 @@ static func configurar(s):
 		xp+=38+4*i+floori(i*i*0.68)
 	s.cfg.itens[0][1]=2200
 	s.cfg.itens[8][1]=1650
+	s.cfg.itens[1][0]="Porta-paletes industrial"
+	# Uma demarcação custa a fração de uma prateleira por módulo de piso.
+	if s.cfg.itens.size()==22:
+		s.cfg.itens.append(["Área de armazenamento no chão",ceili(s.cfg.itens[11][1]/2.0),1,0,0,-1])
 
 static func iniciar(s):
 	s.perfil.gestao62={"minutos":120,"apolice":{},"eventos":[],"exposicao":[],"regioes":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"vistoria":false,"curso":false,"rastreador":false,"protocolo":0}
@@ -38,6 +42,9 @@ static func migrar(e):
 		for c in s.ofertas.values():
 			if c.estado=="Oferta":preparar(e,c)
 	else:configurar(s)
+	for u in e.pat.unidades.values():
+		while u.equip.size()<s.cfg.itens.size():u.equip.append(0)
+		for obj in u.planta:e.cia.Dep.instalar(u,obj)
 	s.nivel=s.cfg.niveis.filter(func(v):return s.xp>=v[0]).size()
 
 static func predio(g)->int:
@@ -92,7 +99,6 @@ static func faltas(e,c,u,lista):
 	if c.modo==2 and not u.get("linha62",0):lista.append("Saída da esteira na triagem ou expedição")
 	if c.get("inspecao",false) and (not s.perfil.gestao62.vistoria or not u.get("linha62",0)):lista.append("Inspeção na esteira")
 	if n>=41 and u.equip[0]<2:lista.append("Duas docas")
-	if c.modo==1 and c.q>=16 and not u.equip[12] and not u.equip[3]:lista.append("Paleteira ou empilhadeira")
 	if c.modo==1 and not c.get("dias62",0):lista.append("Período de guarda inválido")
 
 static func aberto(e,i:int)->bool:

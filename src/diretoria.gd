@@ -30,6 +30,8 @@ var alvo4:=""
 var ids4:=[]
 var cl4:=0
 var peca:=11
+var pagina_chao:=0
+var de_chao:=""
 var copia:=false
 var confirmar:=""
 var existe_auto:=false
@@ -229,6 +231,7 @@ func _draw():
 		botao("fechar",Rect2(a+1260,t+10,40,35),"×",false,22)
 		match menu:
 			"Operação":operacao4()
+			"Armazenagem":armazenagem()
 			"Automação":unidade60()
 			"Imóveis":imoveis4()
 			"Equipe":equipe4()
@@ -371,17 +374,24 @@ func loja4():
 	var u=op.pat.unidades[op.unidade]
 	seletor60(u)
 	var lista=[11,1,5,10,12,2,3,0,6,7,4,13,14,8,15,16,17,18,19,20,21]
+	if s.P62.ativo(s):
+		lista=[22,1,5,10,12,2,3,0,6,7,4,13,14,8,15,16,17,18,19,20,21]
+		if not u.get("vista",0):
+			botao("posicoes",Rect2(x+4,y+39,335,28),"Armazenagem   •   Ver posições   ›",true,14)
 	if u.get("vista",0):lista=[5,7,4,13]
 	for n in lista.size():
 		var k:int=lista[n]
-		var r:=Rect2(x+4+170*(n%2),y+39+30*floori(n/2.0),165,28)
-		botao("peca"+str(k),r,["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Fiscal avançado","Ampliação","Legado","Bancada","Prateleira","Paleteira","Arquivo","Automação","Baia de motos","Triagem","Expedição","Niveladora","Paleteira elétrica","Empilh. industrial","Semielétrica"][k],peca==k,13)
+		var r:=Rect2(x+4+170*(n%2),y+(70+27*floori(n/2.0) if s.P62.ativo(s) and not u.get("vista",0) else 39+30*floori(n/2.0)),165,26)
+		botao("peca"+str(k),r,["Doca","Porta-paletes","Esteira","Empilhadeira","Escritório","Computador","Segurança","Fiscal avançado","Ampliação","Legado","Bancada","Prateleira","Paleteira","Arquivo","Automação","Baia de motos","Triagem","Expedição","Niveladora","Paleteira elétrica","Empilh. industrial","Semielétrica","Área no chão"][k],peca==k,13)
 	if mapa.mover>=0:peca=mapa.escolha
+	if s.P62.ativo(s) and peca==11 and mapa.mover<0:peca=22
 	var item=s.cfg.itens[peca]
 	var d=op.Planta.dim(peca,mapa.giro)
 	var req:int=item[5]
 	txt(item[0]+"   /   N%d"%s.P62.ITENS[peca],x+7,y+393,17,MENTA)
 	var detalhe:="Mesa + PC + cadeira" if peca==5 else "Cap. %d"%item[2]
+	if peca==22:detalhe="1 palete • 1.200 kg"
+	if peca==1:detalhe="2 vagas × 3 níveis"
 	if peca in Pal53.MAQUINAS:detalhe="%d kg  •  %d un/s"%[Pal53.KG[peca],Pal53.VELOCIDADE[peca]]
 	txt(moedas(item[1])+"    /    %d × %d    /    "%[d.x,d.y]+detalhe,x+7,y+426,15)
 	txt("%d kWh/mês    •    Manutenção %s"%[item[3],moedas(item[4])],x+7,y+452,14,NEVE)
@@ -401,6 +411,8 @@ func loja4():
 		if s.substituindo>=0:dica4="Escolha a nova peça e clique no piso."
 		txt(dica4,x+7,y+559,14,MENTA)
 	var rodape:="Revenda por %d%% do preço original."%roundi(s.cfg.economia.revenda*100)
+	if peca==22:rodape="Pinte as vagas e preserve a frente livre."
+	if peca==1:rodape="Elevação exige empilhadeira e operador."
 	if peca in [12,19]:rodape="Requer operador e doca nivelada ou plataforma."
 	if peca in [3,20,21]:rodape="Requer operador de empilhadeira."
 	txt(rodape,x+7,y+590,14,NEVE)
@@ -472,13 +484,17 @@ func operacao4():
 	if op.unidade<0:txt("Escolha um imóvel para começar.",x,y+100);return
 	var c=s.atual(op)
 	var u=op.pat.unidades[op.unidade]
-	linha("Em estoque","%d / %d"%[u.volume.size(),s.capacidade(u)],0)
+	if s.P62.ativo(s):
+		var d=s.Dep.capacidade(op,op.unidade)
+		linha("Posições","%d ocupadas • %d livres"%[d.ocupadas,d.disponivel],0)
+		b("posicoes","Armazenagem   ›",444,11,226,true)
+	else:linha("Em estoque","%d / %d"%[u.volume.size(),s.capacidade(u)],0)
 	linha("Equipamentos","%d instalados"%u.planta.size(),0,1)
 	linha("Custos extras",moedas(u.energia+u.manut)+" / mês",1)
 	linha("Veículo","Do cliente" if c and c.modo==1 else Patio.placa(op,c) if c and c.externo else (op.frota.carro().placa if op.frota.ativo>=0 else "Sem veículo"),1,1)
 	b("agenda51","Recebimentos",745,186,248,true)
 	b("pronto51",estado51(op.unidade)+"   ›",690,11,323)
-	if not c.is_empty() and c.veiculo>=0 and not c.externo:
+	if not c.is_empty() and c.veiculo>=0 and not c.externo and not s.P62.ativo(s):
 		var motorista=op.pat.equipe[c.motorista].nome if c.motorista>=0 else "Alocado"
 		txt("Motorista  "+motorista+"    •    %d no veículo    •    %d em execução"%[c.carga.size(),Patio.servicos(s,op.unidade).size()],x+146,y+42,14,MENTA,true,530)
 	if c.is_empty():
@@ -734,7 +750,7 @@ func partida4():
 	b("licenca","Licenças",244,163,235)
 	b("inicio","Salvar e voltar ao menu",490,163,260)
 	txt("A nova empresa substitui o salvamento automático ao ser fundada. Use F5 para guardar esta partida.",x,y+251,15,NEVE)
-	for n in 5:txt(["L   Loja    /    G   Operação    /    C   Contratos    /    M   Mapa","Tab   Alternar galpões    /    Esc   Fechar ou cancelar uma seleção","Espaço   Pausa    /    1, 2, 4   Velocidade    /    F11   Tela cheia","Arraste o cenário para navegar. Use a roda do mouse para ampliar.","A carreira e o terminal clássico têm salvamentos separados."][n],x,y+317+n*40,16)
+	for n in 5:txt(["L   Loja    /    G   Operação    /    C   Contratos    /    M   Mapa","Tab   Alternar galpões    /    Esc   Fechar ou cancelar uma seleção","Espaço   Pausa    /    1, 5, 0   Ritmo 1×, 5×, 10×    /    F11   Tela cheia","Arraste o cenário para navegar. Use a roda do mouse para ampliar.","A carreira e o terminal clássico têm salvamentos separados."][n],x,y+317+n*40,16)
 
 
 func janela4(nome:String):
@@ -818,7 +834,7 @@ func acao(k:String)->void:
 	elif k.begins_with("reg"):super(k)
 	else:
 		match k:
-			"pausa","1","2","4","-","+","centro","licenca","acelerar","recentrar","mapamais","mapamenos","seguir","salvar","carregar","pag-","pag+","mes-","mes+","pagar","parcela","doc-","doc+":super(k)
+			"pausa","1","2","4","5","10","-","+","centro","licenca","acelerar","recentrar","mapamais","mapamenos","seguir","salvar","carregar","pag-","pag+","mes-","mes+","pagar","parcela","doc-","doc+":super(k)
 			"filial-","filial+":
 				if op.pat.unidades.size()>1:
 					op.proxima_unidade(dir)
@@ -1056,12 +1072,12 @@ func requisitos51(i:int)->Array:
 		if op.frota.carros.any(func(v):return v.unidade==i and v.tipo==t) and Patio.tem(op,i,t,"Expedição"):saida=true
 	var no:int=op.mapa.cd[i].no
 	return [
-		["Triagem de entrada",a[16]>0,"sec2"],["Bancada de conferência",a[10]>0,"sec2"],
-		["Prateleira ou porta-paletes",a[11]+a[1]>0,"sec2"],["Área de expedição",a[17]>0,"sec2"],
+		["Triagem de entrada",a[16]>0,"sec2"],["Equipamento com operador",not s.Dep.maquinas(op,i).is_empty(),"sec2"],
+		["Chão ou porta-paletes",a[1]>0 or (a.size()>22 and a[22]>0),"sec2"],["Área de expedição",a[17]>0,"sec2"],
 		["Doca ou baia de motos",a[0]+a[15]>0,"sec2"],["Auxiliar na unidade",s.pessoal(op,i,0)>0,"sec3"],
 		["Condutor na unidade",s.pessoal(op,i,4)+s.pessoal(op,i,11)>0,"sec3"],["Veículo próprio",op.frota.carros.any(func(v):return v.unidade==i),"sec4"],
 		["Baia de recebimento",entrada,"baias5"],["Expedição compatível com a frota",saida,"baias5"],
-		["Espaço no estoque",s.capacidade(u)>u.volume.size(),"sec2"],["Via e corredor livres",no>=0 and not op.mapa.arestas[no].is_empty() and Patio.acesso(u,-1,Vector2i.ZERO,-1),"galpao4"]]
+		["Espaço no estoque",s.Dep.capacidade(op,i).disponivel>0,"sec2"],["Via e corredor livres",no>=0 and not op.mapa.arestas[no].is_empty() and Patio.acesso(u,-1,Vector2i.ZERO,-1),"galpao4"]]
 
 func estado51(i:int)->String:
 	var u=op.pat.unidades[i]
@@ -1086,7 +1102,7 @@ func situacao51():
 		bloco(Rect2(x+px,y+py,510,54),FUNDO)
 		txt(a[0],x+px+14,y+py+33,16)
 		b("req51_"+str(j),"OK   ›" if a[1] else "Resolver   ›",px+342,py+8,156,not a[1])
-	var aviso:=Patio.Turno.fiscal(op,i)
+	var aviso:=Patio.Turno.fiscal(op,i,true)
 	txt(aviso if aviso else "Fiscal pronto. Para paletes, confira o equipamento, o operador e o nivelamento da doca.",x,y+463,15,OURO if aviso else MENTA)
 	b("agenda51","Recebimentos",0,485,239,true)
 	b("tarefas51","Tarefas da equipe",253,485,237)
@@ -1825,7 +1841,7 @@ func guia62():
 		["Fundação","Escolha nome, marca e capital. Confira o saldo no topo da tela."],
 		["Imóveis","Busque um depósito compacto na sua cidade. O catálogo abre na primeira opção local."],
 		["Aluguel","A caução equivale a um aluguel. Conte também com o custo mensal do imóvel."],
-		["Loja","Use L. Instale doca na rua, prateleira, bancada, triagem e computador com cadeira."],
+		["Loja","Use L. Instale doca, recebimento, área no chão, expedição e paleteira manual."],
 		["Layout","Deixe passagem entre a doca e as estações. Clique na peça instalada para movê-la."],
 		["Rotação","Q e E giram em quartos de volta. Confirme no piso quando a prévia ficar verde."],
 		["Equipe","Contrate um auxiliar. A primeira operação dispensa motorista e veículo próprio."],
@@ -1833,13 +1849,13 @@ func guia62():
 		["Recebimento","O veículo do cliente aguarda baia, estaciona e entrega os volumes à equipe."],
 		["Conferência","Acompanhe a triagem e solicite os documentos quando a carga estiver guardada."],
 		["Estoque","O espaço fica comprometido até a retirada. Acompanhe as vagas em Operação."],
-		["Paleteira","A partir do nível 3, instale a manual. No 4, contrate o operador para cargas paletizadas."],
-		["Tempo","F6 avança até uma decisão ou no máximo um dia. Fora do turno, a equipe descansa."],
+		["Paleteira","O auxiliar opera a manual no piso. Nos níveis elevados, use empilhadeira com operador."],
+		["Tempo","Teclas 1, 5 e 0 para 1×, 5× e 10×. F6 avança até uma decisão ou um dia."],
 		["Retirada","Mantenha a doca livre. O cliente retorna, recebe os volumes e volta à origem."],
 		["Pagamento","Abra o caixa. Compare faturamento, recebíveis e dinheiro disponível."],
 		["Experiência","O XP vem com a conciliação. Confira a trajetória e o próximo nível em Empresa."],
 		["Ampliação","No nível 6, confira o terreno livre e a prévia da obra na Loja."],
-		["Transporte","Comece com baia e moto ou utilitário e doca. Contrate o condutor adequado."],
+		["Transporte","Use um utilitário com doca, bancada e estação fiscal. Contrate um motorista."],
 		["Automação","Habilite a equipe fiscal e financeira com estações próprias e desligue o modo manual."],
 		["Proteção","Confira as cotações antes de aceitar. A apólice vale apenas para novos contratos."]]
 	for j in 10:
@@ -1919,7 +1935,22 @@ func extrato62():
 
 func acao62(k:String)->bool:
 	var d=s.perfil.gestao62
-	if k.begins_with("plano62"):plano62=int(k.right(1))
+	if k=="posicoes":
+		pagina_chao=0
+		de_chao=""
+		janela4("Armazenagem")
+	elif k=="voltar_chao":janela4("Loja")
+	elif k in ["chao_mais","chao_menos"]:pagina_chao+=1 if k=="chao_mais" else -1
+	elif k.begins_with("vaga_"):
+		var nome=k.trim_prefix("vaga_")
+		if de_chao==nome:de_chao=""
+		elif not de_chao:de_chao=nome
+		elif s.Dep.mover_para(op,op.unidade,de_chao,nome):
+			op.avisar("Movimentação solicitada • "+de_chao+" → "+nome)
+			de_chao=""
+			janela4("")
+		else:op.avisar("Aguarde a guarda e confira o peso, a altura e o operador")
+	elif k.begins_with("plano62"):plano62=int(k.right(1))
 	elif k.begins_with("mitigar_"):s.P62.Risco.comprar(op,k.trim_prefix("mitigar_"))
 	elif k.begins_with("filt62"):
 		var j:=int(k.right(1))
@@ -1963,3 +1994,38 @@ func acao62(k:String)->bool:
 					if c and ((c.fase=="Documentação" and not c.get("solicitado",false)) or c.fase=="Aguardando saída") and s.P62.aberto(op,c.unidade):break
 			_:return false
 	return true
+
+func armazenagem():
+	var i:=op.unidade
+	if i<0:return
+	var u=op.pat.unidades[i]
+	var d=s.Dep.capacidade(op,i)
+	var lista:Array=s.Dep.vagas(u)
+	var paginas:=maxi(1,ceili(lista.size()/6.0))
+	pagina_chao=posmod(pagina_chao,paginas)
+	if de_chao and not s.Dep.buscar(u,de_chao).get("palete",""):de_chao=""
+	txt("Posições de paletes",x,y+38,22)
+	b("voltar_chao","Construir   ›",825,9,206,true)
+	txt("Físicas  %d      Chão  %d      Porta-paletes  %d      Ocupadas  %d      Reservadas  %d"%[d.fisica,d.chao,d.vertical,d.ocupadas,d.reservadas],x,y+82,17)
+	txt("Disponíveis para venda  %d       Sem equipamento ou operador  %d"%[d.disponivel,d.inacessiveis],x,y+115,17,MENTA)
+	txt("Escolha uma vaga livre para o palete de "+de_chao if de_chao else "Durante a guarda, selecione um palete para mudar de posição.",x,y+148,16,OURO)
+	for n in 6:
+		var j:=6*pagina_chao+n
+		if j>=lista.size():break
+		var v=lista[j]
+		var py:=169+51*n
+		var estado:String="Livre" if v.id in d.livres else "Inacessível"
+		if v.reserva:estado="Reservada • "+v.reserva
+		if v.palete:
+			var vol=op.produtos.itens[v.ids[0]]
+			estado="%s • %s • %d kg"%[v.palete,vol.mercadoria,v.ids.size()*vol.kg+20]
+		bloco(Rect2(x,y+py,1030,46),FUNDO)
+		txt(v.id,x+10,y+py+29,15,MENTA)
+		txt("N%d   %d/1   até %d kg"%[v.nivel+1,int(v.palete!=""),v.limite],x+181,y+py+29,14,NEVE)
+		txt(caber52(estado,448,14),x+364,y+py+29,14)
+		var selecionada:bool=de_chao==v.id
+		var ativo:bool=selecionada or (v.id in d.livres if de_chao else v.palete!="")
+		b("vaga_"+v.id,"Cancelar" if selecionada else ("Mover aqui" if de_chao else "Remanejar"),827,py+4,193,ativo,not ativo)
+	b("chao_menos","‹   Anterior",0,486,181,false,paginas==1)
+	txt("%d / %d"%[pagina_chao+1,paginas],x+211,y+514,16)
+	b("chao_mais","Próxima   ›",298,486,181,false,paginas==1)
