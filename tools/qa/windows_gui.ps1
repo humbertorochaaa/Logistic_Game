@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 $Exe = (Resolve-Path $Exe).Path
-$row = [ordered]@{id='win_gui_smoke';result='NÃO EXECUTADO';method='executável Windows com janela e teclado real';sha=$Sha;exe_sha256=(Get-FileHash $Exe -Algorithm SHA256).Hash.ToLower();evidence='win_gui_menu.png, win_gui_fullscreen.png, win_gui.log';problem='';seconds=0}
+$row = [ordered]@{id='win_gui_smoke';result='NÃO EXECUTADO';method='executável Windows com janela e teclado real';sha=$Sha;exe_sha256=(Get-FileHash $Exe -Algorithm SHA256).Hash.ToLower();evidence='win_gui_menu.png, win_gui_fullscreen.png, win_gui.log';desktop='';window_title='';problem='';seconds=0}
 $clock=[Diagnostics.Stopwatch]::StartNew()
 $p=$null
 try {
@@ -63,7 +63,14 @@ public static class QAWindow {
         } finally { $graphics.Dispose(); $bmp.Dispose() }
         return "$w x $height"
     }
-    if (-not (Test-Path $log) -or -not (Select-String -LiteralPath $log -Pattern 'INÍCIO.*CARREIRA.*Aguardando escolha' -Quiet)) { throw 'Marcador do menu não confirmado' }
+    $ready=(Get-Date).AddSeconds(20)
+    do {
+        $p.Refresh()
+        if ($p.HasExited) { $row.result='FALHOU'; throw "Jogo terminou durante inicialização: $($p.ExitCode)" }
+        if ($p.MainWindowTitle -match 'Logistics Empire.*Carreira.*Baixada Santista') { break }
+        Start-Sleep -Milliseconds 500
+    } until ((Get-Date) -gt $ready)
+    $row.window_title=$p.MainWindowTitle
     $before=Capture 'win_gui_menu.png'
     [Windows.Forms.SendKeys]::SendWait('{F11}')
     Start-Sleep -Seconds 2
@@ -73,6 +80,14 @@ public static class QAWindow {
     Start-Sleep -Seconds 1
     $p.Refresh()
     if ($p.HasExited) { $row.result='FALHOU'; throw 'Jogo encerrou durante o teste de teclado' }
+    # Encerra a janela para que o log do Godot seja descarregado no disco.
+    [void]$p.CloseMainWindow()
+    if (-not $p.WaitForExit(5000)) { throw 'Jogo não encerrou normalmente ao fechar a janela' }
+    if ($p.ExitCode -ne 0) { $row.result='FALHOU'; throw "Código de saída anormal: $($p.ExitCode)" }
+    if ($row.window_title -notmatch 'Logistics Empire.*Carreira.*Baixada Santista') { throw "Título do menu não confirmado: $($row.window_title)" }
+    if (-not (Test-Path $log) -or -not (Select-String -LiteralPath $log -Pattern 'CARREIRA.*Aguardando escolha' -Quiet)) {
+        throw 'Capturas realizadas, mas marcador do menu não confirmado no log após encerramento'
+    }
     $row.result='APROVADO'
     $row.problem="Smoke: menu real, capturas não vazias e mudança de tamanho ($before -> $after); NÃO valida carreira completa, mouse, instalação manual ou FPS."
 } catch {
