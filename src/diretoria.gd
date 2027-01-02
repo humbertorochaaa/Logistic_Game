@@ -633,7 +633,11 @@ func central4():
 			if travessia61:info=travessia61[0][3]+"    •    tarifas previstas "+moedas(p.tarifa)
 		if c.estado=="Ativo":info=("Armazenando" if c.fase=="Guarda" else c.fase)+"   •   %d/%d volumes   •   %.1f h até o prazo"%[c.entregue,c.q,maxf(0,c.inicio+c.prazo-op.tempo)/5.0]
 		if c.estado=="Oferta" and p.get("taxa62",0):info="Risco estimado %.2f%%  •  adicional %s  •  %.1f km  •  %d paradas"%[p.taxa62*100,moedas(p.valor-c.valor),p.dist,maxi(1,p.paradas62.size())]
-		if armazenagem and c.estado=="Oferta":info="Sua equipe recebe, confere, armazena e separa os volumes para a retirada."
+		if armazenagem and c.estado=="Oferta":
+			info="Sua equipe recebe, confere, armazena e separa os volumes para a retirada."
+			if c.has("min62") and p.grupos:
+				var livres:int=s.Dep.capacidade(op,p.unidade,20+p.grupos[0].q*c.kg).disponivel
+				info="Posições necessárias • %d    /    Livres • %d    /    A equipe atende em fila."%[p.grupos.size(),livres]
 		if c.estado=="Ativo" and c.get("paradas62",[]) and c.entregue<c.q:info="Próxima • "+c.paradas62[c.entregue].endereco+"   /   %d de %d entregues"%[c.entregue,c.q]
 		if p.faltas:
 			motivos62=p.faltas
@@ -1770,8 +1774,11 @@ func inicio_armazenagem62():
 	txt("O cliente entrega e retira a carga. Você não precisa de frota ou motorista.",a,y+133,16,CLARO)
 	var c=s.atual(op)
 	if c:
-		txt("Em andamento   •   "+c.id+"   /   "+c.fase,a,y+207,18,OURO)
-		b("galpao4","Acompanhar operação",317,248,268,true)
+		var vagas=s.Dep.capacidade(op,op.unidade)
+		txt("Posições livres • %d    /    Ocupadas • %d    /    Reservadas • %d"%[vagas.disponivel,vagas.ocupadas,vagas.reservadas],a,y+190,17,MENTA)
+		txt("Confira os requisitos das propostas bloqueadas ou aguarde a próxima rodada." if vagas.disponivel else "Sem posições livres. Amplie a área ou aguarde a retirada de um palete.",a,y+231,16,OURO)
+		b("galpao4","Acompanhar operação",317,260,268,true)
+		b("bloqueados","Ver bloqueados",610,260,221)
 		return
 	var req:=Tutorial62.requisitos(op)
 	if not req:
@@ -1865,7 +1872,7 @@ func guia62():
 		txt(textos[k][1],x+195,py+17,15,NEVE)
 	b("pag62","Próximas etapas  ›" if not pagina62 else "‹  Primeiras etapas",0,491,236,true)
 	b("extrato62","Extrato",254,491,170)
-	b("ritmo62","Dia em %d min reais"%s.perfil.gestao62.minutos,443,491,235)
+	b("ritmo62","Dia a 1× • %d min reais"%s.P62.minutos_dia(s),443,491,235)
 	if op.unidade>=0:b("turno62",s.P62.ESCALAS[op.pat.unidades[op.unidade].get("escala62",0)],696,491,340)
 
 func seguro62():
@@ -1990,10 +1997,20 @@ func acao62(k:String)->bool:
 				for j in 7200:
 					op.passo()
 					if s.ativos.size()!=antes:break
-					var c=s.atual(op) if op.unidade>=0 else {}
-					if c and ((c.fase=="Documentação" and not c.get("solicitado",false)) or c.fase=="Aguardando saída") and s.P62.aberto(op,c.unidade):break
+					if decisao_pendente62():break
 			_:return false
 	return true
+
+func decisao_pendente62()->bool:
+	if op.unidade<0 or not s.ativos or not s.P62.aberto(op,op.unidade):return false
+	for id in s.ativos:
+		var c=s.ofertas[id]
+		if c.unidade!=op.unidade:continue
+		if (c.fase=="Documentação" and not c.get("solicitado",false)) or c.fase=="Aguardando saída":
+			op.pat.unidades[op.unidade].ativo=id
+			s.vitrine(op)
+			return true
+	return false
 
 func armazenagem():
 	var i:=op.unidade

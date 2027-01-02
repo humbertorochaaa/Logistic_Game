@@ -211,7 +211,8 @@ static func etapa(e,c,p,acao:String,dt:float)->bool:
 	if not maquinas_ok or not operador(e,i,tr.k,c.paleteiro) or not u.equip[tr.k] or p.kg>Pal.KG[tr.k]:
 		c.bloqueio="Confira a máquina e o operador"
 		return false
-	tr.tempo+=dt
+	tr.tempo+=dt*e.cia.P62.ritmo_manobra(c)
+	tr.ultimo_avanco=e.tempo
 	if tr.tempo<tr.tempos[tr.passo]:return false
 	if tr.passo==4:
 		if tr.de:

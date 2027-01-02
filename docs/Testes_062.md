@@ -1,5 +1,11 @@
 # Relatório de validação • 0.6.2
 
+## Teste 4 • Contratos simultâneos, relógio e animações
+
+- O cenário de contratos simultâneos em `tests/armazenagem.gd` aceita a segunda proposta durante a descarga da primeira, com um auxiliar, uma paleteira e duas vagas. Confere a lotação, o bloqueio sem cobrança, a recarga, a fila da doca, a guarda simultânea, a liberação de espaço e os dois encerramentos.
+- `tests/carreira62.gd` confere as três durações do dia em cada velocidade e o fluxo completo até o pagamento.
+- `tests/armazenagem.gd` testa os atalhos, a manobra do veículo e a paleteira numa descarga real. Verifica se a imagem avança entre dois passos, se a pausa conserva essa posição e se trocar de velocidade mantém a sequência sem registrar estoque antes do depósito.
+
 ## Teste 3 • Godot 4.8 em Linux
 
 - `tests/armazenagem.gd` cobre reserva no aceite, colisão, corredor, coleta com garfos, impedimento de venda e conversão, recarga durante a movimentação e retirada em nível elevado. Com uma CH e um porta-paletes, sete posições físicas oferecem três posições operacionais no piso. A empilhadeira com operador libera as quatro elevadas. Inclui testes da pausa e das teclas de velocidade.

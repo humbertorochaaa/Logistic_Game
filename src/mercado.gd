@@ -63,7 +63,7 @@ static func diaria(c)->bool:
 	return c.estado=="Oferta" and c.modo==1 and c.get("dias62",0)==1 and c.get("min62",1)==1 and c.nivel==1
 
 static func guarda_local(s,e):
-	if not P62.ativo(s) or e.unidade<0 or s.nivel>=6 or s.ativos:return
+	if not P62.ativo(s) or e.unidade<0 or s.nivel>=6:return
 	var cidade=e.CIDADES[e.mapa.cd[e.unidade].cidade]
 	var indice:=-1
 	for j in s.cfg.clientes.size():
@@ -167,7 +167,8 @@ static func analisar(s,e,c)->Dictionary:
 		var reservado:=0
 		for ativo in fazendo:
 			if not ativo.coleta:reservado+=ativo.q-ativo.entrada
-		if arm and fazendo and fazendo.size()>=s.pessoal(e,i,0):faltas.append("Auxiliar em serviço")
+		# No fluxo paletizado o aceite reserva posições. O pátio designa o auxiliar na vez do veículo.
+		if arm and not c.has("min62") and fazendo and fazendo.size()>=s.pessoal(e,i,0):faltas.append("Auxiliar em serviço")
 		if not c.has("min62") and s.capacidade(u)-u.volume.size()-reservado<c.q:faltas.append("Estante com %d vagas"%c.q)
 		if coleta and not u.equip[17]:faltas.append("Expedição de coleta")
 		if not c.has("min62") and c.nivel>=3 and not u.equip[1]:faltas.append("Porta-paletes")

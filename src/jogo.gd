@@ -31,6 +31,7 @@ func restaurar(novo:Op):
 	acelerar=0
 	arquivo_auto=op.tempo
 	saldo_tempo=0
+	mapa.fracao=0.0
 	mapa.queue_redraw()
 
 func automatico()->String:
@@ -118,9 +119,9 @@ func _process(delta:float) -> void:
 	if teste or hud.menu=="Fundação": return
 	if hud.pausado and hud.carreira():hud.queue_redraw()
 	if not hud.pausado:
-		var razao:=1.0
-		if op.cia.P62.ativo(op.cia):razao=op.cia.P62.ritmo(op.cia,1)
-		saldo_tempo += minf(delta,0.25)*(120 if acelerar>0 else hud.velocidade*razao)
+		var carreira:bool=op.cia.P62.ativo(op.cia)
+		var razao:float=op.cia.P62.ritmo(op.cia,hud.velocidade) if carreira else float(hud.velocidade)
+		saldo_tempo += minf(delta,0.25)*(120 if acelerar>0 else razao)
 		while saldo_tempo>=Op.PASSO:
 			op.passo()
 			saldo_tempo -= Op.PASSO
@@ -130,6 +131,7 @@ func _process(delta:float) -> void:
 				hud.rapido=false
 				hud.menu="Fechamento"
 				hud.pausado=true
+		mapa.fracao=saldo_tempo if carreira else 0.0
 		if salvar_ao_sair and op.tempo-arquivo_auto>=(250 if acelerar>0 else 25):
 			arquivo_auto=op.tempo
 			if not Save.gravar(op,automatico()):op.avisar("Não foi possível salvar")

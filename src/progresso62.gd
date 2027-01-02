@@ -149,5 +149,16 @@ static func enderecar(e,u):
 			fila+=1
 			e.produtos.itens[id].vaga62={"serie":p.get("serie",str(p.c)),"vaga":n,"celula":p.c,"giro":p.get("r",0)}
 
+# Mantém o seletor de duração gravado em partidas anteriores (60/120/180).
+# A conversão acontece na leitura e nunca se acumula a cada recarga.
+static func minutos_dia(s)->int:
+	return roundi(s.perfil.gestao62.minutos*0.75)
+
 static func ritmo(s,velocidade:int)->float:
-	return velocidade*2.0/float(s.perfil.gestao62.minutos)
+	return velocidade*2.0/minutos_dia(s)
+
+# Só o trabalho mecânico recebe este ganho adicional. Prazos e diárias
+# continuam seguindo exclusivamente o relógio da carreira.
+const RITMO_MANOBRA:=1.125
+static func ritmo_manobra(c)->float:
+	return RITMO_MANOBRA if c.get("fisico",false) else 1.0

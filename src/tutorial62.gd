@@ -108,7 +108,6 @@ static func buscar(h):
 	var e=h.op
 	var s=e.cia
 	if e.unidade<0:h.janela4("Imóveis");return
-	if s.atual(e):h.janela4("");return
 	var c:=diaria(e)
 	h.janela4("Contratos")
 	h.so_armazenagem=true

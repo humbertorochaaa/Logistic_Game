@@ -19,6 +19,22 @@ var foco := Vector2(480,270)
 var zoom := 1.0
 var base := 1.0
 var tamanho := Vector2.ZERO
+# Fração do próximo passo, apenas para desenhar entre atualizações de física.
+var fracao:=0.0
+
+func tempo_manobra(c)->float:
+	if not c.get("fisico",false) or c.get("bloqueio",""):return c.t
+	if c.fase in Patio.MOVIMENTO or c.fase=="Estacionado":
+		return c.t+fracao*op.cia.P62.ritmo_manobra(c)
+	return c.t
+
+func progresso_palete(c)->float:
+	var tr=c.transporte
+	var extra:=0.0
+	if tr.get("ultimo_avanco",-1.0)==op.tempo and not c.get("bloqueio",""):
+		extra=fracao*op.cia.P62.ritmo_manobra(c)
+	return clampf((tr.tempo+extra)/tr.tempos[tr.passo],0.0,1.0)
+
 var loja:=false
 var escolha:=-1
 var mover:=-1
@@ -54,7 +70,7 @@ func ajustar() -> void:
 		var c=op.cia.atual(op)
 		if not op.pat.unidades[op.unidade].get("vista",0) and not op.cia.guia5.get("reduzir",false) and not c.is_empty() and c.fase in Patio.MOVIMENTO and c.baia>=0:
 			var tipo:int=Patio.tipo(op,c)
-			var pose:=Patio.M.patio(tipo,c.fase,c.t,c.baia)
+			var pose:=Patio.M.patio(tipo,c.fase,tempo_manobra(c),c.baia)
 			var alvo:=iso(pose.traseira+pose.frente*(12.0 if tipo==0 else 36*Patio.M.escala(tipo)))
 			var seguir5:=smoothstep(0,80,pose.distancia)*(1-smoothstep(235,415,pose.distancia))
 			if foco.distance_to(Vector2(480,270))<5 or foco.distance_to(iso(Vector2(c.baia,151)))<5:
@@ -260,7 +276,7 @@ func _draw() -> void:
 				copia.unidade=i
 				copia.aux=vinculo.dest_aux
 				if vinculo.fase=="Entrega":
-					copia.t=op.tempo-vinculo.dest_inicio
+					copia.t=(op.tempo-vinculo.dest_inicio)*op.cia.P62.ritmo_manobra(vinculo)
 					copia.fase="Aproximação"
 				else:copia.fase="Descarregando" if vinculo.fase=="Descarga na filial" else "Recolhendo"
 				servicos.append(copia)
@@ -280,7 +296,7 @@ func _draw() -> void:
 			if c.baia>=0 and c.fase!="Reservada":
 				veiculo5(c)
 				if c.externo:
-					var pose:=Patio.M.patio(Patio.tipo(op,c),c.fase,c.t,c.baia)
+					var pose:=Patio.M.patio(Patio.tipo(op,c),c.fase,tempo_manobra(c),c.baia)
 					var faixa:=iso(pose.traseira,68)-Vector2(40,12)
 					var cor:=Color(op.cia.cfg.clientes[c.cliente].cor)
 					draw_rect(Rect2(faixa,Vector2(105,19)),CARVAO)
@@ -748,12 +764,13 @@ func pessoas4():
 func veiculo5(c):
 	var origem:=iso(Vector2(c.baia,142))
 	var t:=Patio.tipo(op,c)
-	var pose:=Patio.M.patio(t,c.fase,c.t,c.baia)
+	var pose:=Patio.M.patio(t,c.fase,tempo_manobra(c),c.baia)
 	var base:=iso(pose.traseira)
 	var meio:=iso(pose.traseira+pose.frente*Patio.V.FORMA[t][1]*0.5,10)
 	pontos53.append([meio,"veiculo",c.id])
 	if t>=0:
 		var vista=c.duplicate()
+		vista.t=tempo_manobra(c)
 		var hora:=Patio.Turno.hora(op)
 		vista.noite=hora>=18 or hora<6
 		var neutro:bool=c.externo or not Patio.V.identificado(op.frota.carros[c.veiculo])
@@ -816,7 +833,7 @@ func movimento53(c):
 		if p.filme:draw_rect(Rect2(a-Vector2(13,11),Vector2(26,2)),Color(1,1,1,0.6))
 	if not tr:return
 	var fase:int=tr.passo
-	var r:=clampf(tr.tempo/tr.tempos[fase],0.0,1.0)
+	var r:=progresso_palete(c)
 	var via:Array=tr.rotas[0 if fase<=1 else (1 if fase<=7 else 2)]
 	var pos:=interp53(via,r if fase in [1,5,8] else (1.0 if fase in [6,7] else 0.0))
 	var grupo=c.paletes.filter(func(a):return a.id==tr.palete)[0]
@@ -857,7 +874,7 @@ func movimento53(c):
 	draw_texture_rect(atlas["lift0" if emp else "carrinho5"],Rect2(ponto-(Vector2(27,42) if emp else Vector2(40,40)),Vector2(68,57) if emp else Vector2(80,80)),false)
 	for j in u.planta.size():
 		if Pal.serie(u.planta[j])==tr.serie:pontos53.append([ponto,"maquina",j])
-	var quadro:=12+int(r*6)%2 if fase in [2,3,4,6] else int(op.tempo*8)%6
+	var quadro:=12+int(r*6)%2 if fase in [2,3,4,6] else int(r*tr.tempos[fase]*8)%6
 	draw_texture_rect_region(atlas.equipe,Rect2(pe-Vector2(24,41),Vector2(48,48)),Rect2(48*quadro,48*((c.paleteiro%5)*4+int(fase==8)*2),48,48))
 	pontos53.append([pe-Vector2(0,12),"pessoa",c.paleteiro])
 	if fase in [4,5,6] and not (fase==4 and tr.get("de","")):

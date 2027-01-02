@@ -1,6 +1,6 @@
 # Logistics Empire 0.6.2 • prévia de carreira
 
-## Retomar a partida no teste 3
+## Retomar a partida no teste 4
 
 Abra **Continuar carreira** ou **Carregar manual**. Pressione **F1** para consultar o tutorial ou reativá-lo. O cartão **Primeiro contrato** acompanha o que já existe no galpão. O botão de instalação usa a posição sugerida pelo preço indicado. Também é possível escolher outra posição manualmente. **Contratos → Disponíveis** mostra as pendências se faltar estrutura. Na guarda com emissão manual pela diretoria, a documentação pode ser feita em papel. Para transporte e automação, instale uma estação fiscal.
 
@@ -14,6 +14,12 @@ Abra **Continuar carreira** ou **Carregar manual**. Pressione **F1** para consul
 6. Em **Frota**, selecione um modelo leve para comparar locação e compra. O aluguel cobra 8% do valor a cada 30 dias. Confira o condutor, o tipo de baia e a documentação. A automação exige equipe habilitada e estações disponíveis. Em **Automação e obras**, desligue o modo manual para a equipe assumir o despacho.
 7. Em **Seguro de cargas**, compare as propostas antes do aceite. O pagamento é antecipado. Cada contrato conserva a identificação da apólice do aceite e a cobertura precisa estar vigente no evento. Confira a data de vencimento.
 
+## Vários contratos de armazenagem
+
+Volte a **Contratos → Disponíveis → Só armazenagem** mesmo durante outra operação. Compare as posições necessárias com as livres. Cada aceite reserva uma vaga compatível por palete antes da chegada do veículo. Com duas posições e um auxiliar, você pode aceitar duas cargas de um palete. Uma carga de dois paletes exige as duas vagas livres.
+
+A equipe e a doca atendem os veículos em fila. Os prazos de cada contrato continuam valendo. F6 seleciona a operação da unidade que precisa de autorização. Acompanhe os demais pedidos em **Contratos → Ativos**. A posição volta a ficar disponível quando o equipamento deposita o palete na expedição.
+
 ## Endereços e movimentação
 
 Na Loja, escolha **Área no chão** e clique em cada célula para pintar a zona. Pressione Esc ao terminar. Cada vaga CH tem um nível e recebe um palete. A demarcação custa metade do preço da prateleira antiga, que ocupava duas células. A cor amarela identifica o contorno. As duas fileiras próximas à rua ficam fora da área de estoque. Q e E giram a face de acesso indicada na prévia.
@@ -24,11 +30,17 @@ O porta-paletes industrial ocupa dois módulos e oferece duas posições por ní
 
 As teclas **1, 5 e 0** acionam 1×, 5× e 10×. Os antigos atalhos 2 e 4 também selecionam os dois ritmos rápidos. O modo clássico conserva a escala anterior. As partidas antigas mantêm os contratos em andamento sob as regras da versão de origem. Para novos contratos, confira o checklist e instale as vagas e equipamentos que faltarem. A prateleira antiga pode ser vendida depois de desocupada.
 
+## Ritmo da carreira
+
+Em **F1**, clique na duração do dia para alternar entre 45, 90 e 135 minutos reais em 1×. Partidas salvas conservam a seleção curta, padrão ou longa. A nova escala vale também ao continuar. O calendário, os turnos e a duração contratada da guarda continuam medidos em tempo do jogo.
+
+Além do relógio mais rápido, as manobras de doca e a movimentação de paletes receberam um ganho de 12,5% na velocidade. A câmera, o veículo e a carga mostram posições intermediárias entre os passos da simulação. O endereço só muda quando a operação de retirada ou depósito ocorre.
+
 ## Alterações de arquitetura e correções
 
 - A carreira conserva o livro de contratos, o caixa, a malha, os documentos e a sequência fiscal. A versão grava `carreira062.sav` e `manual062.sav` no diretório de usuário LogisticsEmpire. Sem arquivo novo, busca os anteriores e seus backups. Migra o total de XP para a curva de 50 níveis. Por isso o nível exibido pode mudar. Mantém equipamentos e contratos antigos em curso com suas regras de fechamento.
 - A ampliação antiga só somava uma compra. Agora `planta.gd` libera quatro células por bloco concluído. Piso, colisões, posição dos móveis, ligação de esteiras e busca de caminhos usam o estado da unidade. A validação percorre as células alcançáveis. Docas ficam presas à fachada. Uma peça girada conserva sua orientação no salvamento. Na guarda, cada volume recebe série, célula, nível e identificação da vaga.
-- A estação completa usa a reserva do computador pelo processo fiscal ou financeiro. O desenho representa deslocamento, assento, repouso e movimentos dos braços associados à tarefa. A troca de posto e o fim da jornada liberam a posição. O relógio usa 120 minutos reais por dia em 1×, 24 em 5× e 12 em 10× na configuração padrão. A pausa suspende a simulação. F6 executa os mesmos passos das unidades em segundo plano.
+- A estação completa usa a reserva do computador pelo processo fiscal ou financeiro. O desenho representa deslocamento, assento, repouso e movimentos dos braços associados à tarefa. A troca de posto e o fim da jornada liberam a posição. O relógio usa 90 minutos reais por dia em 1×, 18 em 5× e 9 em 10× na configuração padrão. A pausa suspende a simulação. F6 executa os mesmos passos das unidades em segundo plano.
 - Em `progresso62.gd`, cada oferta de armazenagem soma reserva, recebimento, conferência, movimentação, palletização, separação, carregamento, caixas e diárias de pallet, área e volume. Durações de 1, 7, 30 e 60 dias variam por cliente e nível. O XP é lançado no encerramento válido. Transferências novas entre filiais ficam sem receita e sem XP.
 - A distribuição usa dois pontos comerciais de retirada por viagem. O navegador monta trechos dirigidos, ordena os pontos por proximidade e exige um recibo por destino e o retorno à unidade. Os pedidos têm identificador, remetente, destinatário fictício, peso, volume, dimensões, preço declarado e prazo. O despacho mantém as verificações de manifesto, motorista, abastecimento e documentação.
 - A simulação de risco em `risco62.gd` começa em 2%, aplica condições de rota, região, carga, veículo, histórico, prevenção e fator noturno de 1,5 entre 19h e 6h. A chance fica entre 0,3% e 15% por volume avaliado. Os parâmetros são fictícios. Não medem a segurança de bairros ou moradores.

@@ -203,7 +203,9 @@ static func passo(s,e,c,dt:float):
 		if c.get("autorizada",-1)==c.etapa and not c.has("pareceres") and c.get("legado60",false):T.registrar(e,c,-1)
 		c.bloqueio=pendencia(e,c)
 		if c.autorizada!=c.etapa or c.bloqueio!="":return
-	c.t+=dt
+	if c.fase in Patio.MOVIMENTO or c.fase in ["Estacionado","Saída da filial"]:
+		c.t+=dt*s.P62.ritmo_manobra(c)
+	else:c.t+=dt
 	match c.fase:
 		"Preparação do cliente":
 			if c.t<2.0:return
@@ -828,7 +830,7 @@ static func destino_pronto(e,c)->bool:
 		if c.dest_baia<0:c.bloqueio="Aguarde a doca de destino";return false
 	for d in Patio.locais(e,c.outra):
 		if d.x==c.dest_baia and d.ct==c.id and Patio.permite(d,Patio.tipo(e,c),"Recebimento"):
-			if e.tempo-c.dest_inicio<Patio.M.VOLTA:return false
+			if (e.tempo-c.dest_inicio)*e.cia.P62.ritmo_manobra(c)<Patio.M.VOLTA:return false
 			var p:=Patio.M.patio(Patio.tipo(e,c),"Aproximação",Patio.M.VOLTA,d.x)
 			return p.traseira.distance_to(Vector2(d.x,142))<0.01
 	return false
