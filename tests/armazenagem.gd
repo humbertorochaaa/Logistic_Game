@@ -53,7 +53,7 @@ func seguir():
 				verificar(Save.gravar(e,"user://em_movimento.sav"),"salvar em rota")
 				var l=Save.carregar("user://em_movimento.sav")
 				verificar(l and l.cia.ofertas[ct].transporte==t,"restaurar trajeto")
-				verificar(l and l.cia.P62.minutos_dia(l.cia)==90,"recarga conserva o dia padrão")
+				verificar(l and l.cia.P62.minutos_dia(l.cia)==75,"recarga conserva o dia padrão")
 				if not l:break
 				e=l
 				s=e.cia
@@ -78,11 +78,53 @@ func seguir():
 	verificar(etapas==["descarregar","guardar","mudar","separar","embarcar"],"etapas "+str(etapas))
 	verificar(not u.volume and A.capacidade(e,14).disponivel==1,"liberar vaga")
 	print("Movimentação ",etapas," • ",c.estado)
+	segunda_doca()
 	await simultaneos()
 	vertical()
 	await relogio()
 	print("Armazenagem | falhas ",erros)
 	quit(int(erros>0))
+
+func segunda_doca():
+	var e=empresa()
+	var s=e.cia
+	var u=e.pat.unidades[14]
+	verificar(e.instalar(14,12,Vector2i(6,2)),"paleteira na doca")
+	var c=s.ofertas.values().filter(func(v):return s.Mercado.diaria(v))[0]
+	verificar(s.Ordem.aceitar(s,e,c.id),"aceite antes da segunda doca")
+	for k in 25000:
+		if c.transporte and c.transporte.passo==5:break
+		e.passo()
+	if not c.transporte:verificar(false,"descarga para testar a obra");return
+	var antes=c.duplicate(true)
+	var saldo=e.saldo
+	var inicial=s.Patio.locais(e,14)[0]
+	verificar(inicial.ct==c.id and inicial.x==c.baia,"vínculo original")
+	verificar(not e.instalar(14,0,Vector2i(4,5)) and not e.instalar(14,0,Vector2i(0,4)),"sobreposição ou fora da fachada")
+	verificar(not s.comercial(e,14,-1,Vector2i.ZERO,0) and not e.reposicionar(0,Vector2i(0,5)),"proteger doca em uso")
+	verificar(e.saldo==saldo and u.equip[0]==1,"recusas sem débito")
+	verificar(not e.instalar(14,0,Vector2i(0,5)) and "passagem" in e.ultimo_resultado,"preservar passagem da paleteira")
+	var nova:=Vector2i(6,5)
+	verificar(e.instalar(14,0,nova),"segunda doca durante a descarga • "+e.ultimo_resultado)
+	var docas=s.Patio.locais(e,14)
+	verificar(docas.size()==2 and docas[1].ct=="" and docas[0].ct==c.id and docas[0].x==inicial.x,"baia em uso preservada")
+	verificar(c==antes and A.capacidade(e,14).reservadas==1,"contrato, equipamento e reserva inalterados")
+	verificar(not e.instalar(14,0,Vector2i(0,5)) and "Limite de docas" in e.ultimo_resultado,"limite da fachada")
+	verificar(e.saldo==saldo-s.cfg.itens[0][1],"cobrança única da segunda doca")
+	verificar(Save.gravar(e,"user://segunda_doca.sav"),"salvar obra")
+	e=Save.carregar("user://segunda_doca.sav")
+	if not e:verificar(false,"recuperar partida com duas docas");return
+	s=e.cia
+	c=s.ofertas[antes.id]
+	verificar(s.Patio.locais(e,14).size()==2 and c.transporte==antes.transporte,"recuperar docas e transporte")
+	var usou_nova:=false
+	for n in 110000:
+		if not s.ativos:break
+		if c.fase=="Documentação":s.Ordem.emitir(s,e,c)
+		if c.get("retirando",false) and c.baia==docas[1].x:usou_nova=true
+		e.passo()
+	verificar(usou_nova and c.estado=="Concluído" and c.recibos.size()==c.q and s.valida(e),"retirada na nova doca")
+	print("Segunda doca • ",c.estado," • retirada na nova doca ",usou_nova)
 
 func simultaneos():
 	var e=empresa()
@@ -206,7 +248,7 @@ func relogio():
 		verificar(j.hud.velocidade==a[1],"atalho "+str(a))
 		var antes=j.op.tempo
 		for n in 180:j._process(1.0/60.0)
-		verificar(absf(j.op.tempo-antes-a[1]/15.0)<=j.op.PASSO+0.0001,"tempo "+str(a))
+		verificar(absf(j.op.tempo-antes-a[1]/12.5)<=j.op.PASSO+0.0001,"tempo "+str(a))
 	tecla(j,KEY_SPACE)
 	var pausa=j.op.tempo
 	for n in 60:j._process(1.0/60.0)

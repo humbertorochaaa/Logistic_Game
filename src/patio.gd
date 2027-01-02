@@ -146,6 +146,30 @@ static func lugar(m,c,id:int)->Dictionary:
 	return {"id":id,"x":col,"z":linha%altura,"y":floori(linha/float(altura)),"kg":c.kg,"m3":c.m3,"ordem":j}
 
 
+# A nova abertura ocupa duas células. Rotas em execução já têm os
+# trajetos de ida, transporte e retorno gravados até o fim da manobra.
+static func impedimento_doca(e,i:int,cel:Vector2i)->String:
+	var u=e.pat.unidades[i]
+	var limite:=mini(3,e.mapa.cd[i].get("docas",3))
+	if u.equip[0]>=limite:return "Limite de docas deste imóvel • %d de %d"%[u.equip[0],limite]
+	for origem in e.pat.unidades.values():
+		if origem.has("frete") and origem.frete.para==i and origem.frete.tipo=="item":
+			return "Aguarde a chegada do equipamento transferido"
+	var area:=Rect2i(cel,Planta.MEDIDAS[0])
+	var servicos_ativos:=[]
+	for id in e.cia.ativos:
+		var c=e.cia.ofertas[id]
+		if c.unidade==i or c.outra==i:servicos_ativos.append(c)
+	for retirada in e.cia.retiradas:
+		if retirada.unidade==i and retirada.has("servico"):servicos_ativos.append(retirada.servico)
+	for c in servicos_ativos:
+		var tr=c.get("transporte",{})
+		if tr.get("unidade",-1)!=i:continue
+		for rota in tr.rotas:
+			for pt in rota:
+				if area.has_point(pt):return "Equipamento em passagem • aguarde ou escolha outra posição"
+	return ""
+
 static func acesso(u,k:int,cel:Vector2i,j:int)->bool:
 	var planta:Array=u.planta.duplicate()
 	if j>=0:planta.remove_at(j)

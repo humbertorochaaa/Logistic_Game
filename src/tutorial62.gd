@@ -27,6 +27,7 @@ static func sugerir(h):
 		var pt:=preferida if n<0 else Vector2i(n%8,n/8) if n<48 else Vector2i(8+(n-48)/6,(n-48)%6)
 		if not P.cabe(u,i,k,pt,-1,m.giro) or not P.corredores(u,k,pt,-1,m.giro):continue
 		if not M.Patio.acesso(u,k,pt,-1):continue
+		if k==0 and M.Patio.impedimento_doca(e,i,pt):continue
 		m.sugestao52=pt
 		m.queue_redraw()
 		return

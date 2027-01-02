@@ -41,7 +41,7 @@ func _ready():
 	tag.name="Versao"
 	tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	tag.add_theme_stylebox_override("normal",estilo(OURO,6))
-	legenda("TESTE 4",258,137,207,38,17,MENTA)
+	legenda("TESTE 5",258,137,207,38,17,MENTA)
 	legenda("Seu primeiro contrato",38,197,455,44,27,TEXTO)
 	legenda("Comece com “Só armazenagem”. O cliente entrega e retira a carga. Use F1 para ver o tutorial.",38,247,461,57,17,GELO)
 	botao("Nova","Nova carreira",322,450,38,true)

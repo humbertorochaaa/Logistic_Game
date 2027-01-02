@@ -134,7 +134,7 @@ static func imoveis(m):
 		for par in [[i,no],[no,i]]:m.arestas[par[0]].append([par[1],km,p.via,20,0])
 		m.ramais[no]=i
 		var valor:=roundi(area*(3.5+0.18*int(p.cidade)+0.12*km))
-		m.cd.append({"id":"BS-%02d"%(j+1),"cidade":int(p.cidade),"endereco":p.via,"bairro":["Depósito compacto","Galpão comercial","Centro de distribuição"][tipo],"area":area,"terreno":area+60*(tipo+1),"expansao":60*(tipo+1),"docas":1+tipo,"compra":valor*58,"aluguel":valor,"custo":roundi(area*1.25),"bloqueado":false,"no":no,"lon":p.gps[0],"lat":p.gps[1],"largura":float([10,16,24][tipo]),"comprimento":area/float([10,16,24][tipo]),"acesso":"VUC" if not tipo else "Médio","status":"Disponível","capacidade":area*2,"confianca":"Oferta fictícia • acesso aproximado"})
+		m.cd.append({"id":"BS-%02d"%(j+1),"cidade":int(p.cidade),"endereco":p.via,"bairro":["Depósito compacto","Galpão comercial","Centro de distribuição"][tipo],"area":area,"terreno":area+60*(tipo+1),"expansao":60*(tipo+1),"docas":maxi(2,1+tipo),"compra":valor*58,"aluguel":valor,"custo":roundi(area*1.25),"bloqueado":false,"no":no,"lon":p.gps[0],"lat":p.gps[1],"largura":float([10,16,24][tipo]),"comprimento":area/float([10,16,24][tipo]),"acesso":"VUC" if not tipo else "Médio","status":"Disponível","capacidade":area*2,"confianca":"Oferta fictícia • acesso aproximado"})
 		j+=1
 
 static func enderecar(e,u):
@@ -151,8 +151,8 @@ static func enderecar(e,u):
 
 # Mantém o seletor de duração gravado em partidas anteriores (60/120/180).
 # A conversão acontece na leitura e nunca se acumula a cada recarga.
-static func minutos_dia(s)->int:
-	return roundi(s.perfil.gestao62.minutos*0.75)
+static func minutos_dia(s)->float:
+	return s.perfil.gestao62.minutos*(75.0/120.0)
 
 static func ritmo(s,velocidade:int)->float:
 	return velocidade*2.0/minutos_dia(s)

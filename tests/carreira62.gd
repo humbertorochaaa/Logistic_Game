@@ -18,8 +18,8 @@ func _initialize():
 	s.contratar(e,14,8)
 	s.comprar_veiculo(e,14,6)
 	ok(e.pat.equipe.size()==1 and not e.frota.carros and not s.xp,"bloqueio de especialidades e pesados")
-	for minutos in [45,90,135]:
-		s.perfil.gestao62.minutos={45:60,90:120,135:180}[minutos]
+	for minutos in [37.5,75.0,112.5]:
+		s.perfil.gestao62.minutos={37.5:60,75.0:120,112.5:180}[minutos]
 		ok(s.P62.minutos_dia(s)==minutos,"duração real")
 		for v in [1,5,10]:ok(is_equal_approx(s.P62.ritmo(s,v)*minutos*60.0/v,e.caixa.DIA),"relógio "+str(v))
 	s.perfil.gestao62.minutos=120

@@ -1,5 +1,10 @@
 # Relatório de validação • 0.6.2
 
+## Teste 5 • Instalação da segunda doca e ritmo da carreira
+
+- `tests/armazenagem.gd` instala uma segunda doca durante a descarga em um depósito compacto. Verifica a proteção da passagem da paleteira, a recusa de sobreposição, a cobrança única e o limite da fachada. A partida é salva em movimento e recarregada. O cliente retira a mercadoria pela nova doca.
+- `tests/carreira62.gd` cobre as nove combinações de duração e velocidade. O teste de animação verifica o avanço entre quadros, a pausa e a troca de velocidade durante a descarga.
+
 ## Teste 4 • Contratos simultâneos, relógio e animações
 
 - O cenário de contratos simultâneos em `tests/armazenagem.gd` aceita a segunda proposta durante a descarga da primeira, com um auxiliar, uma paleteira e duas vagas. Confere a lotação, o bloqueio sem cobrança, a recarga, a fila da doca, a guarda simultânea, a liberação de espaço e os dois encerramentos.

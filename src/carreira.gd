@@ -119,12 +119,20 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1,r:=0)->bool:
 	if j>=0 and j<u.planta.size() and Dep.protegido(u.planta[j]):
 		e.avisar("Retire os paletes e aguarde a liberação das reservas")
 		return false
-	if not editar_estoque(e,i,k,j) and not livre(u) and (j>=0 or k<0 or u.reserva!="" or Patio.servicos(self,i).any(func(ct):return ct.fase!="Regularização")):
+	# Acrescentar uma doca mantém as posições e os vínculos por coordenada.
+	# A venda, a troca e o reposicionamento continuam protegidos.
+	var nova_doca:=P62.ativo(self) and k==0 and j==-1
+	if nova_doca:
+		var motivo:=Patio.impedimento_doca(e,i,c)
+		if motivo:
+			e.avisar(motivo)
+			return false
+	if not nova_doca and not editar_estoque(e,i,k,j) and not livre(u) and (j>=0 or k<0 or u.reserva!="" or Patio.servicos(self,i).any(func(ct):return ct.fase!="Regularização")):
 		e.avisar("Unidade reservada para contrato")
 		return false
 	if j>=u.planta.size() or (k<0 and j<0):return false
 	if (k==11 and P62.ativo(self)) or k==9 or k>=u.equip.size() or (j>=0 and u.planta[j].get("andar",0)!=u.get("vista",0)):return false
-	if Estrutura.reservada(e,i):e.avisar("Aguarde a transferência ou o atendimento da central");return false
+	if not nova_doca and Estrutura.reservada(e,i):e.avisar("Aguarde a transferência ou o atendimento da central");return false
 	var eq:Array=u.equip.duplicate()
 	var ganho:=0
 	if j>=0:
@@ -150,7 +158,7 @@ func comercial(e,i:int,k:int,c:Vector2i,j:=-1,r:=0)->bool:
 			e.avisar("Deixe um corredor livre entre o estoque e a baia")
 			return false
 		if k!=8 and (not e.Planta.cabe(u,i,k,c,j,r) or not e.Planta.corredores(u,k,c,j,r)):
-			e.avisar("Posição indisponível • doca na borda da rua")
+			e.avisar("Use duas células livres na fachada e deixe acesso por trás" if nova_doca else "Posição indisponível • doca na borda da rua")
 			return false
 		custo=int(item[1])
 		eq[k]+=1

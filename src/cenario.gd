@@ -611,6 +611,8 @@ func instalacoes():
 		var ok:=Planta.cabe(u,id,escolha,cursor,maxi(mover,op.cia.substituindo),giro)
 		if ok and op.cia.perfil:ok=Planta.corredores(u,escolha,cursor,maxi(mover,op.cia.substituindo),giro)
 		if not op.cia.perfil.is_empty() and not u.get("vista",0) and ok:ok=Patio.acesso(u,escolha,cursor,maxi(mover,op.cia.substituindo))
+		if ok and escolha==0 and op.cia.P62.ativo(op.cia) and maxi(mover,op.cia.substituindo)<0:
+			ok=Patio.impedimento_doca(op,id,cursor).is_empty()
 		var tom:=VERDE if ok else Color("#ef5949")
 		losango(cursor,Planta.dim(escolha,giro),Color(tom,0.53),tom)
 		if escolha in [1,22] and op.cia.P62.ativo(op.cia):

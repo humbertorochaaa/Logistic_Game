@@ -390,6 +390,7 @@ func loja4():
 	var req:int=item[5]
 	txt(item[0]+"   /   N%d"%s.P62.ITENS[peca],x+7,y+393,17,MENTA)
 	var detalhe:="Mesa + PC + cadeira" if peca==5 else "Cap. %d"%item[2]
+	if peca==0:detalhe="Docas • %d de %d"%[u.equip[0],mini(3,op.mapa.cd[op.unidade].get("docas",3))]
 	if peca==22:detalhe="1 palete • 1.200 kg"
 	if peca==1:detalhe="2 vagas × 3 níveis"
 	if peca in Pal53.MAQUINAS:detalhe="%d kg  •  %d un/s"%[Pal53.KG[peca],Pal53.VELOCIDADE[peca]]
@@ -408,6 +409,7 @@ func loja4():
 		b("cancelaritem","Cancelar seleção   •   Esc",5,495,330,false,mapa.escolha<0 and s.substituindo<0)
 		var dica4:="Selecione uma peça para comprar ou mover."
 		if mapa.escolha>=0:dica4="Q / E • girar    |    Verde para instalar"
+		if mapa.escolha==0:dica4="Duas células na fachada • acesso por trás"
 		if s.substituindo>=0:dica4="Escolha a nova peça e clique no piso."
 		txt(dica4,x+7,y+559,14,MENTA)
 	var rodape:="Revenda por %d%% do preço original."%roundi(s.cfg.economia.revenda*100)
@@ -1872,7 +1874,7 @@ func guia62():
 		txt(textos[k][1],x+195,py+17,15,NEVE)
 	b("pag62","Próximas etapas  ›" if not pagina62 else "‹  Primeiras etapas",0,491,236,true)
 	b("extrato62","Extrato",254,491,170)
-	b("ritmo62","Dia a 1× • %d min reais"%s.P62.minutos_dia(s),443,491,235)
+	b("ritmo62","Dia a 1× • %s min reais"%str(s.P62.minutos_dia(s)).replace(".",","),443,491,235)
 	if op.unidade>=0:b("turno62",s.P62.ESCALAS[op.pat.unidades[op.unidade].get("escala62",0)],696,491,340)
 
 func seguro62():
