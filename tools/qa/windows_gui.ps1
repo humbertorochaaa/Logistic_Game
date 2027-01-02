@@ -51,11 +51,19 @@ public static class QAWindow {
         $pos=New-Object QAWindow+POINT
         if (-not [QAWindow]::ClientToScreen($h,[ref]$pos)) { throw 'ClientToScreen falhou' }
         $w=$r.Right-$r.Left; $height=$r.Bottom-$r.Top
-        if ($w -lt 960 -or $height -lt 540 -or $pos.X -lt $screen.Left -or $pos.Y -lt $screen.Top -or ($pos.X+$w) -gt $screen.Right -or ($pos.Y+$height) -gt $screen.Bottom) { throw "Área cliente ${w}x${height} fora da tela $($row.desktop)" }
+        $left=[Math]::Max($pos.X,$screen.Left)
+        $top=[Math]::Max($pos.Y,$screen.Top)
+        $right=[Math]::Min($pos.X+$w,$screen.Right)
+        $bottom=[Math]::Min($pos.Y+$height,$screen.Bottom)
+        # A API Win32 pode informar overscan de poucos pixels no fullscreen.
+        # Capture somente a área visível e nunca aceite perda maior que 8 px por eixo.
+        if ($w -lt 960 -or $height -lt 540 -or ($w-($right-$left)) -gt 8 -or ($height-($bottom-$top)) -gt 8 -or ($right-$left) -lt 950 -or ($bottom-$top) -lt 530) { throw "Área cliente ${w}x${height} fora da tela $($row.desktop)" }
+        if ($w -ne ($right-$left) -or $height -ne ($bottom-$top)) { Write-Host "Captura recortada: ${w}x${height} -> $($right-$left)x$($bottom-$top)" }
+        $w=$right-$left; $height=$bottom-$top
         $bmp=[Drawing.Bitmap]::new($w,$height)
         $graphics=[Drawing.Graphics]::FromImage($bmp)
         try {
-            $graphics.CopyFromScreen($pos.X,$pos.Y,0,0,$bmp.Size)
+            $graphics.CopyFromScreen($left,$top,0,0,$bmp.Size)
             $colors=[Collections.Generic.HashSet[int]]::new()
             for ($x=0;$x -lt $w;$x+=32) { for ($y=0;$y -lt $height;$y+=32) { [void]$colors.Add($bmp.GetPixel($x,$y).ToArgb()) } }
             if ($colors.Count -lt 12) { throw 'Captura vazia ou sem variação visual suficiente' }
