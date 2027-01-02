@@ -18,7 +18,9 @@ using System;
 using System.Runtime.InteropServices;
 public static class QAWindow {
  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
- [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+ [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+ [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+ [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -26,10 +28,11 @@ public static class QAWindow {
 '@
     if (-not [Environment]::UserInteractive -or [Diagnostics.Process]::GetCurrentProcess().SessionId -eq 0) { throw 'Sessão sem desktop interativo' }
     $screen=[Windows.Forms.Screen]::PrimaryScreen.Bounds
-    if ($screen.Width -lt 1280 -or $screen.Height -lt 720) { throw 'Desktop abaixo de 1280x720' }
+    $row.desktop="$($screen.Width)x$($screen.Height)"
+    if ($screen.Width -lt 1000 -or $screen.Height -lt 620) { throw "Desktop $($row.desktop) abaixo do necessário para a janela mínima de 960x540" }
     # Este programa só deve rodar na VM descartável do CI, com APPDATA/LOCALAPPDATA isolados.
     $log=Join-Path $Out 'win_gui.log'
-    $p=Start-Process -FilePath $Exe -ArgumentList "--windowed --resolution 1024x640 --audio-driver Dummy --log-file `"$log`"" -PassThru
+    $p=Start-Process -FilePath $Exe -ArgumentList "--windowed --resolution 960x540 --audio-driver Dummy --log-file `"$log`"" -PassThru
     $deadline=(Get-Date).AddSeconds(35)
     do {
         Start-Sleep -Milliseconds 500
@@ -44,13 +47,15 @@ public static class QAWindow {
     function Capture([string]$Name) {
         if ([QAWindow]::GetForegroundWindow() -ne $h) { throw 'Foco perdido durante a captura' }
         $r=New-Object QAWindow+RECT
-        if (-not [QAWindow]::GetWindowRect($h,[ref]$r)) { throw 'GetWindowRect falhou' }
+        if (-not [QAWindow]::GetClientRect($h,[ref]$r)) { throw 'GetClientRect falhou' }
+        $pos=New-Object QAWindow+POINT
+        if (-not [QAWindow]::ClientToScreen($h,[ref]$pos)) { throw 'ClientToScreen falhou' }
         $w=$r.Right-$r.Left; $height=$r.Bottom-$r.Top
-        if ($w -lt 960 -or $height -lt 540 -or $r.Left -lt $screen.Left -or $r.Top -lt $screen.Top -or $r.Right -gt $screen.Right -or $r.Bottom -gt $screen.Bottom) { throw 'Janela fora da área capturável' }
+        if ($w -lt 960 -or $height -lt 540 -or $pos.X -lt $screen.Left -or $pos.Y -lt $screen.Top -or ($pos.X+$w) -gt $screen.Right -or ($pos.Y+$height) -gt $screen.Bottom) { throw "Área cliente ${w}x${height} fora da tela $($row.desktop)" }
         $bmp=[Drawing.Bitmap]::new($w,$height)
         $graphics=[Drawing.Graphics]::FromImage($bmp)
         try {
-            $graphics.CopyFromScreen($r.Left,$r.Top,0,0,$bmp.Size)
+            $graphics.CopyFromScreen($pos.X,$pos.Y,0,0,$bmp.Size)
             $colors=[Collections.Generic.HashSet[int]]::new()
             for ($x=0;$x -lt $w;$x+=32) { for ($y=0;$y -lt $height;$y+=32) { [void]$colors.Add($bmp.GetPixel($x,$y).ToArgb()) } }
             if ($colors.Count -lt 12) { throw 'Captura vazia ou sem variação visual suficiente' }
