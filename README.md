@@ -84,3 +84,7 @@ O jogo grava `carreira062.sav` e `manual062.sav` em `%APPDATA%\LogisticsEmpire`.
 O desenvolvimento acontece na branch [teste](https://github.com/humbertorochaaa/Logistic_Game/tree/teste). A [main](https://github.com/humbertorochaaa/Logistic_Game/tree/main) fica reservada para versões aprovadas.
 
 Na versão 0.5.2, as 22 rotinas passaram em Linux com Godot 4.8. O [teste dos downloads no Windows x64](https://github.com/humbertorochaaa/Logistic_Game/actions/runs/53073837958/job/164347640584) conferiu os dois arquivos publicados, a progressão da carreira e a extração do instalador em modo sem janela. A validação gráfica interativa no Windows 10 e 11 continua pendente. [Ver os resultados da 0.5.2](docs/registros/052/validacao.txt) · [Relate um problema](https://github.com/humbertorochaaa/Logistic_Game/issues/new) com a versão, a unidade, o tipo de veículo e os passos para reproduzir.
+
+## Qualidade e evolução
+
+[Agentes QA e análise sênior, CI e instruções de execução](docs/qa/README.md). A branch teste gera artefatos e relatórios; a publicação e promoção exigem decisão humana.

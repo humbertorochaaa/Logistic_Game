@@ -1,0 +1,1 @@
+Scripts utilizados pelo CI. `run_case.py` captura código de saída, duração, log e marcador; `report.py` consolida resultados e bloqueia evidência ausente; `analyst_packet.py` cria o pacote consultivo, não uma avaliação de IA. Python 3, biblioteca padrão. Não usar perfis pessoais; veja docs/qa/README.md.

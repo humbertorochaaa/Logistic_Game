@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Movimentação ["descarregar", "guardar", "mudar", "separar", "embarcar"] • Concluído
+Segunda doca • Concluído • retirada na nova doca true
+Armazenagem simultânea • Concluído / Concluído • fila true • guarda conjunta true
+Misto • { "fisica": 7, "chao": 1, "vertical": 6, "ocupadas": 0, "reservadas": 0, "inacessiveis": 4, "livres": ["CH-001", "PP-14-006-1-1", "PP-14-006-2-1"], &"disponivel": 3 } • Concluído
+Armazenagem | falhas 0

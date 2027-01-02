@@ -1,0 +1,26 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Inicial 5199 CT-00002 []
+0.0 Preparação do cliente 
+2.01666666666666 Envio programado 
+4.03333333333332 A caminho do galpão 
+25.2999999999998 Fila 
+25.3166666666665 Reservada 
+25.5166666666665 Aproximação 
+29.9333333333329 Estacionado 
+30.3499999999996 Descarregando 
+125.149999999994 Conferência 
+126.066666666661 Triagem 
+139.300000000003 Ir à garagem 
+139.31666666667 Recolhendo 
+144.516666666674 Documentação 
+148.800000000011 Guarda 
+268.816666666751 Retirada em trânsito 
+365.03333333333 Separando retirada 
+396.716666666635 Devolvendo ao cliente 
+417.133333333283 Conciliação 
+Concluído Conciliação  5823 44
+Seguro mensal • 680 / perdas 1053 / 45 dias 1461 / região 1223
+B2C []
+["Preparação do cliente", "Envio programado", "A caminho do galpão", "Fila", "Reservada", "Aproximação", "Estacionado", "Descarregando", "Conferência", "Triagem", "Ir à garagem", "Recolhendo", "Documentação", "Expedição", "Carregando", "Validar manifesto", "Aguardando saída", "Saída autorizada", "Fechando", "Em rota", "Entrega", "Retorno", "Fila de retorno", "Estacionando de volta", "Retorno confirmado", "Conciliação"] Concluído  
+Carreira 062 | falhas 0

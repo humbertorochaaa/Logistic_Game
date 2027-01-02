@@ -1,0 +1,26 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK alugar depósito no save de teste
+OK gravação inicial
+OK instalação 0
+OK instalação 22
+OK instalação 12
+OK instalação 16
+OK instalação 17
+OK segunda gravação
+OK backup existe
+OK save principal íntegro
+OK save inválido recupera backup
+ERROR: Condition "len < 4" is true. Returning: ERR_INVALID_DATA
+   at: decode_variant (core/io/marshalls.cpp:185)
+   GDScript backtrace (most recent call first):
+       [0] carregar (res://src/partida.gd:68)
+       [1] _initialize (res://tests/qa_backup_probe.gd:33)
+OK save truncado recupera backup
+ERROR: Condition "len < 4" is true. Returning: ERR_INVALID_DATA
+   at: decode_variant (core/io/marshalls.cpp:185)
+   GDScript backtrace (most recent call first):
+       [0] carregar (res://src/partida.gd:68)
+       [1] _initialize (res://tests/qa_backup_probe.gd:38)
+OK ambos inválidos devem falhar sem criar partida
+QA Backup | falhas 0

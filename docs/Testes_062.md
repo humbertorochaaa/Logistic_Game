@@ -50,7 +50,7 @@ godot --headless -- --verificar
 
 Os cenários históricos usam `iniciar_base` para reproduzir o capital e as permissões das versões anteriores. O arranjo de máquinas da suíte modalidades foi reposicionado para preservar o corredor entre triagem e expedição. Os testes de carreira e economia iniciam pela regra nova. Os testes isolados de expansão, seguro e B2C ajustam o nível em memória para exercitar recursos avançados. A simulação econômica e a sequência de capturas evoluem por contratos.
 
-O teste temporal verifica a conversão de 1×, 2× e 4×. A simulação acelera por passos, sem cronometrar duas horas reais. A cobertura é parcial. Os ensaios automáticos não certificam cada detalhe de animação, toda a malha geográfica ou o equilíbrio financeiro de uma grande empresa.
+O teste temporal verifica a conversão de 1×, 5× e 10×. A simulação acelera por passos, sem cronometrar duas horas reais. A cobertura é parcial. Os ensaios automáticos não certificam cada detalhe de animação, toda a malha geográfica ou o equilíbrio financeiro de uma grande empresa.
 
 ## Pacotes e resultados remotos
 

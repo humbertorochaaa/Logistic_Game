@@ -1,27 +1,81 @@
-name: Prévia Windows 0.6.2
+name: Prévia Windows 0.6.2 e QA
 on:
   push:
     branches: [teste]
-    paths: [.github/workflows/previa-062.yml]
-
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ref (commit ou tag) ancestral de teste; vazio = commit do workflow"
+        required: false
+        type: string
+      cycles:
+        description: "Ciclos de resistência (1–10)"
+        default: "3"
+        type: string
+      steps:
+        description: "Passos máximos por ciclo (1000–200000)"
+        default: "120000"
+        type: string
+      repeats:
+        description: "Repetições de recusa (1–500)"
+        default: "50"
+        type: string
 permissions:
   contents: read
-concurrency: previa-062
+  actions: read
+concurrency:
+  group: previa-062-${{ inputs.ref || github.sha }}
+  cancel-in-progress: false
 jobs:
   pacote:
-    if: github.repository == 'humbertorochaaa/Logistic_Game'
+    if: github.repository == 'humbertorochaaa/Logistic_Game' && github.ref == 'refs/heads/teste'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+      version: ${{ steps.identity.outputs.version }}
+      tag: ${{ steps.identity.outputs.tag }}
+    env:
+      QA_CYCLES: ${{ inputs.cycles || '3' }}
+      QA_STEPS: ${{ inputs.steps || '120000' }}
+      QA_REPEATS: ${{ inputs.repeats || '50' }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: build/alvo
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identificar a revisão e o artefato
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/evidence build/windows build/alvo/build
+          sha=$(git -C build/alvo rev-parse HEAD)
+          git -C build/alvo merge-base --is-ancestor "$sha" refs/remotes/origin/teste
+          version=$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' build/alvo/project.godot)
+          test "$version" = "0.6.2"
+          tag=$(git -C build/alvo tag --points-at "$sha" | paste -sd, -)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          SHA="$sha" VERSION="$version" TAG="$tag" python3 - <<'PY'
+          import json,os,platform
+          d={"sha":os.environ["SHA"],"version":os.environ["VERSION"],"tag":os.environ["TAG"],"artifact":"Windows-062-"+os.environ["SHA"],"run_id":os.environ["GITHUB_RUN_ID"],"environment":platform.platform()}
+          open("build/evidence/identity.json","w").write(json.dumps(d,indent=2))
+          PY
+          # Testes externos aos assets; versões anteriores podem não suportar as novas verificações.
+          cp tests/qa_backup.gd tests/qa_resistencia.gd build/alvo/tests/
+      - uses: actions/checkout@v6
+        with:
           ref: a222fd7cce1bdb5ca4f5d3f36e0cd3c4d2a184be
           path: build/legado61
           persist-credentials: false
-      - name: Preparar o editor e o modelo oficial para Windows
+      - name: Preparar editor e modelo oficial Windows
         shell: bash
         run: |
           set -euo pipefail
@@ -38,97 +92,170 @@ jobs:
           destino="$HOME/.local/share/godot/export_templates/4.8.stable"
           mkdir -p "$destino"
           unzip -j modelos.zip templates/windows_release_x86_64.exe -d "$destino"
-      - name: Simular operações e testar os pacotes exportados
+      - name: Rodar QA e exportar sem publicar
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build/0.6.2
-          cp tests/origem62.gd build/legado61/tests/origem62.gd
-          godot --headless --path build/legado61 --script tests/origem62.gd --quit-after 500
-          godot --headless --import
-          export LIBGL_ALWAYS_SOFTWARE=1
-          xvfb-run -a -s "-screen 0 1920x1080x24" godot --windowed --audio-driver Dummy --script tests/capturas62.gd --quit-after 300 2>&1 | tee build/capturas.log
-          grep -q 'Interface 062 | falhas 0' build/capturas.log
-          if grep -q 'ERROR:' build/capturas.log; then exit 1; fi
-          xvfb-run -a -s "-screen 0 1920x1080x24" godot --windowed --audio-driver Dummy --script tests/primeira62.gd --quit-after 500 2>&1 | tee build/primeira.log
-          grep -q 'Tutorial 062 | falhas 0' build/primeira.log
-          if grep -q 'ERROR:' build/primeira.log; then exit 1; fi
+          export XDG_DATA_HOME="$RUNNER_TEMP/qa-user"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/qa-config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/qa-cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          mkdir -p "$XDG_DATA_HOME/godot/export_templates/4.8.stable"
+          cp "$HOME/.local/share/godot/export_templates/4.8.stable/windows_release_x86_64.exe" "$XDG_DATA_HOME/godot/export_templates/4.8.stable/"
+          # Limites por processo: 6 GiB de memória virtual, 120 s/caso.
+          ulimit -v 6291456
+          root="$PWD"
+          alvo="$root/build/alvo"
+          logs="$root/build/evidence"
+          out="$root/build/windows"
+          control="$root/tools/qa/run_case.py"
+          caso() { python3 "$control" --out "$logs" --id "$1" --expect "$2" --cwd "$3" --timeout 120 -- "${@:4}"; }
+          cp "$alvo/tests/origem62.gd" build/legado61/tests/origem62.gd
           falhou=0
-          for suite in inicio armazenagem lotes legado62 carreira62 economia62 atlas61 modalidades rede60 cadeia turno53 operacao54; do
-            godot --headless --script tests/$suite.gd --quit-after 900 -- --exigir 2>&1 | tee build/$suite.log || falhou=1
-            grep -q 'falhas 0' build/$suite.log || falhou=1
-            if grep -q 'ERROR:' build/$suite.log; then falhou=1; fi
+          caso origem62 'Origem 061' "$root/build/legado61" godot --headless --script tests/origem62.gd --quit-after 500 || falhou=1
+          caso import 'QA IMPORT OK' "$alvo" bash -c 'godot --headless --import && echo QA IMPORT OK' || exit 1
+          export LIBGL_ALWAYS_SOFTWARE=1
+          caso capturas62 'Interface 062 \| falhas 0' "$alvo" xvfb-run -a -s '-screen 0 1920x1080x24' godot --windowed --audio-driver Dummy --script tests/capturas62.gd --quit-after 300 || falhou=1
+          caso primeira62 'Tutorial 062 \| falhas 0' "$alvo" xvfb-run -a -s '-screen 0 1920x1080x24' godot --windowed --audio-driver Dummy --script tests/primeira62.gd --quit-after 500 || falhou=1
+          for suite in inicio armazenagem lotes legado62 carreira62 economia62 atlas61 modalidades rede60 cadeia turno53 operacao54 qa_backup qa_resistencia; do
+            caso "$suite" 'falhas 0([^0-9]|$)' "$alvo" godot --headless --script "tests/$suite.gd" --quit-after 900 -- --exigir || falhou=1
           done
           test "$falhou" -eq 0
-          out="$PWD/build/0.6.2"
-          godot --headless --export-release Windows "$out/LogisticsEmpire.exe"
-          python3 setup/Godot/empacotar.py "$out/LogisticsEmpire.exe"
-          godot --headless --path setup/Godot --import
-          godot --headless --path setup/Godot --export-release Windows "$out/LogisticsEmpire_Setup_0.6.2.exe"
-          cd "$out"
-          mv LogisticsEmpire.exe LogisticsEmpire_0.6.2.exe
-          for jogo in *.exe; do
-            godot --headless --main-pack "$PWD/$jogo" -- --verificar 2>&1 | tee "../$jogo.log"
-            if grep -q 'ERROR:' "../$jogo.log"; then exit 1; fi
-          done
-          grep 'Instalador OK' ../LogisticsEmpire_Setup_0.6.2.exe.log
-          grep -E 'CENA Progressao.* [1-9][0-9]* XP' ../LogisticsEmpire_0.6.2.exe.log
-          grep 'Atlas offline OK' ../LogisticsEmpire_0.6.2.exe.log
-          cp ../cena-*.png .
-          sha256sum *.exe *.png > SHA256SUMS-0.6.2.txt
+          caso export_game 'QA EXPORT OK' "$alvo" bash -c 'godot --headless --export-release Windows "$1/LogisticsEmpire.exe" && test -s "$1/LogisticsEmpire.exe" && echo QA EXPORT OK' _ "$out"
+          caso export_setup 'QA EXPORT OK' "$alvo" bash -c 'python3 setup/Godot/empacotar.py "$1/LogisticsEmpire.exe" && godot --headless --path setup/Godot --import && godot --headless --path setup/Godot --export-release Windows "$1/LogisticsEmpire_Setup_0.6.2.exe" && test -s "$1/LogisticsEmpire_Setup_0.6.2.exe" && echo QA EXPORT OK' _ "$out"
+          mv "$out/LogisticsEmpire.exe" "$out/LogisticsEmpire_0.6.2.exe"
+          caso pack_game 'QA PACK OK' "$alvo" bash -c 'set -eo pipefail; godot --headless --main-pack "$1" -- --verificar 2>&1 | tee "$2"; grep -E "CENA Progressao.* [1-9][0-9]* XP" "$2"; grep "Atlas offline OK" "$2"; echo QA PACK OK' _ "$out/LogisticsEmpire_0.6.2.exe" "$logs/pack_game.details.log"
+          caso pack_setup 'Instalador OK' "$alvo" godot --headless --main-pack "$out/LogisticsEmpire_Setup_0.6.2.exe" -- --verificar
+          cp "$alvo"/build/cena-*.png "$out/"
+          (cd "$out"; sha256sum *.exe *.png > SHA256SUMS-0.6.2.txt)
+          cp "$out/SHA256SUMS-0.6.2.txt" "$logs/"
+          cp "$logs/identity.json" "$out/"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Mapas-e-testes
+          name: QA-evidencias-${{ github.run_id }}
           path: |
-            build/*.png
-            build/*.log
-          retention-days: 5
+            build/evidence/
+            build/alvo/build/cena-*.png
+          retention-days: 30
       - uses: actions/upload-artifact@v6
         with:
-          name: Windows-062
-          path: build/0.6.2/
+          name: Windows-062-${{ steps.identity.outputs.sha }}
+          path: build/windows/
           compression-level: 0
-          retention-days: 3
+          retention-days: 7
   validar:
     needs: pacote
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v7
         with:
-          name: Windows-062
-      - name: Validar carreira e dupla extração no Windows
+          name: Windows-062-${{ needs.pacote.outputs.sha }}
+          path: build/windows
+      - name: Validar os mesmos executáveis no Windows headless
         shell: pwsh
+        env:
+          BUILD_SHA: ${{ needs.pacote.outputs.sha }}
         run: |
           $ErrorActionPreference = "Stop"
-          foreach ($nome in "LogisticsEmpire_0.6.2.exe","LogisticsEmpire_Setup_0.6.2.exe") {
-            $log=Join-Path $pwd "$nome.log"
-            $proc=Start-Process -FilePath (Join-Path $pwd $nome) -ArgumentList "--headless --log-file $log -- --verificar" -WindowStyle Hidden -PassThru -Wait
-            Get-Content -LiteralPath $log
-            $texto=if ($nome.Contains("Setup")) {"Instalador OK"} else {"CENA Progressao"}
-            if (!$nome.Contains("Setup") -and !(Select-String -LiteralPath $log -SimpleMatch "Atlas offline OK")) {throw "Atlas ausente"}
-            if ($proc.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch $texto) -or (Select-String -LiteralPath $log -Pattern "ERROR:")) {throw "Falha no Windows em $nome"}
+          $env:APPDATA=Join-Path $env:RUNNER_TEMP "qa-user"
+          $env:LOCALAPPDATA=Join-Path $env:RUNNER_TEMP "qa-local"
+          New-Item -ItemType Directory -Force $env:APPDATA,$env:LOCALAPPDATA,build/winlogs | Out-Null
+          $root=(Resolve-Path .).Path
+          $identity=Get-Content build/windows/identity.json | ConvertFrom-Json
+          if ($identity.sha -ne $env:BUILD_SHA) { throw "Identidade divergente" }
+          foreach ($line in Get-Content build/windows/SHA256SUMS-0.6.2.txt) {
+            if ($line -match '^([0-9a-f]{64})\s+(.+)$') {
+              $hash=$Matches[1]; $file=$Matches[2]
+              if ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path "$root/build/windows" $file)).Hash.ToLower() -ne $hash) { throw "Hash divergente: $file" }
+            } else { throw "Formato de hash inválido" }
           }
-  publicar:
-    needs: validar
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v7
+          $failed=$false
+          foreach ($case in @("win_game","win_setup")) {
+            $exe=if ($case -eq "win_game") {"LogisticsEmpire_0.6.2.exe"} else {"LogisticsEmpire_Setup_0.6.2.exe"}
+            python tools/qa/run_case.py --out build/winlogs --id $case --expect 'QA WINDOWS OK' --timeout 120 -- pwsh -NoProfile -File tools/qa/windows_case.ps1 -Exe "$root/build/windows/$exe" -Log "$root/build/winlogs/$case.details.log"
+            if ($LASTEXITCODE -ne 0) { $failed=$true }
+          }
+          if ($failed) { throw "QA Windows falhou" }
+      - uses: actions/upload-artifact@v6
+        if: always()
         with:
-          name: Windows-062
-      - name: Publicar somente a prévia desta revisão
+          name: QA-windows-${{ github.run_id }}
+          path: build/winlogs/
+          retention-days: 30
+  relatorios:
+    needs: [pacote, validar]
+    if: always() && github.repository == 'humbertorochaaa/Logistic_Game' && github.ref == 'refs/heads/teste'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      resultado: ${{ steps.report.outputs.resultado }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: QA-evidencias-${{ github.run_id }}
+          path: build/evidence/linux
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: QA-windows-${{ github.run_id }}
+          path: build/evidence/windows
+      - name: Buscar último relatório de outra revisão
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ needs.pacote.outputs.sha || github.sha }}
         run: |
           set -euo pipefail
-          sha256sum -c SHA256SUMS-0.6.2.txt
-          atual=$(gh api "repos/$GH_REPO/git/ref/heads/teste" --jq .object.sha)
-          if [[ "$atual" != "$GITHUB_SHA" ]]; then
-            echo "::error::A branch teste avançou para $atual durante a validação de $GITHUB_SHA. Valide a revisão atual antes de publicar."
-            exit 1
-          fi
-          gh release create v0.6.2-teste.5 --prerelease --target "$GITHUB_SHA" --title "Logistics Empire 0.6.2 • Teste 5 • Segunda doca e ritmo da carreira" --notes "Windows x64 • prévia sem assinatura digital. Instale uma segunda doca no depósito compacto mesmo durante um contrato. Use duas células livres junto à rua e preserve o acesso interno. Relógio e animações da carreira 20% mais rápidos. Dia padrão de 75 minutos em 1×, 15 minutos em 5× e 7 minutos e 30 segundos em 10×. Ajuste a duração do dia em F1. Teclas 1, 5 e 0 para 1×, 5× e 10×. F6 avança até uma decisão ou um dia. Confira o [guia](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/Carreira_062.md). Vias © OpenStreetMap contributors (ODbL), via Geofabrik." LogisticsEmpire_0.6.2.exe LogisticsEmpire_Setup_0.6.2.exe cena-*.png SHA256SUMS-0.6.2.txt
+          mkdir -p build/previous
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/previa-062.yml/runs?branch=teste&status=completed&per_page=30" --jq ".workflow_runs[] | select(.head_sha != \"$TARGET_SHA\" and .id != $GITHUB_RUN_ID) | .id" | head -n 1)
+          if [[ -n "$run" ]]; then gh run download "$run" -n "QA-relatorios-$run" -D build/previous; fi
+      - name: Consolidar QA e decisão
+        id: report
+        env:
+          TARGET_SHA: ${{ needs.pacote.outputs.sha || github.sha }}
+          VERSION: ${{ needs.pacote.outputs.version || '0.6.2' }}
+          TAG: ${{ needs.pacote.outputs.tag }}
+          BUILD_STATUS: ${{ needs.pacote.result }}
+          WINDOWS_STATUS: ${{ needs.validar.result }}
+        run: |
+          python3 tools/qa/report.py --evidence build/evidence --out build/reports --sha "$TARGET_SHA" --version "$VERSION" --tag "$TAG" --build-status "$BUILD_STATUS" --windows-status "$WINDOWS_STATUS" --previous build/previous/qa.json
+          cat build/reports/qa.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: ${{ needs.pacote.outputs.sha || github.sha }}
+          path: build/analise
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preparar parecer consultivo (sem IA externa)
+        continue-on-error: true
+        run: python3 tools/qa/analyst_packet.py --qa build/reports/qa.json --out build/reports --root build/analise
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: QA-relatorios-${{ github.run_id }}
+          path: build/reports/
+          retention-days: 30
+  qa-gate:
+    name: QA gate
+    if: always() && github.repository == 'humbertorochaaa/Logistic_Game' && github.ref == 'refs/heads/teste'
+    needs: relatorios
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Bloquear falhas e evidência essencial ausente
+        env:
+          RESULTADO: ${{ needs.relatorios.outputs.resultado }}
+          REF_PEDIDO: ${{ inputs.ref }}
+        run: |
+          if [[ -n "$REF_PEDIDO" ]]; then echo "Validação histórica não aprova o SHA do workflow"; exit 1; fi
+          test "$RESULTADO" = APROVADO
