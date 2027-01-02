@@ -147,7 +147,7 @@ jobs:
   validar:
     needs: pacote
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -181,6 +181,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed=$true }
           }
           if ($failed) { throw "QA Windows falhou" }
+      - name: Smoke gráfico do mesmo portátil (desktop real quando disponível)
+        shell: pwsh
+        env:
+          BUILD_SHA: ${{ needs.pacote.outputs.sha }}
+        run: |
+          $env:APPDATA=Join-Path $env:RUNNER_TEMP "qa-gui-user"
+          $env:LOCALAPPDATA=Join-Path $env:RUNNER_TEMP "qa-gui-local"
+          New-Item -ItemType Directory -Force $env:APPDATA,$env:LOCALAPPDATA | Out-Null
+          pwsh -NoProfile -File tools/qa/windows_gui.ps1 -Exe build/windows/LogisticsEmpire_0.6.2.exe -Out build/winlogs -Sha $env:BUILD_SHA
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -227,6 +236,7 @@ jobs:
           BUILD_STATUS: ${{ needs.pacote.result }}
           WINDOWS_STATUS: ${{ needs.validar.result }}
         run: |
+          python3 tools/qa/test_report_gui.py
           python3 tools/qa/report.py --evidence build/evidence --out build/reports --sha "$TARGET_SHA" --version "$VERSION" --tag "$TAG" --build-status "$BUILD_STATUS" --windows-status "$WINDOWS_STATUS" --previous build/previous/qa.json
           cat build/reports/qa.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v6
